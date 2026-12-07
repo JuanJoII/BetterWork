@@ -94,4 +94,56 @@ describe("TaskCard", () => {
 		fireEvent.click(completeBtn);
 		expect(onCompleteTask).toHaveBeenCalledTimes(1);
 	});
+
+	it("triggers touch long-press callback only after sustained hold without scrolling", () => {
+		vi.useFakeTimers();
+		const onTouchLongPressStart = vi.fn();
+		const task: Task = {
+			id: "task_touch",
+			title: "Nota táctil",
+			description: "Mantener presionada",
+			priority: "medium",
+			column: "pendiente",
+			projectId: "proj_1",
+			createdAt: "2026-12-01T08:00:00.000Z",
+		};
+
+		try {
+			const { container } = render(
+				<TaskCard
+					{...baseProps}
+					task={task}
+					onTouchLongPressStart={onTouchLongPressStart}
+				/>,
+			);
+			const card = container.querySelector("[data-task-card]");
+			expect(card).toBeTruthy();
+			if (!card) return;
+
+			// Scrolling cancels long press
+			fireEvent.pointerDown(card, {
+				pointerType: "touch",
+				clientX: 100,
+				clientY: 100,
+			});
+			fireEvent.pointerMove(card, {
+				pointerType: "touch",
+				clientX: 100,
+				clientY: 130,
+			});
+			vi.advanceTimersByTime(300);
+			expect(onTouchLongPressStart).not.toHaveBeenCalled();
+
+			// Holding still activates long press
+			fireEvent.pointerDown(card, {
+				pointerType: "touch",
+				clientX: 100,
+				clientY: 100,
+			});
+			vi.advanceTimersByTime(270);
+			expect(onTouchLongPressStart).toHaveBeenCalledWith(task);
+		} finally {
+			vi.useRealTimers();
+		}
+	});
 });
