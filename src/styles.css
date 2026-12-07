@@ -908,7 +908,11 @@ a {
   }
 }
 
-/* Sileo toast contrast overrides (unlayered + higher specificity than sileo/styles.css) */
+/* Sileo toast contrast & stacking overrides (unlayered + higher specificity than sileo/styles.css) */
+body [data-sileo-viewport] {
+  z-index: 100;
+}
+
 :root:not(.dark) [data-sileo-svg] {
   filter: drop-shadow(0 14px 28px rgba(15, 23, 42, 0.14))
     drop-shadow(0 2px 6px rgba(15, 23, 42, 0.08));
