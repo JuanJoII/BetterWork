@@ -913,7 +913,7 @@ export default function KanbanBoard() {
 										setTouchHoverColumn(null);
 									}}
 									aria-label="Cancelar selección de nota"
-									className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-[var(--line)] bg-[var(--surface-strong)] text-[var(--sea-ink-soft)] hover:text-[var(--sea-ink)] cursor-pointer"
+									className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-red-700/40 bg-red-600 text-white shadow-sm transition hover:bg-red-500 active:scale-95 dark:border-red-400/40 dark:bg-red-500 dark:hover:bg-red-400 cursor-pointer"
 								>
 									<X className="h-3.5 w-3.5" />
 								</button>

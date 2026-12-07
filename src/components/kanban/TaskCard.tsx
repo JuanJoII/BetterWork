@@ -4,7 +4,6 @@ import {
 	ChevronRight,
 	Clock,
 	Edit,
-	GripHorizontal,
 	Trash2,
 } from "lucide-react";
 import { useRef } from "react";
@@ -164,16 +163,6 @@ export default function TaskCard({
 			/>
 
 			<div>
-				{/* Mobile focused hint pill */}
-				{isMobileSelected && (
-					<div className="md:hidden mb-2.5 flex items-center justify-between gap-2 rounded-xl border border-amber-500/35 bg-amber-400/15 px-2.5 py-1 text-[10px] font-black uppercase tracking-wider text-amber-900 dark:border-yellow-400/35 dark:bg-yellow-400/15 dark:text-yellow-200">
-						<span className="inline-flex items-center gap-1.5">
-							<GripHorizontal className="h-3.5 w-3.5" />
-							<span>Arrastra hacia abajo o elige columna</span>
-						</span>
-					</div>
-				)}
-
 				{/* Daily badge bar (regular notes communicate priority purely through color) */}
 				{isRitual && (
 					<div className="relative z-10 mb-3 flex items-center justify-between text-[10px] font-black uppercase tracking-wider">
