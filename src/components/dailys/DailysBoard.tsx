@@ -103,7 +103,7 @@ export default function DailysBoard() {
 	};
 
 	return (
-		<main className="page-wrap px-2 sm:px-4 pt-5 sm:pt-8 lg:pt-12 pb-6 md:pb-0 max-w-4xl mx-auto">
+		<main className="page-wrap px-2 sm:px-4 pt-5 sm:pt-8 lg:pt-12 pb-6 md:pb-0 max-w-5xl mx-auto">
 			{/* Explanation Area */}
 			<section className="mb-5 sm:mb-8 rounded-3xl border border-[var(--line)] bg-[var(--surface-strong)]/80 backdrop-blur-md p-5 sm:p-6 shadow-sm relative">
 				<div className="flex items-center gap-3 mb-2.5 sm:mb-3">
@@ -111,7 +111,7 @@ export default function DailysBoard() {
 						¿Qué es un Daily?
 					</h1>
 				</div>
-				<p className="m-0 text-xs leading-relaxed text-[var(--sea-ink-soft)] font-medium max-w-3xl">
+				<p className="m-0 text-[13px] sm:text-sm leading-relaxed text-[var(--sea-ink-soft)] font-medium max-w-3xl">
 					Los dailys son tus hábitos recurrentes diarios. Al agregarlos en esta
 					sección se incorporarán automáticamente en tu columna de{" "}
 					<strong>Pendiente</strong> en el Tablero principal. Cada mañana al
@@ -181,7 +181,7 @@ export default function DailysBoard() {
 											{daily.title}
 										</h3>
 
-										<p className="mt-2 mb-4 text-xs leading-relaxed opacity-90 dark:opacity-85 font-medium text-slate-700 dark:text-slate-300">
+										<p className="mt-2 mb-4 text-[13px] sm:text-sm leading-relaxed opacity-90 dark:opacity-85 font-medium text-slate-700 dark:text-slate-300">
 											{daily.description}
 										</p>
 									</div>

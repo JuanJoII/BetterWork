@@ -89,6 +89,25 @@ body,
   min-height: 100%;
 }
 
+/* Progressive root scale so FHD (100%), QHD (2K), and UHD (4K) keep balanced proportions */
+@media (min-width: 1700px) {
+  html {
+    font-size: 17px;
+  }
+}
+
+@media (min-width: 2200px) {
+  html {
+    font-size: 19px;
+  }
+}
+
+@media (min-width: 3200px) {
+  html {
+    font-size: 22px;
+  }
+}
+
 body {
   margin: 0;
   color: var(--sea-ink);
@@ -138,7 +157,7 @@ pre code {
 }
 
 .page-wrap {
-  width: min(1080px, calc(100% - 2rem));
+  width: min(75rem, calc(100% - 2rem));
   margin-inline: auto;
 }
 

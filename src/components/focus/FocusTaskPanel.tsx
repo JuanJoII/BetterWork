@@ -422,13 +422,13 @@ export default function FocusTaskPanel({
 								</div>
 
 								<h3
-									className={`m-0 text-sm font-black leading-snug ${tone.title}`}
+									className={`m-0 text-sm sm:text-[15px] font-black leading-snug ${tone.title}`}
 								>
 									{task.title}
 								</h3>
 
 								{task.description && (
-									<p className="mt-1.5 mb-2.5 line-clamp-2 text-xs leading-relaxed text-slate-700 dark:text-slate-300/85 font-medium">
+									<p className="mt-1.5 mb-2.5 line-clamp-2 text-xs sm:text-[13px] leading-relaxed text-slate-700 dark:text-slate-300/85 font-medium">
 										{task.description}
 									</p>
 								)}

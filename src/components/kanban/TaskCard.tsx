@@ -173,18 +173,20 @@ export default function TaskCard({
 					</div>
 				)}
 
-				<h3 className={`m-0 text-base font-black leading-snug ${tone.title}`}>
+				<h3
+					className={`m-0 text-base sm:text-[17px] font-black leading-snug ${tone.title}`}
+				>
 					{task.title}
 				</h3>
 
-				<p className="mt-2 mb-4 text-xs leading-relaxed opacity-90 font-medium text-slate-700 dark:text-slate-300 dark:opacity-85">
+				<p className="mt-2 mb-4 text-[13px] sm:text-sm leading-relaxed opacity-90 font-medium text-slate-700 dark:text-slate-300 dark:opacity-85">
 					{task.description}
 				</p>
 
 				{/* Project Indicator (only for General Board view) */}
 				{currentProjectId === "all" && projectOfTask && (
 					<div
-						className={`mt-2 mb-3 md:mb-2 text-[9px] font-black uppercase tracking-wider flex items-center gap-1 ${tone.projectText}`}
+						className={`mt-2 mb-3 md:mb-2 text-[10px] sm:text-[11px] font-black uppercase tracking-wider flex items-center gap-1 ${tone.projectText}`}
 					>
 						{projectOfTask.icon ? (
 							<ProjectIcon
@@ -251,7 +253,7 @@ export default function TaskCard({
 						<button
 							type="button"
 							onClick={onFocusClick}
-							className={`flex h-8.5 md:h-auto items-center justify-center gap-0.5 rounded-xl md:rounded-lg border px-2.5 md:px-2 py-1 text-[10px] font-black transition active:scale-95 cursor-pointer ${tone.focusButton}`}
+							className={`flex h-8.5 md:h-auto items-center justify-center gap-1 rounded-xl md:rounded-lg border px-2.5 md:px-2.5 py-1 text-[11px] font-black transition active:scale-95 cursor-pointer ${tone.focusButton}`}
 							title="Iniciar Deep Work"
 							aria-label="Iniciar Deep Work"
 						>

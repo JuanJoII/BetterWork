@@ -174,7 +174,7 @@ export default function ModalShell({
 					className={`order-1 sm:order-2 relative rounded-3xl border px-4 py-4 sm:px-6 sm:py-6 backdrop-blur-2xl transition-[background-color,border-color,box-shadow,color] duration-300 ${
 						isAnchored
 							? "shrink-0"
-							: "basis-full sm:basis-auto sm:flex-1 min-w-0 max-w-md"
+							: "basis-full sm:basis-auto sm:flex-1 min-w-0 max-w-lg"
 					} ${styles.modalSheet}`}
 				>
 					{/* Signature centered tech-tape */}

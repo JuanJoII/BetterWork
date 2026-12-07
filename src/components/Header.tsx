@@ -45,15 +45,15 @@ export default function Header() {
 
 	return (
 		<>
-			<header className="sticky top-3 md:top-4 z-50 mx-auto w-[calc(100%-1.5rem)] sm:w-[calc(100%-2rem)] max-w-5xl">
+			<header className="sticky top-3 md:top-4 z-50 mx-auto w-[calc(100%-1.5rem)] sm:w-[calc(100%-2rem)] max-w-6xl">
 				<nav
 					aria-label="Navegación principal"
-					className="relative flex items-center justify-between gap-x-3 py-2 px-4 sm:px-5 rounded-full border border-[var(--line)] bg-white/85 dark:bg-slate-900/70 backdrop-blur-md shadow-lg shadow-slate-900/5 dark:shadow-xl dark:shadow-black/25"
+					className="relative flex items-center justify-between gap-x-3 py-2.5 px-4 sm:px-6 rounded-full border border-[var(--line)] bg-white/85 dark:bg-slate-900/70 backdrop-blur-md shadow-lg shadow-slate-900/5 dark:shadow-xl dark:shadow-black/25"
 				>
 					<h1 className="m-0 flex-shrink-0 text-base font-black tracking-tight">
 						<Link
 							to="/"
-							className="text-purple-700 hover:text-amber-600 dark:text-purple-400 dark:hover:text-yellow-400 transition no-underline font-serif font-black text-lg"
+							className="text-purple-700 hover:text-amber-600 dark:text-purple-400 dark:hover:text-yellow-400 transition no-underline font-serif font-black text-lg sm:text-xl"
 						>
 							BetterWork
 						</Link>

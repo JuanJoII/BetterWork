@@ -170,14 +170,14 @@ export default function KanbanColumn({
 			{/* Column Header */}
 			<div className="mb-4 flex items-center justify-between border-b border-[var(--line)] pb-4">
 				<div>
-					<h2 className="display-title m-0 text-lg font-black tracking-tight text-[var(--sea-ink)]">
+					<h2 className="display-title m-0 text-lg sm:text-xl font-black tracking-tight text-[var(--sea-ink)]">
 						{col.title}
 					</h2>
-					<span className="text-xs font-bold text-[var(--sea-ink-soft)]">
+					<span className="text-xs sm:text-[13px] font-bold text-[var(--sea-ink-soft)]">
 						{col.subtitle}
 					</span>
 				</div>
-				<span className="flex h-6 w-6 items-center justify-center rounded-full bg-amber-400/20 text-xs font-black text-amber-800 border border-amber-500/35 dark:bg-yellow-400/20 dark:text-yellow-400 dark:border-yellow-400/35 shadow-[0_0_10px_rgba(234,179,8,0.15)]">
+				<span className="flex h-7 min-w-7 px-1.5 items-center justify-center rounded-full bg-amber-400/20 text-xs font-black text-amber-800 border border-amber-500/35 dark:bg-yellow-400/20 dark:text-yellow-400 dark:border-yellow-400/35 shadow-[0_0_10px_rgba(234,179,8,0.15)]">
 					{colTasks.length}
 				</span>
 			</div>
@@ -186,7 +186,7 @@ export default function KanbanColumn({
 			<button
 				type="button"
 				onClick={onAddCard}
-				className="mb-4 flex w-full items-center justify-center gap-1 rounded-2xl border border-dashed border-amber-500/40 bg-amber-400/10 py-2.5 text-xs font-extrabold text-amber-800 hover:border-amber-500 hover:bg-amber-400/20 dark:border-yellow-500/20 dark:bg-yellow-500/5 dark:text-yellow-400 dark:hover:border-yellow-400 dark:hover:bg-yellow-400/10 transition cursor-pointer"
+				className="mb-4 flex w-full items-center justify-center gap-1.5 rounded-2xl border border-dashed border-amber-500/40 bg-amber-400/10 py-2.5 sm:py-3 text-xs sm:text-[13px] font-extrabold text-amber-800 hover:border-amber-500 hover:bg-amber-400/20 dark:border-yellow-500/20 dark:bg-yellow-500/5 dark:text-yellow-400 dark:hover:border-yellow-400 dark:hover:bg-yellow-400/10 transition cursor-pointer"
 			>
 				<Plus className="h-4 w-4" />
 				<span>Añadir Nota</span>
