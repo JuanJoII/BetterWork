@@ -1,6 +1,7 @@
 import { TanStackDevtools } from "@tanstack/react-devtools";
 import { createRootRoute, HeadContent, Scripts } from "@tanstack/react-router";
 import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools";
+import { useEffect, useState } from "react";
 import { Toaster } from "sileo";
 import Footer from "../components/Footer";
 import Header from "../components/Header";
@@ -37,8 +38,29 @@ export const Route = createRootRoute({
 	shellComponent: RootDocument,
 });
 
+function useIsMobileViewport(): boolean {
+	const [isMobile, setIsMobile] = useState(false);
+
+	useEffect(() => {
+		if (
+			typeof window === "undefined" ||
+			typeof window.matchMedia !== "function"
+		) {
+			return;
+		}
+		const media = window.matchMedia("(max-width: 767px)");
+		const sync = () => setIsMobile(media.matches);
+		sync();
+		media.addEventListener("change", sync);
+		return () => media.removeEventListener("change", sync);
+	}, []);
+
+	return isMobile;
+}
+
 function RootDocument({ children }: { children: React.ReactNode }) {
 	const resolvedTheme = useResolvedTheme();
+	const isMobileViewport = useIsMobileViewport();
 
 	return (
 		<html lang="en" suppressHydrationWarning>
@@ -57,8 +79,9 @@ function RootDocument({ children }: { children: React.ReactNode }) {
 					<div className="absolute bottom-0 right-[-20%] top-[-10%] h-[500px] w-[500px] rounded-full bg-[radial-gradient(circle_farthest-side,rgba(234,179,8,0.22),rgba(255,255,255,0))] dark:bg-[radial-gradient(circle_farthest-side,rgba(234,179,8,0.18),rgba(255,255,255,0))]" />
 				</div>
 				{/* Sileo inverts toast surface colors: "light" = dark toast text-white, "dark" = light toast text-dark */}
+				{/* Top-center on mobile so toasts never collide with the bottom navigation or Drop Dock */}
 				<Toaster
-					position="bottom-center"
+					position={isMobileViewport ? "top-center" : "bottom-center"}
 					theme={resolvedTheme === "dark" ? "light" : "dark"}
 				/>
 				<ConvexProvider>
