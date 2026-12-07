@@ -958,3 +958,48 @@ a {
 
 
 
+
+/* Mobile Floating Bottom Navigation Links */
+.mobile-nav-link {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.2rem;
+  min-height: 2.85rem;
+  padding: 0.35rem 0.5rem;
+  border-radius: 0.875rem;
+  border: 1px solid transparent;
+  font-size: 0.6875rem;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  color: var(--sea-ink-soft);
+  text-decoration: none;
+  transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease, transform 120ms ease;
+}
+
+.mobile-nav-link:active {
+  transform: scale(0.96);
+}
+
+.mobile-nav-link.is-active {
+  background: rgba(147, 51, 234, 0.12);
+  border-color: rgba(147, 51, 234, 0.28);
+  color: #6b21a8;
+}
+
+:root.dark .mobile-nav-link.is-active {
+  background: rgba(192, 132, 252, 0.16);
+  border-color: rgba(192, 132, 252, 0.32);
+  color: #e9d5ff;
+}
+
+/* Hide scrollbars cleanly for mobile horizontal snap carousels */
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
