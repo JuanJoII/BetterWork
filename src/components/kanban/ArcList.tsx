@@ -13,6 +13,7 @@ export interface ArcListProps {
 	items: ArcListItem[];
 	activeIndex: number;
 	onSelect: (index: number, item: ArcListItem) => void;
+	onCycle?: (index: number, item: ArcListItem) => void;
 	imageSide?: "left" | "right" | "none";
 	curve?: number;
 	spacing?: number;
@@ -32,6 +33,7 @@ export default function ArcList({
 	items,
 	activeIndex,
 	onSelect,
+	onCycle,
 	curve = 0.95,
 	spacing = 64,
 	visible = 4,
@@ -46,28 +48,50 @@ export default function ArcList({
 	const viewportRef = useRef<HTMLElement>(null);
 	const wheelAccumulatorRef = useRef(0);
 	const lastStepTimeRef = useRef(0);
+	const touchLastYRef = useRef<number | null>(null);
+	const didTouchSwipeRef = useRef(false);
 
 	const safeActiveIndex =
 		items.length === 0
 			? 0
 			: Math.min(Math.max(activeIndex, 0), items.length - 1);
 
-	// Keep latest refs so native non-passive wheel listener never goes stale
-	const latestRef = useRef({ items, safeActiveIndex, onSelect, wheel });
-	latestRef.current = { items, safeActiveIndex, onSelect, wheel };
+	// Keep latest refs so native non-passive wheel & touch listeners never go stale
+	const latestRef = useRef({
+		items,
+		safeActiveIndex,
+		onSelect,
+		onCycle,
+		wheel,
+	});
+	latestRef.current = { items, safeActiveIndex, onSelect, onCycle, wheel };
 
-	// Native non-passive wheel listener for smooth single-step project cycling
+	// Native non-passive wheel + vertical touch-swipe listeners for smooth project cycling
 	useEffect(() => {
 		const el = viewportRef.current;
 		if (!el) return;
 
-		const handleNativeWheel = (e: WheelEvent) => {
+		const stepBy = (direction: 1 | -1) => {
 			const {
 				items: currentItems,
 				safeActiveIndex: currentIdx,
 				onSelect: selectFn,
-				wheel: wheelEnabled,
+				onCycle: cycleFn,
 			} = latestRef.current;
+			if (currentItems.length <= 1) return false;
+			const nextIndex = Math.min(
+				Math.max(currentIdx + direction, 0),
+				currentItems.length - 1,
+			);
+			if (nextIndex !== currentIdx) {
+				(cycleFn ?? selectFn)(nextIndex, currentItems[nextIndex]);
+				return true;
+			}
+			return false;
+		};
+
+		const handleNativeWheel = (e: WheelEvent) => {
+			const { items: currentItems, wheel: wheelEnabled } = latestRef.current;
 
 			if (!wheelEnabled || currentItems.length <= 1) return;
 
@@ -85,21 +109,66 @@ export default function ArcList({
 				const direction = wheelAccumulatorRef.current > 0 ? 1 : -1;
 				wheelAccumulatorRef.current = 0;
 
-				const nextIndex = Math.min(
-					Math.max(currentIdx + direction, 0),
-					currentItems.length - 1,
-				);
-
-				if (nextIndex !== currentIdx) {
+				if (stepBy(direction)) {
 					lastStepTimeRef.current = now;
-					selectFn(nextIndex, currentItems[nextIndex]);
 				}
 			}
 		};
 
+		const handleTouchStart = (e: TouchEvent) => {
+			if (!latestRef.current.wheel || latestRef.current.items.length <= 1) {
+				return;
+			}
+			const touch = e.touches[0];
+			if (!touch) return;
+			touchLastYRef.current = touch.clientY;
+			didTouchSwipeRef.current = false;
+		};
+
+		const handleTouchMove = (e: TouchEvent) => {
+			if (
+				!latestRef.current.wheel ||
+				touchLastYRef.current === null ||
+				latestRef.current.items.length <= 1
+			) {
+				return;
+			}
+			const touch = e.touches[0];
+			if (!touch) return;
+
+			const dy = touchLastYRef.current - touch.clientY;
+			if (Math.abs(dy) >= 8) {
+				e.preventDefault();
+			}
+			const swipeStepPx = 36;
+			if (Math.abs(dy) >= swipeStepPx) {
+				const direction = dy > 0 ? 1 : -1;
+				didTouchSwipeRef.current = true;
+				touchLastYRef.current = touch.clientY;
+				stepBy(direction);
+			}
+		};
+
+		const handleTouchEnd = () => {
+			touchLastYRef.current = null;
+			if (didTouchSwipeRef.current) {
+				window.setTimeout(() => {
+					didTouchSwipeRef.current = false;
+				}, 80);
+			}
+		};
+
 		el.addEventListener("wheel", handleNativeWheel, { passive: false });
+		el.addEventListener("touchstart", handleTouchStart, { passive: true });
+		el.addEventListener("touchmove", handleTouchMove, { passive: false });
+		el.addEventListener("touchend", handleTouchEnd, { passive: true });
+		el.addEventListener("touchcancel", handleTouchEnd, { passive: true });
 		return () => {
 			el.removeEventListener("wheel", handleNativeWheel);
+			el.removeEventListener("touchstart", handleTouchStart);
+			el.removeEventListener("touchmove", handleTouchMove);
+			el.removeEventListener("touchend", handleTouchEnd);
+			el.removeEventListener("touchcancel", handleTouchEnd);
 		};
 	}, []);
 
@@ -126,7 +195,7 @@ export default function ArcList({
 			<nav
 				ref={viewportRef}
 				aria-label="Selector de proyectos"
-				className="relative flex-1 w-full overflow-hidden"
+				className={`relative flex-1 w-full overflow-hidden ${wheel ? "touch-none" : ""}`}
 				style={{
 					minHeight: `${minStageHeight}px`,
 					maskImage:
@@ -183,7 +252,10 @@ export default function ArcList({
 						>
 							<button
 								type="button"
-								onClick={() => onSelect(idx, item)}
+								onClick={() => {
+									if (didTouchSwipeRef.current) return;
+									onSelect(idx, item);
+								}}
 								onMouseEnter={() => setHoveredIndex(idx)}
 								onMouseLeave={() => setHoveredIndex(null)}
 								title={item.title}

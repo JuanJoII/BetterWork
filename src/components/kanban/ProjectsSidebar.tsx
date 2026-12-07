@@ -5,6 +5,7 @@ import {
 import { LayoutGrid, PanelLeftOpen, Plus, Trash2, X } from "lucide-react";
 import { MorphIcon } from "morphicons/react";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import type { Project } from "../../types/kanban";
 import {
 	GENERAL_BOARD_LABEL,
@@ -284,13 +285,15 @@ export default function ProjectsSidebar({
 		};
 	}, []);
 
-	const renderCreatePopover = (placement: "above" | "right") => {
+	const renderCreatePopover = (placement: "above" | "below" | "right") => {
 		if (!isCreateOpen) return null;
 
 		const positionClasses =
 			placement === "right"
 				? "left-full bottom-0 ml-3 w-72"
-				: "left-0 bottom-full mb-2.5 w-[min(18rem,calc(100vw-2.5rem))]";
+				: placement === "below"
+					? "left-0 top-full mt-2.5 w-[min(18rem,calc(100vw-2.5rem))]"
+					: "left-0 bottom-full mb-2.5 w-[min(18rem,calc(100vw-2.5rem))]";
 
 		return (
 			<div
@@ -494,103 +497,104 @@ export default function ProjectsSidebar({
 				</div>
 			</div>
 
-			{/* MOBILE SLIDE-OVER DRAWER */}
-			{isMobileOpen && (
-				<div className="fixed inset-0 z-50 flex lg:hidden">
-					<button
-						type="button"
-						aria-label="Cerrar panel de proyectos"
-						onClick={() => {
-							setIsCreateOpen(false);
-							setIsMobileOpen(false);
-						}}
-						className="fixed inset-0 bg-slate-900/35 dark:bg-black/55 backdrop-blur-xs border-none"
-					/>
-					<aside
-						aria-label="Barra lateral de proyectos móvil"
-						className="relative z-10 flex h-full w-72 max-w-[88vw] flex-col justify-between gap-3 border-r border-[var(--line)] bg-white/95 dark:bg-slate-950/95 p-4 pb-6 shadow-2xl backdrop-blur-md"
-					>
-						<div className="flex flex-col gap-3">
-							<div className="flex items-center justify-between gap-2 pb-1">
-								<h2
-									title={activeProjectName}
-									className="display-title m-0 text-sm font-black text-[var(--sea-ink)] truncate"
-								>
-									{activeProjectName}
-								</h2>
-								<button
-									type="button"
-									onClick={() => {
-										setIsCreateOpen(false);
-										setIsMobileOpen(false);
-									}}
-									aria-label="Cerrar panel"
-									className="rounded-lg p-1 text-[var(--sea-ink-soft)] hover:bg-[var(--link-bg-hover)] hover:text-[var(--sea-ink)] cursor-pointer shrink-0"
-								>
-									<X className="h-4 w-4" />
-								</button>
-							</div>
-
-							<SearchBar value={searchQuery} onChange={setSearchQuery} />
-						</div>
-
-						<ArcList
-							items={arcItems}
-							activeIndex={activeIndex}
-							onSelect={(_idx, item) => handleProjectSelect(item.id)}
-							imageSide="none"
-							curve={0.95}
-							spacing={64}
-							visible={4}
-							blur={7}
-							backgroundColor="#000000"
-							subtitles={false}
-							autoplay={false}
-							interval={5.5}
-							wheel={true}
-							imageAspect={0.72}
-							imageRadius={22}
-							className="flex-1 min-h-0"
+			{/* MOBILE SLIDE-OVER DRAWER (mounted in portal above Header & bottom nav) */}
+			{isMobileOpen &&
+				typeof document !== "undefined" &&
+				createPortal(
+					<div className="fixed inset-0 z-[60] flex lg:hidden">
+						<button
+							type="button"
+							aria-label="Cerrar panel de proyectos"
+							onClick={() => {
+								setIsCreateOpen(false);
+								setIsMobileOpen(false);
+							}}
+							className="fixed inset-0 bg-slate-900/40 dark:bg-black/60 backdrop-blur-xs border-none"
 						/>
+						<aside
+							aria-label="Barra lateral de proyectos móvil"
+							className="relative z-10 flex h-full w-72 max-w-[86vw] flex-col gap-4 border-r border-[var(--line)] bg-white/95 dark:bg-slate-950/95 p-4 pb-6 shadow-2xl backdrop-blur-xl"
+						>
+							{/* Top Header + Nuevo Proyecto */}
+							<div className="flex flex-col gap-3">
+								<div className="flex items-center justify-between gap-2 pb-1">
+									<h2
+										title={activeProjectName}
+										className="display-title m-0 text-base font-black text-[var(--sea-ink)] truncate"
+									>
+										Proyectos
+									</h2>
+									<div className="flex items-center gap-1 shrink-0">
+										{canDeleteActiveProject && (
+											<button
+												type="button"
+												onClick={() => {
+													setIsCreateOpen(false);
+													setIsMobileOpen(false);
+													triggerDeleteActiveProject();
+												}}
+												aria-label={`Eliminar proyecto ${activeProjectName}`}
+												title={`Eliminar proyecto ${activeProjectName}`}
+												className="flex h-8 w-8 items-center justify-center rounded-xl text-red-600 hover:bg-red-500/10 dark:text-red-400 dark:hover:bg-red-500/15 transition cursor-pointer"
+											>
+												<Trash2 className="h-4 w-4" />
+											</button>
+										)}
+										<button
+											type="button"
+											onClick={() => {
+												setIsCreateOpen(false);
+												setIsMobileOpen(false);
+											}}
+											aria-label="Cerrar panel"
+											className="flex h-8 w-8 items-center justify-center rounded-xl text-[var(--sea-ink-soft)] hover:bg-[var(--link-bg-hover)] hover:text-[var(--sea-ink)] cursor-pointer"
+										>
+											<X className="h-4 w-4" />
+										</button>
+									</div>
+								</div>
 
-						<div className="flex flex-col gap-2">
-							<div
-								className="relative"
-								ref={isMobileOpen ? createContainerRef : undefined}
-							>
-								{isMobileOpen && renderCreatePopover("above")}
-								<button
-									type="button"
-									onClick={handleOpenCreate}
-									aria-expanded={isCreateOpen}
-									className="flex w-full items-center justify-center gap-1.5 rounded-full border border-dashed border-amber-500/50 bg-transparent py-1.5 text-xs font-extrabold text-amber-700 transition hover:border-amber-500 hover:bg-amber-400/15 dark:border-yellow-500/35 dark:text-yellow-400 dark:hover:border-yellow-400 dark:hover:bg-yellow-400/10 cursor-pointer"
+								<div
+									className="relative"
+									ref={isMobileOpen ? createContainerRef : undefined}
 								>
-									<Plus className="h-3.5 w-3.5" />
-									<span>Nuevo Proyecto</span>
-								</button>
+									<button
+										type="button"
+										onClick={handleOpenCreate}
+										aria-expanded={isCreateOpen}
+										className="flex w-full items-center justify-center gap-1.5 rounded-full border border-dashed border-amber-500/55 bg-amber-400/10 py-2 text-xs font-extrabold text-amber-800 transition hover:border-amber-500 hover:bg-amber-400/20 dark:border-yellow-500/40 dark:bg-yellow-400/8 dark:text-yellow-300 dark:hover:border-yellow-400 dark:hover:bg-yellow-400/15 cursor-pointer"
+									>
+										<Plus className="h-3.5 w-3.5" />
+										<span>Nuevo Proyecto</span>
+									</button>
+									{isMobileOpen && renderCreatePopover("below")}
+								</div>
 							</div>
 
-							<button
-								type="button"
-								disabled={!canDeleteActiveProject}
-								onClick={() => {
-									setIsMobileOpen(false);
-									triggerDeleteActiveProject();
-								}}
-								title={
-									canDeleteActiveProject
-										? `Eliminar proyecto ${activeProjectName}`
-										: "No se puede eliminar este tablero"
-								}
-								className="flex w-full items-center justify-center gap-1.5 rounded-full border border-red-500/35 bg-red-500/5 py-1.5 text-xs font-extrabold text-red-600 transition hover:border-red-500 hover:bg-red-500/10 dark:border-red-500/30 dark:text-red-400 dark:hover:border-red-400 dark:hover:bg-red-500/15 disabled:opacity-35 disabled:cursor-not-allowed disabled:hover:border-red-500/30 disabled:hover:bg-red-500/5 cursor-pointer"
-							>
-								<Trash2 className="h-3.5 w-3.5" />
-								<span>Eliminar Proyecto</span>
-							</button>
-						</div>
-					</aside>
-				</div>
-			)}
+							{/* Clean full-height touch-swipeable ArcList */}
+							<ArcList
+								items={arcItems}
+								activeIndex={activeIndex}
+								onCycle={(_idx, item) => setCurrentProjectId(item.id)}
+								onSelect={(_idx, item) => handleProjectSelect(item.id)}
+								imageSide="none"
+								curve={0.85}
+								spacing={58}
+								visible={6}
+								blur={5}
+								backgroundColor="#000000"
+								subtitles={false}
+								autoplay={false}
+								interval={5.5}
+								wheel={true}
+								imageAspect={0.72}
+								imageRadius={22}
+								className="flex-1 min-h-0"
+							/>
+						</aside>
+					</div>,
+					document.body,
+				)}
 
 			{/* DESKTOP FULL-HEIGHT BORDERLESS ARC SIDEBAR */}
 			<aside
