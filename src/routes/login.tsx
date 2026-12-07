@@ -159,23 +159,23 @@ export function LoginPage() {
 			: ["#5227FF", "#FF9FFC", "#B497CF"];
 
 	return (
-		<main className="min-h-[80vh] flex items-center justify-center px-3 sm:px-4 py-8 sm:py-16 relative">
+		<main className="min-h-[calc(100dvh-9rem)] sm:min-h-[82vh] flex items-center justify-center px-3 sm:px-4 py-6 sm:py-14 relative overflow-x-clip">
 			{/* Decorative glows to match the design system */}
-			<div className="pointer-events-none absolute -right-32 top-1/2 -translate-y-1/2 h-[35rem] w-[35rem] rounded-full bg-[radial-gradient(circle,rgba(234,179,8,0.12),transparent_70%)] dark:bg-[radial-gradient(circle,rgba(250,204,21,0.04),transparent_70%)]" />
-			<div className="pointer-events-none absolute -left-32 top-1/2 -translate-y-1/2 h-[35rem] w-[35rem] rounded-full bg-[radial-gradient(circle,rgba(147,51,234,0.1),transparent_70%)] dark:bg-[radial-gradient(circle,rgba(192,132,252,0.06),transparent_70%)]" />
+			<div className="pointer-events-none absolute -right-32 top-1/2 -translate-y-1/2 h-[22rem] w-[22rem] sm:h-[35rem] sm:w-[35rem] rounded-full bg-[radial-gradient(circle,rgba(234,179,8,0.12),transparent_70%)] dark:bg-[radial-gradient(circle,rgba(250,204,21,0.04),transparent_70%)]" />
+			<div className="pointer-events-none absolute -left-32 top-1/2 -translate-y-1/2 h-[22rem] w-[22rem] sm:h-[35rem] sm:w-[35rem] rounded-full bg-[radial-gradient(circle,rgba(147,51,234,0.1),transparent_70%)] dark:bg-[radial-gradient(circle,rgba(192,132,252,0.06),transparent_70%)]" />
 
-			<div className="w-full max-w-[32rem] relative z-10">
+			<div className="w-full max-w-[30rem] sm:max-w-[32rem] relative z-10">
 				{/* Refactored Auth Card containing the titles inside */}
-				<div className="auth-glow-card rounded-[1.75rem] sm:rounded-[2.25rem] p-6 dot-grid sm:p-10">
+				<div className="auth-glow-card rounded-[1.5rem] sm:rounded-[2.25rem] p-5 dot-grid sm:p-10">
 					{/* Top Branding Section INSIDE the container */}
-					<div className="text-center mb-8 sm:mb-12">
+					<div className="text-center mb-6 sm:mb-10">
 						<GradientText
 							colors={headingColors}
 							animationSpeed={8}
 							showBorder={false}
-							className="text-3xl sm:text-5xl font-black tracking-tight leading-tight pb-1"
+							className="max-w-full text-[1.75rem] sm:text-5xl font-black tracking-tight leading-tight pb-1 backdrop-blur-none cursor-default"
 						>
-							<h1 className="font-serif font-black">
+							<h1 className="m-0 font-serif font-black text-balance">
 								{isRegister ? "¡Crea tu cuenta!" : "¡Bienvenido de nuevo!"}
 							</h1>
 						</GradientText>
@@ -253,11 +253,11 @@ export function LoginPage() {
 						<span>o con tu correo</span>
 					</div>
 
-					<form onSubmit={handleSubmit} className="space-y-5">
+					<form onSubmit={handleSubmit} className="space-y-4 sm:space-y-5">
 						<div>
 							<label
 								htmlFor="login-email"
-								className="block text-[10px] font-black uppercase tracking-widest text-[var(--sea-ink-soft)] mb-2 pl-1 font-sans"
+								className="block text-[10px] font-black uppercase tracking-widest text-[var(--sea-ink-soft)] mb-1.5 sm:mb-2 pl-1 font-sans"
 							>
 								Correo Electrónico
 							</label>
@@ -265,6 +265,8 @@ export function LoginPage() {
 								<input
 									id="login-email"
 									type="email"
+									inputMode="email"
+									autoComplete="email"
 									required
 									value={email}
 									onChange={(e) => setEmail(e.target.value)}
@@ -278,7 +280,7 @@ export function LoginPage() {
 						<div>
 							<label
 								htmlFor="login-password"
-								className="block text-[10px] font-black uppercase tracking-widest text-[var(--sea-ink-soft)] mb-2 pl-1 font-sans"
+								className="block text-[10px] font-black uppercase tracking-widest text-[var(--sea-ink-soft)] mb-1.5 sm:mb-2 pl-1 font-sans"
 							>
 								Contraseña
 							</label>
@@ -286,6 +288,9 @@ export function LoginPage() {
 								<input
 									id="login-password"
 									type="password"
+									autoComplete={
+										isRegister ? "new-password" : "current-password"
+									}
 									required
 									value={password}
 									onChange={(e) => setPassword(e.target.value)}
@@ -300,7 +305,7 @@ export function LoginPage() {
 							<div>
 								<label
 									htmlFor="login-confirm-password"
-									className="block text-[10px] font-black uppercase tracking-widest text-[var(--sea-ink-soft)] mb-2 pl-1 font-sans"
+									className="block text-[10px] font-black uppercase tracking-widest text-[var(--sea-ink-soft)] mb-1.5 sm:mb-2 pl-1 font-sans"
 								>
 									Confirmar Contraseña
 								</label>
@@ -308,6 +313,7 @@ export function LoginPage() {
 									<input
 										id="login-confirm-password"
 										type="password"
+										autoComplete="new-password"
 										required
 										value={confirmPassword}
 										onChange={(e) => setConfirmPassword(e.target.value)}

@@ -876,6 +876,38 @@ a {
   background: var(--line);
 }
 
+@media (max-width: 639px) {
+  .auth-tabs {
+    margin-bottom: 1.15rem;
+  }
+
+  .auth-tab-btn {
+    padding-block: 0.65rem;
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+  }
+
+  .auth-input-container {
+    margin-bottom: 0.9rem;
+  }
+
+  /* 16px prevents iOS Safari auto-zoom when focusing inputs */
+  .auth-input {
+    font-size: 1rem;
+    padding: 0.72rem 0.95rem 0.72rem 2.65rem;
+  }
+
+  .auth-divider {
+    margin: 1rem 0;
+  }
+
+  .auth-submit-btn,
+  .auth-google-btn {
+    height: 2.9rem;
+    font-size: 0.82rem;
+  }
+}
+
 /* Sileo toast contrast overrides (unlayered + higher specificity than sileo/styles.css) */
 :root:not(.dark) [data-sileo-svg] {
   filter: drop-shadow(0 14px 28px rgba(15, 23, 42, 0.14))
