@@ -100,6 +100,24 @@ export default function ProjectsSidebar({
 		};
 	}, [isCreateOpen]);
 
+	// Close mobile drawer on Escape
+	useEffect(() => {
+		if (!isMobileOpen) return;
+		const handleDrawerKeyDown = (event: KeyboardEvent) => {
+			if (event.key === "Escape") {
+				if (isCreateOpen) {
+					setIsCreateOpen(false);
+				} else {
+					setIsMobileOpen(false);
+				}
+			}
+		};
+		document.addEventListener("keydown", handleDrawerKeyDown);
+		return () => {
+			document.removeEventListener("keydown", handleDrawerKeyDown);
+		};
+	}, [isMobileOpen, isCreateOpen]);
+
 	const toggleCollapsed = () => {
 		setShouldAnimateWidth(true);
 		setIsCreateOpen(false);
@@ -272,7 +290,7 @@ export default function ProjectsSidebar({
 		const positionClasses =
 			placement === "right"
 				? "left-full bottom-0 ml-3 w-72"
-				: "left-0 bottom-full mb-2.5 w-72 max-w-[calc(100vw-2rem)]";
+				: "left-0 bottom-full mb-2.5 w-[min(18rem,calc(100vw-2.5rem))]";
 
 		return (
 			<div
@@ -448,14 +466,14 @@ export default function ProjectsSidebar({
 	return (
 		<>
 			{/* MOBILE / TABLET COMPACT TRIGGER BAR */}
-			<div className="flex lg:hidden w-full items-center gap-2.5">
+			<div className="flex lg:hidden w-full items-center gap-2">
 				<button
 					type="button"
 					onClick={() => setIsMobileOpen(true)}
 					aria-label="Abrir panel de proyectos"
-					className="flex items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--surface-strong)]/85 px-3.5 py-1.5 text-xs font-extrabold text-[var(--sea-ink)] backdrop-blur-md transition hover:border-amber-500/50 dark:hover:border-yellow-400/40 cursor-pointer shrink-0"
+					className="flex min-h-[38px] items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--surface-strong)]/85 px-3 sm:px-3.5 py-1.5 text-xs font-extrabold text-[var(--sea-ink)] backdrop-blur-md transition hover:border-amber-500/50 dark:hover:border-yellow-400/40 cursor-pointer shrink-0"
 				>
-					<PanelLeftOpen className="h-4 w-4 text-amber-600 dark:text-yellow-400" />
+					<PanelLeftOpen className="h-4 w-4 text-amber-600 dark:text-yellow-400 shrink-0" />
 					{activeProjectIcon && (
 						<ProjectIcon
 							icon={activeProjectIcon}
@@ -463,7 +481,9 @@ export default function ProjectsSidebar({
 							emojiClassName="text-xs leading-none"
 						/>
 					)}
-					<span className="max-w-[10rem] truncate">{activeProjectName}</span>
+					<span className="max-w-[7.5rem] sm:max-w-[11rem] truncate">
+						{activeProjectName}
+					</span>
 					<span className="rounded-full bg-amber-400/25 px-1.5 py-0.5 text-[10px] font-black text-amber-800 dark:bg-yellow-400/20 dark:text-yellow-300 leading-none">
 						{activeProjectCount}
 					</span>
@@ -488,7 +508,7 @@ export default function ProjectsSidebar({
 					/>
 					<aside
 						aria-label="Barra lateral de proyectos móvil"
-						className="relative z-10 flex h-full w-64 max-w-[82vw] flex-col justify-between gap-3 border-r border-[var(--line)] bg-white/95 dark:bg-slate-950/95 p-4 shadow-2xl backdrop-blur-md"
+						className="relative z-10 flex h-full w-72 max-w-[88vw] flex-col justify-between gap-3 border-r border-[var(--line)] bg-white/95 dark:bg-slate-950/95 p-4 pb-6 shadow-2xl backdrop-blur-md"
 					>
 						<div className="flex flex-col gap-3">
 							<div className="flex items-center justify-between gap-2 pb-1">
