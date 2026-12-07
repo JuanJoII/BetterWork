@@ -111,7 +111,7 @@ export default function FocusTaskPanel({
 			id="focus-task-panel"
 			data-focus-panel
 			aria-label="Panel de tareas para Focus"
-			className="flex flex-col rounded-3xl border border-[var(--line)] bg-[var(--surface-strong)]/75 backdrop-blur-sm p-4 sm:p-5 shadow-sm dot-grid w-full max-h-[32rem] lg:max-h-none lg:w-80 xl:w-96 shrink-0 lg:sticky lg:top-28 lg:h-[calc(100vh-9.5rem)] z-20"
+			className="flex flex-col rounded-3xl border border-[var(--line)] bg-[var(--surface-strong)]/75 backdrop-blur-sm p-4 sm:p-5 shadow-sm dot-grid w-full max-h-[32rem] lg:max-h-none lg:w-80 xl:w-96 shrink-0 lg:sticky lg:top-28 lg:h-[min(calc(100vh-9.5rem),60rem)] z-20"
 		>
 			{/* Panel Header (matches KanbanColumn header) */}
 			<div className="mb-3.5 sm:mb-4 flex items-center justify-between border-b border-[var(--line)] pb-3.5 sm:pb-4">

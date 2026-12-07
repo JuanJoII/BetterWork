@@ -141,7 +141,7 @@ export default function KanbanColumn({
 			onDragOver={handleColumnDragOver}
 			onDragLeave={handleDragLeave}
 			onDrop={handleColumnDrop}
-			className={`relative overflow-hidden flex flex-col rounded-3xl border bg-[var(--surface-strong)]/75 backdrop-blur-sm p-4 sm:p-5 shadow-sm dot-grid min-h-[420px] md:min-h-[520px] lg:min-h-[calc(100vh-9.5rem)] w-full shrink-0 snap-center md:w-auto md:shrink transition-[border-color,box-shadow] duration-200 ${
+			className={`relative overflow-hidden flex flex-col rounded-3xl border bg-[var(--surface-strong)]/75 backdrop-blur-sm p-4 sm:p-5 shadow-sm dot-grid min-h-[420px] md:min-h-[520px] lg:min-h-[min(calc(100vh-9.5rem),60rem)] w-full shrink-0 snap-center md:w-auto md:shrink transition-[border-color,box-shadow] duration-200 ${
 				showDropOverlay
 					? overlayTheme.containerRing
 					: isDraggingFromOtherColumn

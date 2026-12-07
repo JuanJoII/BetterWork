@@ -600,7 +600,7 @@ export default function ProjectsSidebar({
 			<aside
 				ref={desktopSidebarRef}
 				aria-label="Barra lateral de proyectos"
-				className={`hidden lg:flex flex-col justify-between shrink-0 sticky top-28 z-30 h-[calc(100vh-9.5rem)] ${
+				className={`hidden lg:flex flex-col justify-between shrink-0 sticky top-28 z-30 h-[min(calc(100vh-9.5rem),60rem)] ${
 					shouldAnimateWidth ? "transition-[width] duration-300" : ""
 				} ${
 					isCollapsed

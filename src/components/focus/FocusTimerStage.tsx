@@ -206,7 +206,7 @@ export default function FocusTimerStage({
 			onDragOver={handleDragOver}
 			onDragLeave={handleDragLeave}
 			onDrop={handleDrop}
-			className={`relative flex flex-1 min-w-0 w-full flex-col justify-between overflow-hidden rounded-3xl border bg-white/65 dark:bg-slate-950/30 p-4 sm:p-8 lg:min-h-[calc(100vh-9.5rem)] backdrop-blur-2xl backdrop-saturate-150 transition-[border-color,box-shadow] duration-300 ${
+			className={`relative flex flex-1 min-w-0 w-full flex-col justify-between overflow-hidden rounded-3xl border bg-white/65 dark:bg-slate-950/30 p-4 sm:p-8 lg:min-h-[min(calc(100vh-9.5rem),60rem)] backdrop-blur-2xl backdrop-saturate-150 transition-[border-color,box-shadow] duration-300 ${
 				showDragOver
 					? "border-amber-500/85 shadow-[inset_0_1px_1px_rgba(255,255,255,0.9),0_0_0_2px_rgba(245,158,11,0.3),0_0_40px_rgba(245,158,11,0.18)] dark:border-yellow-400/90 dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.28),0_0_0_2px_rgba(250,204,21,0.35),0_0_50px_rgba(250,204,21,0.22)]"
 					: showDraggingHint

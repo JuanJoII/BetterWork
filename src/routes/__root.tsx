@@ -75,8 +75,8 @@ function RootDocument({ children }: { children: React.ReactNode }) {
 					aria-hidden="true"
 					className="pointer-events-none fixed inset-0 -z-10 overflow-hidden bg-[var(--bg-base)] transition-colors duration-300"
 				>
-					<div className="absolute bottom-0 left-[-20%] right-0 top-[-10%] h-[500px] w-[500px] rounded-full bg-[radial-gradient(circle_farthest-side,rgba(147,51,234,0.18),rgba(255,255,255,0))] dark:bg-[radial-gradient(circle_farthest-side,rgba(168,85,247,0.22),rgba(255,255,255,0))]" />
-					<div className="absolute bottom-0 right-[-20%] top-[-10%] h-[500px] w-[500px] rounded-full bg-[radial-gradient(circle_farthest-side,rgba(234,179,8,0.22),rgba(255,255,255,0))] dark:bg-[radial-gradient(circle_farthest-side,rgba(234,179,8,0.18),rgba(255,255,255,0))]" />
+					<div className="absolute bottom-0 left-[-10%] right-0 top-[-10%] h-[clamp(420px,38vw,920px)] w-[clamp(420px,38vw,920px)] rounded-full bg-[radial-gradient(circle_farthest-side,rgba(147,51,234,0.18),rgba(255,255,255,0))] dark:bg-[radial-gradient(circle_farthest-side,rgba(168,85,247,0.22),rgba(255,255,255,0))]" />
+					<div className="absolute bottom-0 right-[-10%] top-[-10%] h-[clamp(420px,38vw,920px)] w-[clamp(420px,38vw,920px)] rounded-full bg-[radial-gradient(circle_farthest-side,rgba(234,179,8,0.22),rgba(255,255,255,0))] dark:bg-[radial-gradient(circle_farthest-side,rgba(234,179,8,0.18),rgba(255,255,255,0))]" />
 				</div>
 				{/* Sileo inverts toast surface colors: "light" = dark toast text-white, "dark" = light toast text-dark */}
 				{/* Top-center on mobile so toasts never collide with the bottom navigation or Drop Dock */}
