@@ -94,4 +94,62 @@ describe("TaskCard", () => {
 		fireEvent.click(completeBtn);
 		expect(onCompleteTask).toHaveBeenCalledTimes(1);
 	});
+
+	it("toggles mobile focus on tap and starts calm drag once selected", () => {
+		Object.defineProperty(window, "innerWidth", {
+			writable: true,
+			configurable: true,
+			value: 390,
+		});
+		const onMobileToggleSelect = vi.fn();
+		const onMobileDragStart = vi.fn();
+		const task: Task = {
+			id: "task_touch",
+			title: "Nota táctil",
+			description: "Tocar para enfocar y arrastrar",
+			priority: "medium",
+			column: "pendiente",
+			projectId: "proj_1",
+			createdAt: "2026-12-01T08:00:00.000Z",
+		};
+
+		const { container, rerender } = render(
+			<TaskCard
+				{...baseProps}
+				task={task}
+				isMobileSelected={false}
+				onMobileToggleSelect={onMobileToggleSelect}
+				onMobileDragStart={onMobileDragStart}
+			/>,
+		);
+		const card = container.querySelector("[data-task-card]");
+		expect(card).toBeTruthy();
+		if (!card) return;
+
+		// Tapping unselected card selects/focuses it
+		fireEvent.click(card);
+		expect(onMobileToggleSelect).toHaveBeenCalledWith(task);
+
+		// Once selected, dragging starts immediately without holding a timer
+		rerender(
+			<TaskCard
+				{...baseProps}
+				task={task}
+				isMobileSelected={true}
+				onMobileToggleSelect={onMobileToggleSelect}
+				onMobileDragStart={onMobileDragStart}
+			/>,
+		);
+		fireEvent.pointerDown(card, {
+			pointerType: "touch",
+			clientX: 120,
+			clientY: 200,
+		});
+		fireEvent.pointerMove(card, {
+			pointerType: "touch",
+			clientX: 120,
+			clientY: 240,
+		});
+		expect(onMobileDragStart).toHaveBeenCalledWith(task, 120, 240);
+	});
 });

@@ -89,6 +89,25 @@ body,
   min-height: 100%;
 }
 
+/* Progressive root scale so FHD (100%), QHD (2K), and UHD (4K) keep balanced proportions */
+@media (min-width: 1700px) {
+  html {
+    font-size: 17px;
+  }
+}
+
+@media (min-width: 2200px) {
+  html {
+    font-size: 19px;
+  }
+}
+
+@media (min-width: 3200px) {
+  html {
+    font-size: 22px;
+  }
+}
+
 body {
   margin: 0;
   color: var(--sea-ink);
@@ -138,7 +157,7 @@ pre code {
 }
 
 .page-wrap {
-  width: min(1080px, calc(100% - 2rem));
+  width: min(75rem, calc(100% - 2rem));
   margin-inline: auto;
 }
 
@@ -876,7 +895,43 @@ a {
   background: var(--line);
 }
 
-/* Sileo toast contrast overrides (unlayered + higher specificity than sileo/styles.css) */
+@media (max-width: 639px) {
+  .auth-tabs {
+    margin-bottom: 1.15rem;
+  }
+
+  .auth-tab-btn {
+    padding-block: 0.65rem;
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+  }
+
+  .auth-input-container {
+    margin-bottom: 0.9rem;
+  }
+
+  /* 16px prevents iOS Safari auto-zoom when focusing inputs */
+  .auth-input {
+    font-size: 1rem;
+    padding: 0.72rem 0.95rem 0.72rem 2.65rem;
+  }
+
+  .auth-divider {
+    margin: 1rem 0;
+  }
+
+  .auth-submit-btn,
+  .auth-google-btn {
+    height: 2.9rem;
+    font-size: 0.82rem;
+  }
+}
+
+/* Sileo toast contrast & stacking overrides (unlayered + higher specificity than sileo/styles.css) */
+body [data-sileo-viewport] {
+  z-index: 100;
+}
+
 :root:not(.dark) [data-sileo-svg] {
   filter: drop-shadow(0 14px 28px rgba(15, 23, 42, 0.14))
     drop-shadow(0 2px 6px rgba(15, 23, 42, 0.08));
@@ -958,3 +1013,48 @@ a {
 
 
 
+
+/* Mobile Floating Bottom Navigation Links */
+.mobile-nav-link {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.2rem;
+  min-height: 2.85rem;
+  padding: 0.35rem 0.5rem;
+  border-radius: 0.875rem;
+  border: 1px solid transparent;
+  font-size: 0.6875rem;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  color: var(--sea-ink-soft);
+  text-decoration: none;
+  transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease, transform 120ms ease;
+}
+
+.mobile-nav-link:active {
+  transform: scale(0.96);
+}
+
+.mobile-nav-link.is-active {
+  background: rgba(147, 51, 234, 0.12);
+  border-color: rgba(147, 51, 234, 0.28);
+  color: #6b21a8;
+}
+
+:root.dark .mobile-nav-link.is-active {
+  background: rgba(192, 132, 252, 0.16);
+  border-color: rgba(192, 132, 252, 0.32);
+  color: #e9d5ff;
+}
+
+/* Hide scrollbars cleanly for mobile horizontal snap carousels */
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}

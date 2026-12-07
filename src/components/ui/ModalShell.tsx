@@ -148,7 +148,7 @@ export default function ModalShell({
 				className={
 					isAnchored
 						? "z-10 flex items-center justify-center gap-2 sm:gap-3 animate-in fade-in zoom-in-[0.98] duration-200"
-						: "relative z-10 flex w-full max-w-[34rem] items-center justify-center gap-2 sm:gap-3.5 rise-in"
+						: "relative z-10 flex w-full max-w-[34rem] flex-wrap sm:flex-nowrap items-center justify-center gap-3 sm:gap-3.5 rise-in"
 				}
 			>
 				{showToneArrows && (
@@ -157,7 +157,7 @@ export default function ModalShell({
 						onClick={onPrevTone}
 						aria-label="Cambiar prioridad anterior"
 						title="Cambiar prioridad"
-						className="flex h-10 w-10 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-full border border-slate-300/80 bg-white/90 text-slate-700 shadow-lg backdrop-blur-md transition duration-200 hover:scale-110 hover:border-amber-500/70 hover:bg-white hover:text-slate-950 hover:shadow-xl active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2 dark:border-white/20 dark:bg-slate-900/85 dark:text-slate-200 dark:hover:border-yellow-400/60 dark:hover:bg-slate-800 dark:hover:text-white dark:focus-visible:ring-yellow-300 dark:focus-visible:ring-offset-slate-950 cursor-pointer"
+						className="order-2 sm:order-1 flex h-10 w-10 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-full border border-slate-300/80 bg-white/90 text-slate-700 shadow-lg backdrop-blur-md transition duration-200 hover:scale-110 hover:border-amber-500/70 hover:bg-white hover:text-slate-950 hover:shadow-xl active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2 dark:border-white/20 dark:bg-slate-900/85 dark:text-slate-200 dark:hover:border-yellow-400/60 dark:hover:bg-slate-800 dark:hover:text-white dark:focus-visible:ring-yellow-300 dark:focus-visible:ring-offset-slate-950 cursor-pointer"
 					>
 						<ChevronLeft className="h-5 w-5" />
 					</button>
@@ -171,8 +171,10 @@ export default function ModalShell({
 					style={
 						isAnchored ? { width: `${anchoredStyle.cardWidth}px` } : undefined
 					}
-					className={`relative rounded-3xl border px-5 py-5 sm:px-6 sm:py-6 backdrop-blur-2xl transition-[background-color,border-color,box-shadow,color] duration-300 ${
-						isAnchored ? "shrink-0" : "flex-1 min-w-0 max-w-md"
+					className={`order-1 sm:order-2 relative rounded-3xl border px-4 py-4 sm:px-6 sm:py-6 backdrop-blur-2xl transition-[background-color,border-color,box-shadow,color] duration-300 ${
+						isAnchored
+							? "shrink-0"
+							: "basis-full sm:basis-auto sm:flex-1 min-w-0 max-w-lg"
 					} ${styles.modalSheet}`}
 				>
 					{/* Signature centered tech-tape */}
@@ -206,10 +208,40 @@ export default function ModalShell({
 					</button>
 
 					{/* Generous X/Y gutter inside scroll area so button focus rings and shadows never clip */}
-					<div className="relative z-10 max-h-[82vh] overflow-y-auto kanban-scroll px-1.5 py-2">
+					<div className="relative z-10 max-h-[78dvh] sm:max-h-[82vh] overflow-y-auto kanban-scroll px-1.5 py-2">
 						{children}
 					</div>
 				</div>
+
+				{/* Mobile priority color dots centered between prev/next arrows */}
+				{showToneArrows && !isAnchored && (
+					<div
+						aria-hidden="true"
+						className="order-3 sm:hidden flex items-center gap-2 rounded-full border border-slate-300/75 bg-white/85 px-3 py-2 shadow-md backdrop-blur-md dark:border-white/15 dark:bg-slate-900/85"
+					>
+						<span
+							className={`h-2.5 w-2.5 rounded-full bg-emerald-500 transition-transform ${
+								tone === "low"
+									? "scale-125 ring-2 ring-emerald-500/45 ring-offset-1 ring-offset-white dark:ring-offset-slate-900"
+									: "opacity-40"
+							}`}
+						/>
+						<span
+							className={`h-2.5 w-2.5 rounded-full bg-amber-400 transition-transform ${
+								tone === "medium"
+									? "scale-125 ring-2 ring-amber-400/55 ring-offset-1 ring-offset-white dark:ring-offset-slate-900"
+									: "opacity-40"
+							}`}
+						/>
+						<span
+							className={`h-2.5 w-2.5 rounded-full bg-red-500 transition-transform ${
+								tone === "high"
+									? "scale-125 ring-2 ring-red-500/45 ring-offset-1 ring-offset-white dark:ring-offset-slate-900"
+									: "opacity-40"
+							}`}
+						/>
+					</div>
+				)}
 
 				{showToneArrows && (
 					<button
@@ -217,7 +249,7 @@ export default function ModalShell({
 						onClick={onNextTone}
 						aria-label="Cambiar prioridad siguiente"
 						title="Cambiar prioridad"
-						className="flex h-10 w-10 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-full border border-slate-300/80 bg-white/90 text-slate-700 shadow-lg backdrop-blur-md transition duration-200 hover:scale-110 hover:border-amber-500/70 hover:bg-white hover:text-slate-950 hover:shadow-xl active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2 dark:border-white/20 dark:bg-slate-900/85 dark:text-slate-200 dark:hover:border-yellow-400/60 dark:hover:bg-slate-800 dark:hover:text-white dark:focus-visible:ring-yellow-300 dark:focus-visible:ring-offset-slate-950 cursor-pointer"
+						className="order-4 sm:order-3 flex h-10 w-10 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-full border border-slate-300/80 bg-white/90 text-slate-700 shadow-lg backdrop-blur-md transition duration-200 hover:scale-110 hover:border-amber-500/70 hover:bg-white hover:text-slate-950 hover:shadow-xl active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2 dark:border-white/20 dark:bg-slate-900/85 dark:text-slate-200 dark:hover:border-yellow-400/60 dark:hover:bg-slate-800 dark:hover:text-white dark:focus-visible:ring-yellow-300 dark:focus-visible:ring-offset-slate-950 cursor-pointer"
 					>
 						<ChevronRight className="h-5 w-5" />
 					</button>

@@ -206,7 +206,7 @@ export default function FocusTimerStage({
 			onDragOver={handleDragOver}
 			onDragLeave={handleDragLeave}
 			onDrop={handleDrop}
-			className={`relative flex flex-1 min-w-0 w-full flex-col justify-between overflow-hidden rounded-3xl border bg-white/65 dark:bg-slate-950/30 p-6 sm:p-8 lg:min-h-[calc(100vh-9.5rem)] backdrop-blur-2xl backdrop-saturate-150 transition-[border-color,box-shadow] duration-300 ${
+			className={`relative flex flex-1 min-w-0 w-full flex-col justify-between overflow-hidden rounded-3xl border bg-white/65 dark:bg-slate-950/30 p-4 sm:p-8 lg:min-h-[min(calc(100vh-9.5rem),60rem)] backdrop-blur-2xl backdrop-saturate-150 transition-[border-color,box-shadow] duration-300 ${
 				showDragOver
 					? "border-amber-500/85 shadow-[inset_0_1px_1px_rgba(255,255,255,0.9),0_0_0_2px_rgba(245,158,11,0.3),0_0_40px_rgba(245,158,11,0.18)] dark:border-yellow-400/90 dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.28),0_0_0_2px_rgba(250,204,21,0.35),0_0_50px_rgba(250,204,21,0.22)]"
 					: showDraggingHint
@@ -229,12 +229,12 @@ export default function FocusTimerStage({
 			)}
 
 			{/* Minimal GradientText Header */}
-			<header className="relative z-10 mb-6 flex items-center justify-center border-b border-slate-900/10 dark:border-white/10 pb-5 text-center">
+			<header className="relative z-10 mb-4 sm:mb-6 flex items-center justify-center border-b border-slate-900/10 dark:border-white/10 pb-4 sm:pb-5 text-center">
 				<GradientText
 					colors={gradientColors}
 					animationSpeed={7}
 					showBorder={false}
-					className="text-2xl sm:text-3xl font-black tracking-tight leading-tight max-w-full cursor-default backdrop-blur-none"
+					className="text-xl sm:text-3xl font-black tracking-tight leading-tight max-w-full cursor-default backdrop-blur-none"
 				>
 					<h1 className="m-0 font-serif font-black px-2">{headerTitle}</h1>
 				</GradientText>
@@ -454,7 +454,7 @@ export default function FocusTimerStage({
 												onChangeDuration(mins);
 											}}
 											disabled={timerRunning}
-											className={`rounded-full px-4 py-1.5 text-xs font-extrabold transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${
+											className={`rounded-full px-3 sm:px-4 py-1.5 text-xs font-extrabold transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${
 												timerDuration === mins
 													? "bg-amber-400 text-slate-950 shadow-sm dark:bg-yellow-300"
 													: "text-[var(--sea-ink-soft)] hover:text-[var(--sea-ink)]"
@@ -581,7 +581,7 @@ export default function FocusTimerStage({
 					</div>
 				) : (
 					/* Empty Drop-Zone Invitation */
-					<div className="flex w-full max-w-md flex-col items-center justify-center rounded-3xl border border-dashed border-slate-900/15 bg-white/55 dark:border-white/20 dark:bg-white/[0.03] px-8 py-14 text-center backdrop-blur-md shadow-[inset_0_1px_1px_rgba(255,255,255,0.85)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.12)]">
+					<div className="flex w-full max-w-md flex-col items-center justify-center rounded-3xl border border-dashed border-slate-900/15 bg-white/55 dark:border-white/20 dark:bg-white/[0.03] px-5 py-10 sm:px-8 sm:py-14 text-center backdrop-blur-md shadow-[inset_0_1px_1px_rgba(255,255,255,0.85)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.12)]">
 						<div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border border-amber-500/40 bg-amber-400/18 text-amber-700 shadow-[0_0_20px_rgba(245,158,11,0.14)] dark:border-yellow-400/35 dark:bg-yellow-400/12 dark:text-yellow-300 dark:shadow-[0_0_24px_rgba(250,204,21,0.15)]">
 							<Target className="h-7 w-7" />
 						</div>
@@ -589,9 +589,26 @@ export default function FocusTimerStage({
 							Arrastra una tarea aquí
 						</h2>
 						<p className="mt-2 mb-0 text-xs leading-relaxed font-medium text-[var(--sea-ink-soft)]">
-							Toma cualquier nota del panel izquierdo y suéltala en este espacio
-							(o haz clic sobre ella) para iniciar tu sesión de Focus.
+							<span className="lg:hidden">
+								Selecciona cualquier nota de la lista de abajo para iniciar tu
+								sesión de Focus.
+							</span>
+							<span className="hidden lg:inline">
+								Toma cualquier nota del panel izquierdo y suéltala en este
+								espacio (o haz clic sobre ella) para iniciar tu sesión de Focus.
+							</span>
 						</p>
+						<button
+							type="button"
+							onClick={() => {
+								document
+									.getElementById("focus-task-panel")
+									?.scrollIntoView({ behavior: "smooth" });
+							}}
+							className="lg:hidden mt-4 rounded-full border border-amber-500/50 bg-amber-400/18 px-4 py-2 text-xs font-black text-amber-900 dark:border-yellow-400/45 dark:bg-yellow-400/15 dark:text-yellow-200 transition active:scale-95 cursor-pointer"
+						>
+							Elegir tarea abajo ↓
+						</button>
 					</div>
 				)}
 			</div>

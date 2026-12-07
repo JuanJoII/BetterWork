@@ -227,15 +227,38 @@ describe("ProjectsSidebar", () => {
 		);
 	});
 
-	it("opens and closes the mobile projects drawer", () => {
+	it("opens and closes the streamlined mobile projects drawer without redundant search and supports touch-swiping ArcList", () => {
 		renderSidebar();
 
 		fireEvent.click(
 			screen.getByRole("button", { name: "Abrir panel de proyectos" }),
 		);
+		const drawer = screen.getByLabelText("Barra lateral de proyectos móvil");
+		expect(drawer).toBeTruthy();
+
+		// No redundant SearchBar inside the mobile drawer
 		expect(
-			screen.getByLabelText("Barra lateral de proyectos móvil"),
-		).toBeTruthy();
+			drawer.querySelector('input[placeholder="Buscar notas..."]'),
+		).toBeNull();
+
+		// Vertical touch swipe cycles projects inside ArcList without closing the drawer
+		const mobileArcNav = drawer.querySelector(
+			'nav[aria-label="Selector de proyectos"]',
+		);
+		expect(mobileArcNav).toBeTruthy();
+		if (mobileArcNav) {
+			fireEvent.touchStart(mobileArcNav, {
+				touches: [{ clientY: 300 }],
+			});
+			fireEvent.touchMove(mobileArcNav, {
+				touches: [{ clientY: 240 }],
+			});
+			fireEvent.touchEnd(mobileArcNav);
+			expect(setCurrentProjectId).toHaveBeenCalledWith("p2");
+			expect(
+				screen.getByLabelText("Barra lateral de proyectos móvil"),
+			).toBeTruthy();
+		}
 
 		fireEvent.click(screen.getByRole("button", { name: "Cerrar panel" }));
 		expect(

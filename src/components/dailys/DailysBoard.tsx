@@ -103,15 +103,15 @@ export default function DailysBoard() {
 	};
 
 	return (
-		<main className="page-wrap px-4 pt-12 pb-0 max-w-4xl mx-auto">
+		<main className="page-wrap px-2 sm:px-4 pt-5 sm:pt-8 lg:pt-12 pb-6 md:pb-0 max-w-5xl mx-auto">
 			{/* Explanation Area */}
-			<section className="mb-8 rounded-3xl border border-[var(--line)] bg-[var(--surface-strong)]/80 backdrop-blur-md p-6 shadow-sm relative">
-				<div className="flex items-center gap-3 mb-3">
-					<h1 className="display-title m-0 text-2xl font-black text-[var(--sea-ink)] font-serif">
+			<section className="mb-5 sm:mb-8 rounded-3xl border border-(--line) bg-(--surface-strong)/80 backdrop-blur-md p-5 sm:p-6 shadow-sm relative">
+				<div className="flex items-center gap-3 mb-2.5 sm:mb-3">
+					<h1 className="display-title m-0 text-xl sm:text-2xl font-black text-(--sea-ink) font-serif">
 						¿Qué es un Daily?
 					</h1>
 				</div>
-				<p className="m-0 text-xs leading-relaxed text-[var(--sea-ink-soft)] font-medium max-w-3xl">
+				<p className="m-0 text-[13px] sm:text-sm leading-relaxed text-(--sea-ink-soft) font-medium max-w-3xl">
 					Los dailys son tus hábitos recurrentes diarios. Al agregarlos en esta
 					sección se incorporarán automáticamente en tu columna de{" "}
 					<strong>Pendiente</strong> en el Tablero principal. Cada mañana al
@@ -121,11 +121,11 @@ export default function DailysBoard() {
 			</section>
 
 			{/* Dedicated Dailys Board Column */}
-			<div className="flex flex-col rounded-3xl border border-[var(--line)] bg-[var(--surface-strong)]/80 backdrop-blur-sm p-6 shadow-sm dot-grid min-h-[500px] w-full">
+			<div className="flex flex-col rounded-3xl border border-(--line) bg-(--surface-strong)/80 backdrop-blur-sm p-4 sm:p-6 shadow-sm dot-grid min-h-105 sm:min-h-125 w-full">
 				{/* Column Header */}
-				<div className="mb-4 flex items-center justify-between border-b border-[var(--line)] pb-4">
+				<div className="mb-4 flex items-center justify-between border-b border-(--line) pb-4">
 					<div>
-						<h2 className="display-title m-0 text-lg font-black tracking-tight text-[var(--sea-ink)] flex items-center gap-2">
+						<h2 className="display-title m-0 text-lg font-black tracking-tight text-(--sea-ink) flex items-center gap-2">
 							<span>Mis Dailys</span>
 						</h2>
 					</div>
@@ -181,7 +181,7 @@ export default function DailysBoard() {
 											{daily.title}
 										</h3>
 
-										<p className="mt-2 mb-4 text-xs leading-relaxed opacity-90 dark:opacity-85 font-medium text-slate-700 dark:text-slate-300">
+										<p className="mt-2 mb-4 text-[13px] sm:text-sm leading-relaxed opacity-90 dark:opacity-85 font-medium text-slate-700 dark:text-slate-300">
 											{daily.description}
 										</p>
 									</div>
@@ -191,8 +191,9 @@ export default function DailysBoard() {
 										<button
 											type="button"
 											onClick={() => handleDeleteDaily(daily.id, daily.title)}
-											className="p-1.5 rounded-lg hover:bg-red-500/15 text-red-600/85 hover:text-red-700 dark:hover:bg-red-500/20 dark:text-red-400/80 dark:hover:text-red-400 transition cursor-pointer"
+											className="flex h-9 w-9 sm:h-auto sm:w-auto items-center justify-center p-2 sm:p-1.5 rounded-xl sm:rounded-lg border border-red-500/20 sm:border-transparent hover:bg-red-500/15 text-red-600/85 hover:text-red-700 dark:hover:bg-red-500/20 dark:text-red-400/80 dark:hover:text-red-400 transition active:scale-95 cursor-pointer"
 											title="Eliminar Daily"
+											aria-label={`Eliminar daily ${daily.title}`}
 										>
 											<Trash2 className="h-4 w-4" />
 										</button>
@@ -201,7 +202,7 @@ export default function DailysBoard() {
 							);
 						})
 					) : (
-						<div className="col-span-1 sm:col-span-2 flex flex-col items-center justify-center py-16 text-center text-[var(--sea-ink-soft)] border border-dashed border-[var(--line)] rounded-2xl opacity-60">
+						<div className="col-span-1 sm:col-span-2 flex flex-col items-center justify-center py-16 text-center text-(--sea-ink-soft) border border-dashed border-(--line) rounded-2xl opacity-60">
 							<Zap className="h-8 w-8 opacity-30 mb-2" />
 							<span className="text-xs font-bold">
 								No tienes dailys activos

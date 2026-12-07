@@ -6,10 +6,13 @@ import {
 	Edit,
 	Trash2,
 } from "lucide-react";
+import { useRef } from "react";
 import type { Project, Task } from "../../types/kanban";
 import { getNoteToneKey, getNoteToneStyles } from "../../utils/noteTheme";
 import { getProjectDisplayName } from "../../utils/projects";
 import ProjectIcon from "./ProjectIcon";
+
+const DRAG_ACTIVATION_DISTANCE_PX = 8;
 
 interface TaskCardProps {
 	task: Task;
@@ -17,8 +20,12 @@ interface TaskCardProps {
 	currentProjectId: string;
 	colId: string;
 	isEditing?: boolean;
+	isMobileSelected?: boolean;
+	isMobileDragging?: boolean;
 	onDragStart: () => void;
 	onDragEnd?: () => void;
+	onMobileToggleSelect?: (task: Task) => void;
+	onMobileDragStart?: (task: Task, clientX: number, clientY: number) => void;
 	onFocusClick: () => void;
 	onMoveTask: (direction: "forward" | "backward") => void;
 	onEditTask: (e: React.MouseEvent) => void;
@@ -32,8 +39,12 @@ export default function TaskCard({
 	currentProjectId,
 	colId,
 	isEditing = false,
+	isMobileSelected = false,
+	isMobileDragging = false,
 	onDragStart,
 	onDragEnd,
+	onMobileToggleSelect,
+	onMobileDragStart,
 	onFocusClick,
 	onMoveTask,
 	onEditTask,
@@ -44,14 +55,86 @@ export default function TaskCard({
 	const toneKey = getNoteToneKey(task);
 	const tone = getNoteToneStyles(task);
 
+	const pointerOriginRef = useRef<{
+		x: number;
+		y: number;
+		startedDrag: boolean;
+		pointerType: string;
+	} | null>(null);
+	const suppressClickRef = useRef(false);
+
+	const isMobileScreen = () =>
+		typeof window !== "undefined" && window.innerWidth < 768;
+
+	const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+		if (!isMobileScreen() || isEditing) return;
+		const target = e.target as HTMLElement | null;
+		if (target?.closest("button, a, input, textarea")) return;
+
+		pointerOriginRef.current = {
+			x: e.clientX,
+			y: e.clientY,
+			startedDrag: false,
+			pointerType: e.pointerType,
+		};
+	};
+
+	const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+		const origin = pointerOriginRef.current;
+		if (!origin || origin.startedDrag) return;
+
+		const dist = Math.hypot(e.clientX - origin.x, e.clientY - origin.y);
+		if (dist < DRAG_ACTIVATION_DISTANCE_PX) return;
+
+		// Only start calm drag when this note is already focused/selected on mobile
+		if (isMobileSelected && onMobileDragStart) {
+			origin.startedDrag = true;
+			suppressClickRef.current = true;
+			if (
+				typeof navigator !== "undefined" &&
+				typeof navigator.vibrate === "function"
+			) {
+				navigator.vibrate(12);
+			}
+			onMobileDragStart(task, e.clientX, e.clientY);
+		} else {
+			// User is scrolling/swiping an unselected card — cancel tap tracking
+			pointerOriginRef.current = null;
+		}
+	};
+
+	const handlePointerUpOrCancel = () => {
+		pointerOriginRef.current = null;
+	};
+
+	const handleCardClick = (e: React.MouseEvent<HTMLDivElement>) => {
+		if (suppressClickRef.current) {
+			suppressClickRef.current = false;
+			return;
+		}
+		if (!isMobileScreen() || isEditing || !onMobileToggleSelect) return;
+		const target = e.target as HTMLElement | null;
+		if (target?.closest("button, a, input, textarea")) return;
+
+		onMobileToggleSelect(task);
+	};
+
+	const nextColumnLabel = colId === "pendiente" ? "En Proceso" : "Finalizado";
+
 	return (
-		/* biome-ignore lint/a11y/noStaticElementInteractions: draggable task card */
+		/* biome-ignore lint/a11y/noStaticElementInteractions: draggable and tap-selectable task card */
+		/* biome-ignore lint/a11y/useKeyWithClickEvents: mobile tap-to-focus complements keyboard-accessible move buttons */
 		<div
 			data-task-card
 			data-ritual={isRitual}
 			data-note-tone={toneKey}
-			draggable={!isEditing}
+			data-mobile-selected={isMobileSelected ? "true" : "false"}
+			draggable={!isEditing && !isMobileSelected}
 			onDragStart={(e) => {
+				if (isMobileScreen()) {
+					e.preventDefault();
+					return;
+				}
 				e.dataTransfer?.setData("text/plain", task.id);
 				if (e.dataTransfer) {
 					e.dataTransfer.effectAllowed = "move";
@@ -59,8 +142,19 @@ export default function TaskCard({
 				onDragStart();
 			}}
 			onDragEnd={onDragEnd}
-			className={`relative rounded-2xl border p-5 flex flex-col justify-between transition-[border-color,background-color,box-shadow,opacity] duration-200 cursor-grab active:cursor-grabbing shadow-sm ${tone.card} ${tone.cardHover} ${
+			onPointerDown={handlePointerDown}
+			onPointerMove={handlePointerMove}
+			onPointerUp={handlePointerUpOrCancel}
+			onPointerCancel={handlePointerUpOrCancel}
+			onClick={handleCardClick}
+			className={`relative rounded-2xl border p-4 sm:p-5 flex flex-col justify-between transition-[border-color,background-color,box-shadow,opacity,transform] duration-200 cursor-pointer md:cursor-grab md:active:cursor-grabbing shadow-sm select-none md:select-auto ${tone.card} ${tone.cardHover} ${
 				isEditing ? "opacity-0 pointer-events-none" : ""
+			} ${
+				isMobileDragging
+					? "opacity-40 scale-[0.98]"
+					: isMobileSelected
+						? "scale-[1.015] ring-2 ring-amber-500/85 dark:ring-yellow-400/85 shadow-xl z-20 touch-none"
+						: ""
 			}`}
 		>
 			{/* Tech-tape overlay */}
@@ -79,18 +173,20 @@ export default function TaskCard({
 					</div>
 				)}
 
-				<h3 className={`m-0 text-base font-black leading-snug ${tone.title}`}>
+				<h3
+					className={`m-0 text-base sm:text-[17px] font-black leading-snug ${tone.title}`}
+				>
 					{task.title}
 				</h3>
 
-				<p className="mt-2 mb-4 text-xs leading-relaxed opacity-90 font-medium text-slate-700 dark:text-slate-300 dark:opacity-85">
+				<p className="mt-2 mb-4 text-[13px] sm:text-sm leading-relaxed opacity-90 font-medium text-slate-700 dark:text-slate-300 dark:opacity-85">
 					{task.description}
 				</p>
 
 				{/* Project Indicator (only for General Board view) */}
 				{currentProjectId === "all" && projectOfTask && (
 					<div
-						className={`mt-2 text-[9px] font-black uppercase tracking-wider flex items-center gap-1 ${tone.projectText}`}
+						className={`mt-2 mb-3 md:mb-2 text-[10px] sm:text-[11px] font-black uppercase tracking-wider flex items-center gap-1 ${tone.projectText}`}
 					>
 						{projectOfTask.icon ? (
 							<ProjectIcon
@@ -106,78 +202,86 @@ export default function TaskCard({
 				)}
 			</div>
 
-			{/* Note Footer Actions */}
+			{/* Note Footer Actions (thumb-friendly pills on mobile, compact icon bar on desktop) */}
 			<div
-				className={`border-t pt-3.5 flex items-center justify-end ${tone.divider} ${tone.metaText}`}
+				className={`border-t pt-3 md:pt-3.5 flex items-center justify-between md:justify-end gap-2 md:gap-1 ${tone.divider} ${tone.metaText}`}
 			>
-				<div className="flex items-center gap-1">
+				{/* Mobile primary flow controls (left side on mobile, inline on desktop) */}
+				<div className="flex items-center gap-1.5 md:gap-0.5 md:order-2">
+					{colId !== "pendiente" && (
+						<button
+							type="button"
+							onClick={() => onMoveTask("backward")}
+							className={`flex h-8.5 w-8.5 md:h-auto md:w-auto items-center justify-center rounded-xl md:rounded-lg border border-current/15 md:border-transparent p-1.5 md:p-1 transition active:scale-95 cursor-pointer ${tone.iconButton}`}
+							title="Mover atrás"
+							aria-label="Mover atrás"
+						>
+							<ChevronLeft className="h-4 w-4 md:h-3.5 md:w-3.5" />
+						</button>
+					)}
 					{colId !== "finalizado" && (
 						<button
 							type="button"
-							onClick={onFocusClick}
-							className={`rounded-lg border px-2 py-1 text-[10px] font-black flex items-center gap-0.5 transition cursor-pointer ${tone.focusButton}`}
-							title="Iniciar Deep Work"
+							onClick={() => onMoveTask("forward")}
+							className={`inline-flex h-8.5 md:h-auto items-center justify-center gap-1 rounded-full md:rounded-lg border border-current/25 md:border-transparent bg-white/55 dark:bg-slate-950/35 md:bg-transparent md:dark:bg-transparent px-3 md:px-1 py-1 text-[11px] md:text-xs font-extrabold transition active:scale-95 cursor-pointer ${tone.iconButton}`}
+							title="Mover adelante"
+							aria-label={`Mover a ${nextColumnLabel}`}
 						>
-							<Clock className="h-3 w-3" />
-							<span>Focus</span>
+							<span className="md:hidden">{nextColumnLabel}</span>
+							<ChevronRight className="h-3.5 w-3.5" />
 						</button>
 					)}
-
-					{/* Card shifts */}
-					<div className="flex items-center">
-						{colId !== "pendiente" && (
-							<button
-								type="button"
-								onClick={() => onMoveTask("backward")}
-								className={`p-1 rounded-lg transition cursor-pointer ${tone.iconButton}`}
-								title="Mover atrás"
-							>
-								<ChevronLeft className="h-3.5 w-3.5" />
-							</button>
-						)}
-						{colId !== "finalizado" && (
-							<button
-								type="button"
-								onClick={() => onMoveTask("forward")}
-								className={`p-1 rounded-lg transition cursor-pointer ${tone.iconButton}`}
-								title="Mover adelante"
-							>
-								<ChevronRight className="h-3.5 w-3.5" />
-							</button>
-						)}
-						<button
-							type="button"
-							onClick={(e) => onEditTask(e)}
-							className={`p-1 rounded-lg ml-0.5 transition cursor-pointer ${tone.iconButton}`}
-							title="Editar"
-						>
-							<Edit className="h-3.5 w-3.5" />
-						</button>
-						{colId === "finalizado" && (
-							<button
-								type="button"
-								onClick={(e) => {
-									e.stopPropagation();
-									onCompleteTask(e);
-								}}
-								className="p-1 rounded-lg hover:bg-emerald-500/15 text-emerald-600 hover:text-emerald-700 dark:hover:bg-green-500/20 dark:text-[#39fc23] ml-0.5 transition cursor-pointer"
-								title="Completar Tarea"
-							>
-								<Check className="h-3.5 w-3.5" />
-							</button>
-						)}
+					{colId === "finalizado" && (
 						<button
 							type="button"
 							onClick={(e) => {
 								e.stopPropagation();
-								onDeleteTask(e);
+								onCompleteTask(e);
 							}}
-							className="p-1 rounded-lg hover:bg-red-500/15 text-red-600/85 hover:text-red-700 dark:hover:bg-red-500/20 dark:text-red-400/80 dark:hover:text-red-400 ml-0.5 transition cursor-pointer"
-							title="Eliminar"
+							className="inline-flex h-8.5 md:h-auto items-center justify-center gap-1 rounded-full md:rounded-lg border border-emerald-500/40 md:border-transparent bg-emerald-500/15 md:bg-transparent px-3 md:px-1 py-1 text-[11px] font-black text-emerald-700 hover:bg-emerald-500/20 dark:border-emerald-400/40 dark:bg-emerald-500/15 dark:md:bg-transparent dark:hover:bg-green-500/20 dark:text-[#39fc23] md:ml-0.5 transition active:scale-95 cursor-pointer"
+							title="Completar Tarea"
 						>
-							<Trash2 className="h-3.5 w-3.5" />
+							<Check className="h-3.5 w-3.5" />
+							<span className="md:hidden">Completar</span>
 						</button>
-					</div>
+					)}
+				</div>
+
+				{/* Secondary actions (Focus, Edit, Delete) */}
+				<div className="flex items-center gap-1.5 md:gap-1 md:order-1">
+					{colId !== "finalizado" && (
+						<button
+							type="button"
+							onClick={onFocusClick}
+							className={`flex h-8.5 md:h-auto items-center justify-center gap-1 rounded-xl md:rounded-lg border px-2.5 md:px-2.5 py-1 text-[11px] font-black transition active:scale-95 cursor-pointer ${tone.focusButton}`}
+							title="Iniciar Deep Work"
+							aria-label="Iniciar Deep Work"
+						>
+							<Clock className="h-3.5 w-3.5 md:h-3 md:w-3" />
+							<span className="hidden sm:inline">Focus</span>
+						</button>
+					)}
+					<button
+						type="button"
+						onClick={(e) => onEditTask(e)}
+						className={`flex h-8.5 w-8.5 md:h-auto md:w-auto items-center justify-center rounded-xl md:rounded-lg border border-current/15 md:border-transparent p-1.5 md:p-1 md:ml-0.5 transition active:scale-95 cursor-pointer ${tone.iconButton}`}
+						title="Editar"
+						aria-label="Editar nota"
+					>
+						<Edit className="h-4 w-4 md:h-3.5 md:w-3.5" />
+					</button>
+					<button
+						type="button"
+						onClick={(e) => {
+							e.stopPropagation();
+							onDeleteTask(e);
+						}}
+						className="flex h-8.5 w-8.5 md:h-auto md:w-auto items-center justify-center rounded-xl md:rounded-lg border border-red-500/20 md:border-transparent p-1.5 md:p-1 hover:bg-red-500/15 text-red-600/85 hover:text-red-700 dark:hover:bg-red-500/20 dark:text-red-400/80 dark:hover:text-red-400 md:ml-0.5 transition active:scale-95 cursor-pointer"
+						title="Eliminar"
+						aria-label="Eliminar nota"
+					>
+						<Trash2 className="h-4 w-4 md:h-3.5 md:w-3.5" />
+					</button>
 				</div>
 			</div>
 		</div>

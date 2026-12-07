@@ -51,5 +51,8 @@ describe("Header", () => {
 			expect(link.getAttribute("href")).toBe("/dailys");
 		}
 		expect(screen.queryByRole("link", { name: /Rituales/i })).toBeNull();
+		expect(
+			screen.getByRole("navigation", { name: "Navegación móvil" }),
+		).toBeDefined();
 	});
 });

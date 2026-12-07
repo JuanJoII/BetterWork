@@ -18,30 +18,30 @@ function TermsOfServicePage() {
 			<div className="mb-6">
 				<Link
 					to="/"
-					className="inline-flex items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--surface-strong)]/80 px-4 py-1.5 text-xs font-extrabold text-[var(--sea-ink-soft)] backdrop-blur-md transition hover:border-purple-400/50 hover:text-[var(--sea-ink)] no-underline"
+					className="inline-flex items-center gap-2 rounded-full border border-(--line) bg-(--surface-strong)/80 px-4 py-1.5 text-xs font-extrabold text-(--sea-ink-soft) backdrop-blur-md transition hover:border-purple-400/50 hover:text-(--sea-ink) no-underline"
 				>
 					<ArrowLeft className="h-3.5 w-3.5" />
 					<span>Volver a BetterWork</span>
 				</Link>
 			</div>
 
-			<article className="rounded-3xl border border-[var(--line)] bg-[var(--surface-strong)]/85 p-6 sm:p-10 shadow-sm backdrop-blur-md">
-				<header className="border-b border-[var(--line)] pb-6 mb-8">
+			<article className="rounded-3xl border border-(--line) bg-(--surface-strong)/85 p-6 sm:p-10 shadow-sm backdrop-blur-md">
+				<header className="border-b border-(--line) pb-6 mb-8">
 					<div className="mb-3 inline-flex items-center gap-2 rounded-full border border-amber-500/35 bg-amber-500/10 px-3 py-1 text-[11px] font-black uppercase tracking-wider text-amber-800 dark:border-yellow-400/30 dark:bg-yellow-400/15 dark:text-yellow-300">
 						<FileText className="h-3.5 w-3.5" />
 						<span>Documento Legal</span>
 					</div>
-					<h1 className="display-title m-0 font-serif text-3xl sm:text-4xl font-black tracking-tight text-[var(--sea-ink)]">
+					<h1 className="display-title m-0 font-serif text-3xl sm:text-4xl font-black tracking-tight text-(--sea-ink)">
 						Condiciones de Servicio
 					</h1>
-					<p className="mt-2 mb-0 text-xs font-semibold text-[var(--sea-ink-soft)]">
+					<p className="mt-2 mb-0 text-xs font-semibold text-(--sea-ink-soft)">
 						Última actualización: 25 de noviembre de 2026
 					</p>
 				</header>
 
-				<div className="space-y-7 text-sm leading-relaxed text-[var(--sea-ink-soft)]">
+				<div className="space-y-7 text-sm leading-relaxed text-(--sea-ink-soft)">
 					<section>
-						<h2 className="m-0 mb-2 font-serif text-lg font-black text-[var(--sea-ink)]">
+						<h2 className="m-0 mb-2 font-serif text-lg font-black text-(--sea-ink)">
 							1. Aceptación de las condiciones
 						</h2>
 						<p className="m-0">
@@ -59,7 +59,7 @@ function TermsOfServicePage() {
 					</section>
 
 					<section>
-						<h2 className="m-0 mb-2 font-serif text-lg font-black text-[var(--sea-ink)]">
+						<h2 className="m-0 mb-2 font-serif text-lg font-black text-(--sea-ink)">
 							2. Descripción del servicio
 						</h2>
 						<p className="m-0">
@@ -73,7 +73,7 @@ function TermsOfServicePage() {
 					</section>
 
 					<section>
-						<h2 className="m-0 mb-2 font-serif text-lg font-black text-[var(--sea-ink)]">
+						<h2 className="m-0 mb-2 font-serif text-lg font-black text-(--sea-ink)">
 							3. Cuentas y seguridad
 						</h2>
 						<ul className="m-0 list-disc pl-5 space-y-1.5">
@@ -95,7 +95,7 @@ function TermsOfServicePage() {
 					</section>
 
 					<section>
-						<h2 className="m-0 mb-2 font-serif text-lg font-black text-[var(--sea-ink)]">
+						<h2 className="m-0 mb-2 font-serif text-lg font-black text-(--sea-ink)">
 							4. Propiedad de tu contenido
 						</h2>
 						<p className="m-0">
@@ -107,7 +107,7 @@ function TermsOfServicePage() {
 					</section>
 
 					<section>
-						<h2 className="m-0 mb-2 font-serif text-lg font-black text-[var(--sea-ink)]">
+						<h2 className="m-0 mb-2 font-serif text-lg font-black text-(--sea-ink)">
 							5. Uso aceptable
 						</h2>
 						<p className="m-0">
@@ -120,7 +120,7 @@ function TermsOfServicePage() {
 					</section>
 
 					<section>
-						<h2 className="m-0 mb-2 font-serif text-lg font-black text-[var(--sea-ink)]">
+						<h2 className="m-0 mb-2 font-serif text-lg font-black text-(--sea-ink)">
 							6. Servicios de terceros (Google)
 						</h2>
 						<p className="m-0">
@@ -132,7 +132,7 @@ function TermsOfServicePage() {
 					</section>
 
 					<section>
-						<h2 className="m-0 mb-2 font-serif text-lg font-black text-[var(--sea-ink)]">
+						<h2 className="m-0 mb-2 font-serif text-lg font-black text-(--sea-ink)">
 							7. Disponibilidad y limitación de responsabilidad
 						</h2>
 						<p className="m-0">
@@ -147,7 +147,7 @@ function TermsOfServicePage() {
 					</section>
 
 					<section>
-						<h2 className="m-0 mb-2 font-serif text-lg font-black text-[var(--sea-ink)]">
+						<h2 className="m-0 mb-2 font-serif text-lg font-black text-(--sea-ink)">
 							8. Modificaciones y contacto
 						</h2>
 						<p className="m-0">
@@ -177,7 +177,7 @@ function TermsOfServicePage() {
 					</section>
 				</div>
 
-				<footer className="mt-10 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--line)] pt-6 text-xs font-semibold text-[var(--sea-ink-soft)]">
+				<footer className="mt-10 flex flex-wrap items-center justify-between gap-3 border-t border-(--line) pt-6 text-xs font-semibold text-(--sea-ink-soft)">
 					<span>BetterWork — Organización personal y enfoque</span>
 					<Link
 						to="/privacy"
