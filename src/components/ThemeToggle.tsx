@@ -89,7 +89,7 @@ export default function ThemeToggle() {
 			onClick={toggleMode}
 			aria-label={label}
 			title={label}
-			className={`rounded-xl p-2 transition-colors duration-300 hover:bg-[var(--link-bg-hover)] flex items-center justify-center cursor-pointer ${iconTintClass}`}
+			className={`rounded-xl p-2 transition-colors duration-300 hover:bg-(--link-bg-hover) flex items-center justify-center cursor-pointer ${iconTintClass}`}
 		>
 			<MorphIcon
 				icon={currentIcon}

@@ -48,9 +48,9 @@ export default function Header() {
 			<header className="sticky top-3 md:top-4 z-50 mx-auto w-[calc(100%-1.5rem)] sm:w-[calc(100%-2rem)] max-w-6xl">
 				<nav
 					aria-label="Navegación principal"
-					className="relative flex items-center justify-between gap-x-3 py-2.5 px-4 sm:px-6 rounded-full border border-[var(--line)] bg-white/85 dark:bg-slate-900/70 backdrop-blur-md shadow-lg shadow-slate-900/5 dark:shadow-xl dark:shadow-black/25"
+					className="relative flex items-center justify-between gap-x-3 py-2.5 px-4 sm:px-6 rounded-full border border-(--line) bg-white/85 dark:bg-slate-900/70 backdrop-blur-md shadow-lg shadow-slate-900/5 dark:shadow-xl dark:shadow-black/25"
 				>
-					<h1 className="m-0 flex-shrink-0 text-base font-black tracking-tight">
+					<h1 className="m-0 shrink-0 text-base font-black tracking-tight">
 						<Link
 							to="/"
 							className="text-purple-700 hover:text-amber-600 dark:text-purple-400 dark:hover:text-yellow-400 transition no-underline font-serif font-black text-lg sm:text-xl"
@@ -92,7 +92,7 @@ export default function Header() {
 							<button
 								type="button"
 								onClick={() => setShowGuide(!showGuide)}
-								className="rounded-xl p-2 text-[var(--sea-ink-soft)] transition hover:bg-[var(--link-bg-hover)] hover:text-[var(--sea-ink)] cursor-pointer border-none bg-transparent"
+								className="rounded-xl p-2 text-(--sea-ink-soft) transition hover:bg-(--link-bg-hover) hover:text-(--sea-ink) cursor-pointer border-none bg-transparent"
 								aria-label="Workspace Guide"
 								aria-expanded={showGuide}
 							>
@@ -100,10 +100,10 @@ export default function Header() {
 							</button>
 
 							{showGuide && (
-								<div className="absolute right-0 mt-2 w-[min(20rem,calc(100vw-2rem))] z-[100] rounded-2xl border border-[var(--line)] bg-[var(--surface-strong)] p-5 shadow-xl backdrop-blur-md animate-in fade-in slide-in-from-top-2 duration-200">
-									<div className="flex items-center justify-between border-b border-[var(--line)] pb-2 mb-3">
-										<div className="flex items-center gap-1.5 text-[var(--sea-ink)]">
-											<Compass className="h-4 w-4 text-[var(--lagoon)]" />
+								<div className="absolute right-0 mt-2 w-[min(20rem,calc(100vw-2rem))] z-100 rounded-2xl border border-(--line) bg-(--surface-strong) p-5 shadow-xl backdrop-blur-md animate-in fade-in slide-in-from-top-2 duration-200">
+									<div className="flex items-center justify-between border-b border-(--line) pb-2 mb-3">
+										<div className="flex items-center gap-1.5 text-(--sea-ink)">
+											<Compass className="h-4 w-4 text-(--lagoon)" />
 											<span className="text-xs font-extrabold uppercase tracking-wider">
 												BetterWork Guide
 											</span>
@@ -112,12 +112,12 @@ export default function Header() {
 											type="button"
 											onClick={() => setShowGuide(false)}
 											aria-label="Cerrar guía"
-											className="rounded-lg p-1 text-[var(--sea-ink-soft)] hover:text-[var(--sea-ink)] cursor-pointer border-none bg-transparent"
+											className="rounded-lg p-1 text-(--sea-ink-soft) hover:text-(--sea-ink) cursor-pointer border-none bg-transparent"
 										>
 											<X className="h-4 w-4" />
 										</button>
 									</div>
-									<ul className="m-0 list-decimal pl-4 space-y-2 text-xs leading-relaxed text-[var(--sea-ink-soft)] font-medium">
+									<ul className="m-0 list-decimal pl-4 space-y-2 text-xs leading-relaxed text-(--sea-ink-soft) font-medium">
 										<li>
 											Organiza tu flujo en 3 columnas:{" "}
 											<strong>Pendiente</strong>, <strong>En Proceso</strong> y{" "}
@@ -161,7 +161,7 @@ export default function Header() {
 			{isAuthenticated && (
 				<nav
 					aria-label="Navegación móvil"
-					className="md:hidden fixed bottom-3 inset-x-3 z-40 mx-auto max-w-sm rounded-2xl border border-[var(--line)] bg-white/90 dark:bg-slate-900/85 p-1.5 backdrop-blur-xl shadow-lg shadow-slate-900/10 dark:shadow-2xl dark:shadow-black/45"
+					className="md:hidden fixed bottom-3 inset-x-3 z-40 mx-auto max-w-sm rounded-2xl border border-(--line) bg-white/90 dark:bg-slate-900/85 p-1.5 backdrop-blur-xl shadow-lg shadow-slate-900/10 dark:shadow-2xl dark:shadow-black/45"
 				>
 					<div className="grid grid-cols-3 gap-1">
 						<Link

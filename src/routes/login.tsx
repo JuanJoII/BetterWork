@@ -35,7 +35,7 @@ export function LoginPage() {
 
 	if (isLoading) {
 		return (
-			<div className="flex min-h-screen items-center justify-center bg-[var(--bg-base)]">
+			<div className="flex min-h-screen items-center justify-center bg-(--bg-base)">
 				<div className="h-10 w-10 animate-spin rounded-full border-4 border-amber-500/25 border-t-amber-500 dark:border-yellow-500/20 dark:border-t-yellow-400" />
 			</div>
 		);
@@ -161,12 +161,12 @@ export function LoginPage() {
 	return (
 		<main className="min-h-[calc(100dvh-9rem)] sm:min-h-[82vh] flex items-center justify-center px-3 sm:px-4 py-6 sm:py-14 relative overflow-x-clip">
 			{/* Decorative glows to match the design system */}
-			<div className="pointer-events-none absolute -right-32 top-1/2 -translate-y-1/2 h-[22rem] w-[22rem] sm:h-[35rem] sm:w-[35rem] rounded-full bg-[radial-gradient(circle,rgba(234,179,8,0.12),transparent_70%)] dark:bg-[radial-gradient(circle,rgba(250,204,21,0.04),transparent_70%)]" />
-			<div className="pointer-events-none absolute -left-32 top-1/2 -translate-y-1/2 h-[22rem] w-[22rem] sm:h-[35rem] sm:w-[35rem] rounded-full bg-[radial-gradient(circle,rgba(147,51,234,0.1),transparent_70%)] dark:bg-[radial-gradient(circle,rgba(192,132,252,0.06),transparent_70%)]" />
+			<div className="pointer-events-none absolute -right-32 top-1/2 -translate-y-1/2 h-88 w-88 sm:h-140 sm:w-140 rounded-full bg-[radial-gradient(circle,rgba(234,179,8,0.12),transparent_70%)] dark:bg-[radial-gradient(circle,rgba(250,204,21,0.04),transparent_70%)]" />
+			<div className="pointer-events-none absolute -left-32 top-1/2 -translate-y-1/2 h-88 w-88 sm:h-140 sm:w-140 rounded-full bg-[radial-gradient(circle,rgba(147,51,234,0.1),transparent_70%)] dark:bg-[radial-gradient(circle,rgba(192,132,252,0.06),transparent_70%)]" />
 
-			<div className="w-full max-w-[30rem] sm:max-w-[32rem] relative z-10">
+			<div className="w-full max-w-120 sm:max-w-lg relative z-10">
 				{/* Refactored Auth Card containing the titles inside */}
-				<div className="auth-glow-card rounded-[1.5rem] sm:rounded-[2.25rem] p-5 dot-grid sm:p-10">
+				<div className="auth-glow-card rounded-3xl sm:rounded-[2.25rem] p-5 dot-grid sm:p-10">
 					{/* Top Branding Section INSIDE the container */}
 					<div className="text-center mb-6 sm:mb-10">
 						<GradientText
@@ -257,7 +257,7 @@ export function LoginPage() {
 						<div>
 							<label
 								htmlFor="login-email"
-								className="block text-[10px] font-black uppercase tracking-widest text-[var(--sea-ink-soft)] mb-1.5 sm:mb-2 pl-1 font-sans"
+								className="block text-[10px] font-black uppercase tracking-widest text-(--sea-ink-soft) mb-1.5 sm:mb-2 pl-1 font-sans"
 							>
 								Correo Electrónico
 							</label>
@@ -280,7 +280,7 @@ export function LoginPage() {
 						<div>
 							<label
 								htmlFor="login-password"
-								className="block text-[10px] font-black uppercase tracking-widest text-[var(--sea-ink-soft)] mb-1.5 sm:mb-2 pl-1 font-sans"
+								className="block text-[10px] font-black uppercase tracking-widest text-(--sea-ink-soft) mb-1.5 sm:mb-2 pl-1 font-sans"
 							>
 								Contraseña
 							</label>
@@ -305,7 +305,7 @@ export function LoginPage() {
 							<div>
 								<label
 									htmlFor="login-confirm-password"
-									className="block text-[10px] font-black uppercase tracking-widest text-[var(--sea-ink-soft)] mb-1.5 sm:mb-2 pl-1 font-sans"
+									className="block text-[10px] font-black uppercase tracking-widest text-(--sea-ink-soft) mb-1.5 sm:mb-2 pl-1 font-sans"
 								>
 									Confirmar Contraseña
 								</label>

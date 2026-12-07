@@ -4,7 +4,7 @@ export default function Footer() {
 	const year = new Date().getFullYear();
 
 	return (
-		<footer className="mt-12 border-t border-[var(--line)] px-4 pb-24 md:pb-14 pt-10 text-[var(--sea-ink-soft)]">
+		<footer className="mt-12 border-t border-(--line) px-4 pb-24 md:pb-14 pt-10 text-(--sea-ink-soft)">
 			<div className="page-wrap grid grid-cols-1 md:grid-cols-3 items-center gap-4 text-center">
 				<p className="m-0 text-sm md:text-left">
 					&copy; {year} Juan José Camacho. All rights reserved.
@@ -12,7 +12,7 @@ export default function Footer() {
 				<div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-xs font-semibold">
 					<Link
 						to="/privacy"
-						className="text-[var(--sea-ink-soft)] hover:text-purple-700 dark:hover:text-purple-300 transition no-underline hover:underline underline-offset-4"
+						className="text-(--sea-ink-soft) hover:text-purple-700 dark:hover:text-purple-300 transition no-underline hover:underline underline-offset-4"
 					>
 						Política de Privacidad
 					</Link>
@@ -21,7 +21,7 @@ export default function Footer() {
 					</span>
 					<Link
 						to="/terms"
-						className="text-[var(--sea-ink-soft)] hover:text-purple-700 dark:hover:text-purple-300 transition no-underline hover:underline underline-offset-4"
+						className="text-(--sea-ink-soft) hover:text-purple-700 dark:hover:text-purple-300 transition no-underline hover:underline underline-offset-4"
 					>
 						Condiciones de Servicio
 					</Link>
@@ -33,7 +33,7 @@ export default function Footer() {
 					href="https://portafolio.jayjo.cloud"
 					target="_blank"
 					rel="noreferrer"
-					className="inline-flex h-11 w-11 items-center justify-center rounded-xl text-purple-700 hover:text-amber-600 dark:text-purple-400 dark:hover:text-yellow-400 transition hover:bg-[var(--link-bg-hover)]"
+					className="inline-flex h-11 w-11 items-center justify-center rounded-xl text-purple-700 hover:text-amber-600 dark:text-purple-400 dark:hover:text-yellow-400 transition hover:bg-(--link-bg-hover)"
 				>
 					<span className="sr-only">Ir a mi web</span>
 					<svg
@@ -61,7 +61,7 @@ export default function Footer() {
 					href="https://github.com/JuanJoII"
 					target="_blank"
 					rel="noreferrer"
-					className="inline-flex h-11 w-11 items-center justify-center rounded-xl text-purple-700 hover:text-amber-600 dark:text-purple-400 dark:hover:text-yellow-400 transition hover:bg-[var(--link-bg-hover)]"
+					className="inline-flex h-11 w-11 items-center justify-center rounded-xl text-purple-700 hover:text-amber-600 dark:text-purple-400 dark:hover:text-yellow-400 transition hover:bg-(--link-bg-hover)"
 				>
 					<span className="sr-only">Mi GitHub</span>
 					<svg viewBox="0 0 16 16" aria-hidden="true" width="28" height="28">
