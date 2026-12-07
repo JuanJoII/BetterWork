@@ -103,11 +103,11 @@ export default function DailysBoard() {
 	};
 
 	return (
-		<main className="page-wrap px-4 pt-12 pb-0 max-w-4xl mx-auto">
+		<main className="page-wrap px-2 sm:px-4 pt-5 sm:pt-8 lg:pt-12 pb-6 md:pb-0 max-w-4xl mx-auto">
 			{/* Explanation Area */}
-			<section className="mb-8 rounded-3xl border border-[var(--line)] bg-[var(--surface-strong)]/80 backdrop-blur-md p-6 shadow-sm relative">
-				<div className="flex items-center gap-3 mb-3">
-					<h1 className="display-title m-0 text-2xl font-black text-[var(--sea-ink)] font-serif">
+			<section className="mb-5 sm:mb-8 rounded-3xl border border-[var(--line)] bg-[var(--surface-strong)]/80 backdrop-blur-md p-5 sm:p-6 shadow-sm relative">
+				<div className="flex items-center gap-3 mb-2.5 sm:mb-3">
+					<h1 className="display-title m-0 text-xl sm:text-2xl font-black text-[var(--sea-ink)] font-serif">
 						¿Qué es un Daily?
 					</h1>
 				</div>
@@ -121,7 +121,7 @@ export default function DailysBoard() {
 			</section>
 
 			{/* Dedicated Dailys Board Column */}
-			<div className="flex flex-col rounded-3xl border border-[var(--line)] bg-[var(--surface-strong)]/80 backdrop-blur-sm p-6 shadow-sm dot-grid min-h-[500px] w-full">
+			<div className="flex flex-col rounded-3xl border border-[var(--line)] bg-[var(--surface-strong)]/80 backdrop-blur-sm p-4 sm:p-6 shadow-sm dot-grid min-h-[420px] sm:min-h-[500px] w-full">
 				{/* Column Header */}
 				<div className="mb-4 flex items-center justify-between border-b border-[var(--line)] pb-4">
 					<div>
@@ -191,8 +191,9 @@ export default function DailysBoard() {
 										<button
 											type="button"
 											onClick={() => handleDeleteDaily(daily.id, daily.title)}
-											className="p-1.5 rounded-lg hover:bg-red-500/15 text-red-600/85 hover:text-red-700 dark:hover:bg-red-500/20 dark:text-red-400/80 dark:hover:text-red-400 transition cursor-pointer"
+											className="flex h-9 w-9 sm:h-auto sm:w-auto items-center justify-center p-2 sm:p-1.5 rounded-xl sm:rounded-lg border border-red-500/20 sm:border-transparent hover:bg-red-500/15 text-red-600/85 hover:text-red-700 dark:hover:bg-red-500/20 dark:text-red-400/80 dark:hover:text-red-400 transition active:scale-95 cursor-pointer"
 											title="Eliminar Daily"
+											aria-label={`Eliminar daily ${daily.title}`}
 										>
 											<Trash2 className="h-4 w-4" />
 										</button>

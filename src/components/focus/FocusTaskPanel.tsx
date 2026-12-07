@@ -108,12 +108,13 @@ export default function FocusTaskPanel({
 
 	return (
 		<aside
+			id="focus-task-panel"
 			data-focus-panel
 			aria-label="Panel de tareas para Focus"
-			className="flex flex-col rounded-3xl border border-[var(--line)] bg-[var(--surface-strong)]/75 backdrop-blur-sm p-5 shadow-sm dot-grid w-full lg:w-80 xl:w-96 shrink-0 lg:sticky lg:top-28 lg:h-[calc(100vh-9.5rem)] z-20"
+			className="flex flex-col rounded-3xl border border-[var(--line)] bg-[var(--surface-strong)]/75 backdrop-blur-sm p-4 sm:p-5 shadow-sm dot-grid w-full max-h-[32rem] lg:max-h-none lg:w-80 xl:w-96 shrink-0 lg:sticky lg:top-28 lg:h-[calc(100vh-9.5rem)] z-20"
 		>
 			{/* Panel Header (matches KanbanColumn header) */}
-			<div className="mb-4 flex items-center justify-between border-b border-[var(--line)] pb-4">
+			<div className="mb-3.5 sm:mb-4 flex items-center justify-between border-b border-[var(--line)] pb-3.5 sm:pb-4">
 				<div>
 					<h2 className="display-title m-0 text-lg font-black tracking-tight text-[var(--sea-ink)]">
 						Tareas
@@ -125,9 +126,18 @@ export default function FocusTaskPanel({
 								: "text-[var(--sea-ink-soft)]"
 						}`}
 					>
-						{isLocked
-							? "Pausa el reloj para cambiar de tarea"
-							: "Arrastra una nota al temporizador"}
+						{isLocked ? (
+							"Pausa el reloj para cambiar de tarea"
+						) : (
+							<>
+								<span className="lg:hidden">
+									Toca una nota para cargarla en Focus
+								</span>
+								<span className="hidden lg:inline">
+									Arrastra una nota al temporizador
+								</span>
+							</>
+						)}
 					</span>
 				</div>
 				<span className="flex h-6 min-w-6 items-center justify-center rounded-full bg-amber-400/20 px-1.5 text-xs font-black text-amber-800 border border-amber-500/35 dark:bg-yellow-400/20 dark:text-yellow-400 dark:border-yellow-400/35 shadow-[0_0_10px_rgba(234,179,8,0.15)]">

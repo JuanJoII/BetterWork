@@ -275,6 +275,10 @@ export default function FocusRoom() {
 					: `"${targetTask.title}" está lista en el temporizador.`,
 			...getSuccessToastTheme(),
 		});
+
+		if (typeof window !== "undefined" && window.innerWidth < 1024) {
+			window.scrollTo({ top: 0, behavior: "smooth" });
+		}
 	};
 
 	const handleDropTask = (droppedId: string) => {
@@ -356,9 +360,9 @@ export default function FocusRoom() {
 	return (
 		<main
 			ref={workspaceRef}
-			className="mx-auto w-[calc(100%-2rem)] max-w-[92rem] pt-12 pb-0 relative"
+			className="mx-auto w-[calc(100%-1.5rem)] sm:w-[calc(100%-2rem)] max-w-[92rem] pt-5 sm:pt-8 lg:pt-12 pb-6 lg:pb-0 relative"
 		>
-			<div className="flex flex-col lg:flex-row gap-6 items-start">
+			<div className="flex flex-col-reverse lg:flex-row gap-5 lg:gap-6 items-start">
 				<FocusTaskPanel
 					tasks={filteredTasks}
 					projects={projects}

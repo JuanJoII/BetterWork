@@ -159,21 +159,21 @@ export function LoginPage() {
 			: ["#5227FF", "#FF9FFC", "#B497CF"];
 
 	return (
-		<main className="min-h-[85vh] flex items-center justify-center px-4 py-16 relative">
+		<main className="min-h-[80vh] flex items-center justify-center px-3 sm:px-4 py-8 sm:py-16 relative">
 			{/* Decorative glows to match the design system */}
 			<div className="pointer-events-none absolute -right-32 top-1/2 -translate-y-1/2 h-[35rem] w-[35rem] rounded-full bg-[radial-gradient(circle,rgba(234,179,8,0.12),transparent_70%)] dark:bg-[radial-gradient(circle,rgba(250,204,21,0.04),transparent_70%)]" />
 			<div className="pointer-events-none absolute -left-32 top-1/2 -translate-y-1/2 h-[35rem] w-[35rem] rounded-full bg-[radial-gradient(circle,rgba(147,51,234,0.1),transparent_70%)] dark:bg-[radial-gradient(circle,rgba(192,132,252,0.06),transparent_70%)]" />
 
 			<div className="w-full max-w-[32rem] relative z-10">
 				{/* Refactored Auth Card containing the titles inside */}
-				<div className="auth-glow-card rounded-[2.25rem] p-8 dot-grid sm:p-10">
+				<div className="auth-glow-card rounded-[1.75rem] sm:rounded-[2.25rem] p-6 dot-grid sm:p-10">
 					{/* Top Branding Section INSIDE the container */}
-					<div className="text-center mb-12">
+					<div className="text-center mb-8 sm:mb-12">
 						<GradientText
 							colors={headingColors}
 							animationSpeed={8}
 							showBorder={false}
-							className="text-4xl sm:text-5xl font-black tracking-tight leading-tight pb-1"
+							className="text-3xl sm:text-5xl font-black tracking-tight leading-tight pb-1"
 						>
 							<h1 className="font-serif font-black">
 								{isRegister ? "¡Crea tu cuenta!" : "¡Bienvenido de nuevo!"}
