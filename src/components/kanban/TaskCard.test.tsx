@@ -95,55 +95,61 @@ describe("TaskCard", () => {
 		expect(onCompleteTask).toHaveBeenCalledTimes(1);
 	});
 
-	it("triggers touch long-press callback only after sustained hold without scrolling", () => {
-		vi.useFakeTimers();
-		const onTouchLongPressStart = vi.fn();
+	it("toggles mobile focus on tap and starts calm drag once selected", () => {
+		Object.defineProperty(window, "innerWidth", {
+			writable: true,
+			configurable: true,
+			value: 390,
+		});
+		const onMobileToggleSelect = vi.fn();
+		const onMobileDragStart = vi.fn();
 		const task: Task = {
 			id: "task_touch",
 			title: "Nota táctil",
-			description: "Mantener presionada",
+			description: "Tocar para enfocar y arrastrar",
 			priority: "medium",
 			column: "pendiente",
 			projectId: "proj_1",
 			createdAt: "2026-12-01T08:00:00.000Z",
 		};
 
-		try {
-			const { container } = render(
-				<TaskCard
-					{...baseProps}
-					task={task}
-					onTouchLongPressStart={onTouchLongPressStart}
-				/>,
-			);
-			const card = container.querySelector("[data-task-card]");
-			expect(card).toBeTruthy();
-			if (!card) return;
+		const { container, rerender } = render(
+			<TaskCard
+				{...baseProps}
+				task={task}
+				isMobileSelected={false}
+				onMobileToggleSelect={onMobileToggleSelect}
+				onMobileDragStart={onMobileDragStart}
+			/>,
+		);
+		const card = container.querySelector("[data-task-card]");
+		expect(card).toBeTruthy();
+		if (!card) return;
 
-			// Scrolling cancels long press
-			fireEvent.pointerDown(card, {
-				pointerType: "touch",
-				clientX: 100,
-				clientY: 100,
-			});
-			fireEvent.pointerMove(card, {
-				pointerType: "touch",
-				clientX: 100,
-				clientY: 130,
-			});
-			vi.advanceTimersByTime(300);
-			expect(onTouchLongPressStart).not.toHaveBeenCalled();
+		// Tapping unselected card selects/focuses it
+		fireEvent.click(card);
+		expect(onMobileToggleSelect).toHaveBeenCalledWith(task);
 
-			// Holding still activates long press
-			fireEvent.pointerDown(card, {
-				pointerType: "touch",
-				clientX: 100,
-				clientY: 100,
-			});
-			vi.advanceTimersByTime(270);
-			expect(onTouchLongPressStart).toHaveBeenCalledWith(task);
-		} finally {
-			vi.useRealTimers();
-		}
+		// Once selected, dragging starts immediately without holding a timer
+		rerender(
+			<TaskCard
+				{...baseProps}
+				task={task}
+				isMobileSelected={true}
+				onMobileToggleSelect={onMobileToggleSelect}
+				onMobileDragStart={onMobileDragStart}
+			/>,
+		);
+		fireEvent.pointerDown(card, {
+			pointerType: "touch",
+			clientX: 120,
+			clientY: 200,
+		});
+		fireEvent.pointerMove(card, {
+			pointerType: "touch",
+			clientX: 120,
+			clientY: 240,
+		});
+		expect(onMobileDragStart).toHaveBeenCalledWith(task, 120, 240);
 	});
 });

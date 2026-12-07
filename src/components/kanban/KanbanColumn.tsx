@@ -17,14 +17,16 @@ interface KanbanColumnProps {
 	projects: Project[];
 	currentProjectId: string;
 	editingTaskId?: string | null;
-	touchDraggingTaskId?: string | null;
+	mobileSelectedTaskId?: string | null;
+	mobileDraggingTaskId?: string | null;
 	isDraggingFromOtherColumn: boolean;
 	onDragOver: (e: React.DragEvent) => void;
 	onDrop: () => void;
 	onAddCard: () => void;
 	onDragStart: (id: string) => void;
 	onDragEnd: () => void;
-	onTouchLongPressStart?: (task: Task) => void;
+	onMobileToggleSelect?: (task: Task) => void;
+	onMobileDragStart?: (task: Task, clientX: number, clientY: number) => void;
 	onFocusClick: (id: string) => void;
 	onMoveTask: (id: string, direction: "forward" | "backward") => void;
 	onEditTask: (task: Task, e: React.MouseEvent) => void;
@@ -73,14 +75,16 @@ export default function KanbanColumn({
 	projects,
 	currentProjectId,
 	editingTaskId,
-	touchDraggingTaskId = null,
+	mobileSelectedTaskId = null,
+	mobileDraggingTaskId = null,
 	isDraggingFromOtherColumn,
 	onDragOver,
 	onDrop,
 	onAddCard,
 	onDragStart,
 	onDragEnd,
-	onTouchLongPressStart,
+	onMobileToggleSelect,
+	onMobileDragStart,
 	onFocusClick,
 	onMoveTask,
 	onEditTask,
@@ -202,10 +206,12 @@ export default function KanbanColumn({
 									currentProjectId={currentProjectId}
 									colId={col.id}
 									isEditing={editingTaskId === task.id}
-									isTouchDragging={touchDraggingTaskId === task.id}
+									isMobileSelected={mobileSelectedTaskId === task.id}
+									isMobileDragging={mobileDraggingTaskId === task.id}
 									onDragStart={() => onDragStart(task.id)}
 									onDragEnd={onDragEnd}
-									onTouchLongPressStart={onTouchLongPressStart}
+									onMobileToggleSelect={onMobileToggleSelect}
+									onMobileDragStart={onMobileDragStart}
 									onFocusClick={() => onFocusClick(task.id)}
 									onMoveTask={(dir) => onMoveTask(task.id, dir)}
 									onEditTask={(e) => onEditTask(task, e)}

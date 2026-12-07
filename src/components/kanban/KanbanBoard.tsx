@@ -2,7 +2,7 @@ import { useGSAP } from "@gsap/react";
 import { useNavigate } from "@tanstack/react-router";
 import confetti from "canvas-confetti";
 import gsap from "gsap";
-import { CheckCircle, Clock, Zap } from "lucide-react";
+import { CheckCircle, Clock, X, Zap } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { sileo } from "sileo";
@@ -13,6 +13,7 @@ import type { Doc, Id } from "../../../convex/_generated/dataModel";
 import { useKanbanData } from "../../hooks/useKanbanData";
 import type { Task } from "../../types/kanban";
 import { getTodayDateKey } from "../../utils/date";
+import { getNoteToneStyles } from "../../utils/noteTheme";
 import { getErrorToastTheme, getSuccessToastTheme } from "../../utils/toast";
 import type { ModalAnchorRect } from "../ui/ModalShell";
 import CreateTaskModal from "./CreateTaskModal";
@@ -151,11 +152,17 @@ export default function KanbanBoard() {
 		setEditingAnchorRect(null);
 	};
 
-	// Drag and Drop (desktop HTML5 + mobile touch long-press drop dock)
+	// Drag and Drop (desktop HTML5 + mobile tap-to-focus & calm drag/tap drop dock)
 	const [draggingTaskId, setDraggingTaskId] = useState<string | null>(null);
 	const [activeMobileColumn, setActiveMobileColumn] =
 		useState<Task["column"]>("pendiente");
-	const [touchDragTask, setTouchDragTask] = useState<Task | null>(null);
+	const [selectedMobileTask, setSelectedMobileTask] = useState<Task | null>(
+		null,
+	);
+	const [mobileDragPos, setMobileDragPos] = useState<{
+		x: number;
+		y: number;
+	} | null>(null);
 	const [touchHoverColumn, setTouchHoverColumn] = useState<
 		Task["column"] | null
 	>(null);
@@ -165,10 +172,40 @@ export default function KanbanBoard() {
 	const touchHoverColumnRef = useRef<Task["column"] | null>(null);
 	touchHoverColumnRef.current = touchHoverColumn;
 
+	const isMobileDragging =
+		selectedMobileTask !== null && mobileDragPos !== null;
+
 	const draggingTask = useMemo(
 		() => tasks.find((t) => t.id === draggingTaskId) ?? null,
 		[tasks, draggingTaskId],
 	);
+
+	// Keep selectedMobileTask synced if task was updated/deleted externally
+	useEffect(() => {
+		if (!selectedMobileTask) return;
+		const latest = tasks.find((t) => t.id === selectedMobileTask.id);
+		if (!latest) {
+			setSelectedMobileTask(null);
+			setMobileDragPos(null);
+			setTouchHoverColumn(null);
+		} else if (latest !== selectedMobileTask) {
+			setSelectedMobileTask(latest);
+		}
+	}, [tasks, selectedMobileTask]);
+
+	// Close mobile selection on Escape
+	useEffect(() => {
+		if (!selectedMobileTask) return;
+		const handleKeyDown = (e: KeyboardEvent) => {
+			if (e.key === "Escape") {
+				setSelectedMobileTask(null);
+				setMobileDragPos(null);
+				setTouchHoverColumn(null);
+			}
+		};
+		document.addEventListener("keydown", handleKeyDown);
+		return () => document.removeEventListener("keydown", handleKeyDown);
+	}, [selectedMobileTask]);
 
 	const scrollToMobileColumn = useCallback((colId: Task["column"]) => {
 		const idx = COLUMNS.findIndex((c) => c.id === colId);
@@ -204,6 +241,8 @@ export default function KanbanBoard() {
 		const colId = COLUMNS[idx]?.id;
 		if (colId && colId !== activeMobileColumn) {
 			setActiveMobileColumn(colId);
+			setSelectedMobileTask(null);
+			setMobileDragPos(null);
 		}
 	};
 
@@ -221,9 +260,30 @@ export default function KanbanBoard() {
 		[updateColumnMutation],
 	);
 
-	// Track touch long-press pointer movement & release over mobile Drop Dock
+	const handleMobileMoveSelected = useCallback(
+		(targetColumn: Task["column"]) => {
+			if (!selectedMobileTask || selectedMobileTask.column === targetColumn) {
+				return;
+			}
+			const taskId = selectedMobileTask.id;
+			if (
+				typeof navigator !== "undefined" &&
+				typeof navigator.vibrate === "function"
+			) {
+				navigator.vibrate(10);
+			}
+			setSelectedMobileTask(null);
+			setMobileDragPos(null);
+			setTouchHoverColumn(null);
+			void moveTaskToColumn(taskId, targetColumn);
+			scrollToMobileColumn(targetColumn);
+		},
+		[selectedMobileTask, moveTaskToColumn, scrollToMobileColumn],
+	);
+
+	// Track calm drag of the already-focused mobile note into the bottom Drop Dock
 	useEffect(() => {
-		if (!touchDragTask) return;
+		if (!isMobileDragging || !selectedMobileTask) return;
 
 		const hitTestColumn = (x: number, y: number): Task["column"] | null => {
 			const zones = document.querySelectorAll<HTMLElement>(
@@ -243,54 +303,49 @@ export default function KanbanBoard() {
 			return null;
 		};
 
+		const updatePointer = (x: number, y: number) => {
+			setMobileDragPos({ x, y });
+			setTouchHoverColumn(hitTestColumn(x, y));
+		};
+
 		const handlePointerMove = (e: PointerEvent) => {
-			const hovered = hitTestColumn(e.clientX, e.clientY);
-			setTouchHoverColumn(hovered);
+			updatePointer(e.clientX, e.clientY);
 		};
 
 		const handleTouchMove = (e: TouchEvent) => {
 			e.preventDefault();
 			const touch = e.touches[0];
 			if (!touch) return;
-			const hovered = hitTestColumn(touch.clientX, touch.clientY);
-			setTouchHoverColumn(hovered);
+			updatePointer(touch.clientX, touch.clientY);
 		};
 
-		const finishTouchDrag = () => {
+		const finishDrag = () => {
 			const targetCol = touchHoverColumnRef.current;
-			const dragged = touchDragTask;
-			setTouchDragTask(null);
+			setMobileDragPos(null);
 			setTouchHoverColumn(null);
 
-			if (targetCol && targetCol !== dragged.column) {
-				if (
-					typeof navigator !== "undefined" &&
-					typeof navigator.vibrate === "function"
-				) {
-					navigator.vibrate(10);
-				}
-				void moveTaskToColumn(dragged.id, targetCol);
-				scrollToMobileColumn(targetCol);
+			if (targetCol && targetCol !== selectedMobileTask.column) {
+				handleMobileMoveSelected(targetCol);
 			}
 		};
 
-		const cancelTouchDrag = () => {
-			setTouchDragTask(null);
+		const cancelDrag = () => {
+			setMobileDragPos(null);
 			setTouchHoverColumn(null);
 		};
 
 		window.addEventListener("pointermove", handlePointerMove);
 		window.addEventListener("touchmove", handleTouchMove, { passive: false });
-		window.addEventListener("pointerup", finishTouchDrag);
-		window.addEventListener("pointercancel", cancelTouchDrag);
+		window.addEventListener("pointerup", finishDrag);
+		window.addEventListener("pointercancel", cancelDrag);
 
 		return () => {
 			window.removeEventListener("pointermove", handlePointerMove);
 			window.removeEventListener("touchmove", handleTouchMove);
-			window.removeEventListener("pointerup", finishTouchDrag);
-			window.removeEventListener("pointercancel", cancelTouchDrag);
+			window.removeEventListener("pointerup", finishDrag);
+			window.removeEventListener("pointercancel", cancelDrag);
 		};
-	}, [touchDragTask, moveTaskToColumn, scrollToMobileColumn]);
+	}, [isMobileDragging, selectedMobileTask, handleMobileMoveSelected]);
 
 	// Filter tasks computed
 	const filteredTasks = useMemo(() => {
@@ -747,7 +802,11 @@ export default function KanbanBoard() {
 									type="button"
 									role="tab"
 									aria-selected={isActive}
-									onClick={() => scrollToMobileColumn(col.id)}
+									onClick={() => {
+										setSelectedMobileTask(null);
+										setMobileDragPos(null);
+										scrollToMobileColumn(col.id);
+									}}
 									className={`flex items-center justify-center gap-1 rounded-xl border px-2 py-2 text-[11px] font-extrabold transition cursor-pointer ${
 										isActive
 											? activeClasses
@@ -768,7 +827,7 @@ export default function KanbanBoard() {
 						ref={carouselRef}
 						onScroll={handleCarouselScroll}
 						className={`flex gap-4 pb-1 no-scrollbar md:grid md:grid-cols-3 md:gap-5 md:overflow-visible md:pb-0 w-full ${
-							touchDragTask
+							isMobileDragging
 								? "overflow-x-hidden touch-none"
 								: "overflow-x-auto snap-x snap-mandatory"
 						}`}
@@ -784,27 +843,48 @@ export default function KanbanBoard() {
 									projects={projects}
 									currentProjectId={currentProjectId}
 									editingTaskId={editingTask?.id ?? null}
-									touchDraggingTaskId={touchDragTask?.id ?? null}
+									mobileSelectedTaskId={selectedMobileTask?.id ?? null}
+									mobileDraggingTaskId={
+										isMobileDragging ? (selectedMobileTask?.id ?? null) : null
+									}
 									isDraggingFromOtherColumn={
 										draggingTask !== null && draggingTask.column !== col.id
 									}
 									onDragOver={handleDragOver}
 									onDrop={() => handleDrop(col.id)}
 									onAddCard={() => {
+										setSelectedMobileTask(null);
 										setModalColumn(col.id);
 										setShowAddModal(true);
 									}}
 									onDragStart={handleDragStart}
 									onDragEnd={handleDragEnd}
-									onTouchLongPressStart={(task) => {
-										setTouchDragTask(task);
+									onMobileToggleSelect={(task) => {
+										setSelectedMobileTask((prev) =>
+											prev?.id === task.id ? null : task,
+										);
+										setMobileDragPos(null);
+										setTouchHoverColumn(null);
+									}}
+									onMobileDragStart={(task, x, y) => {
+										setSelectedMobileTask(task);
+										setMobileDragPos({ x, y });
 										setTouchHoverColumn(null);
 									}}
 									onFocusClick={handleFocusClick}
 									onMoveTask={moveTask}
-									onEditTask={handleStartEditingTask}
-									onDeleteTask={deleteTask}
-									onCompleteTask={completeTask}
+									onEditTask={(task, e) => {
+										setSelectedMobileTask(null);
+										handleStartEditingTask(task, e);
+									}}
+									onDeleteTask={(id, e) => {
+										setSelectedMobileTask(null);
+										void deleteTask(id, e);
+									}}
+									onCompleteTask={(id, e) => {
+										setSelectedMobileTask(null);
+										void completeTask(id, e);
+									}}
 								/>
 							);
 						})}
@@ -812,54 +892,92 @@ export default function KanbanBoard() {
 				</div>
 			</div>
 
-			{/* MOBILE TOUCH LONG-PRESS FLOATING DROP DOCK */}
-			{touchDragTask &&
+			{/* MOBILE TAP-TO-FOCUS FLOATING DROP DOCK + CALM DRAG GHOST */}
+			{selectedMobileTask &&
 				typeof document !== "undefined" &&
 				createPortal(
-					<section
-						aria-label="Soltar nota en columna"
-						className="md:hidden fixed bottom-4 inset-x-3 z-[55] mx-auto max-w-md rounded-3xl border border-amber-500/50 bg-white/95 dark:border-yellow-400/45 dark:bg-slate-950/95 p-3.5 shadow-2xl backdrop-blur-xl animate-in fade-in slide-in-from-bottom-3 duration-150"
-					>
-						<p className="m-0 mb-2.5 text-center text-[11px] font-black uppercase tracking-wider text-amber-700 dark:text-yellow-300 truncate px-2">
-							Suelta &ldquo;{touchDragTask.title}&rdquo; en:
-						</p>
-						<div className="grid grid-cols-2 gap-2.5">
-							{COLUMNS.filter((c) => c.id !== touchDragTask.column).map(
-								(col) => {
-									const isHovered = touchHoverColumn === col.id;
-									const Icon =
-										col.id === "pendiente"
-											? Clock
-											: col.id === "en-proceso"
-												? Zap
-												: CheckCircle;
-									const toneClasses =
-										col.id === "pendiente"
-											? isHovered
-												? "border-purple-500 bg-purple-500/25 text-purple-900 dark:border-purple-300 dark:bg-purple-500/30 dark:text-purple-100 scale-[1.03]"
-												: "border-purple-400/60 bg-purple-500/10 text-purple-800 dark:border-purple-400/45 dark:text-purple-300"
-											: col.id === "en-proceso"
+					<>
+						<section
+							aria-label="Mover nota enfocada a otra columna"
+							className="md:hidden fixed bottom-3 inset-x-3 z-[55] mx-auto max-w-md rounded-3xl border border-amber-500/50 bg-white/95 dark:border-yellow-400/45 dark:bg-slate-950/95 p-3.5 shadow-2xl backdrop-blur-xl animate-in fade-in slide-in-from-bottom-3 duration-150"
+						>
+							<div className="mb-2.5 flex items-center justify-between gap-2 px-1">
+								<p className="m-0 min-w-0 flex-1 text-[11px] font-black uppercase tracking-wider text-amber-700 dark:text-yellow-300 truncate">
+									Mover &ldquo;{selectedMobileTask.title}&rdquo; a:
+								</p>
+								<button
+									type="button"
+									onClick={() => {
+										setSelectedMobileTask(null);
+										setMobileDragPos(null);
+										setTouchHoverColumn(null);
+									}}
+									aria-label="Cancelar selección de nota"
+									className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-[var(--line)] bg-[var(--surface-strong)] text-[var(--sea-ink-soft)] hover:text-[var(--sea-ink)] cursor-pointer"
+								>
+									<X className="h-3.5 w-3.5" />
+								</button>
+							</div>
+							<div className="grid grid-cols-2 gap-2.5">
+								{COLUMNS.filter((c) => c.id !== selectedMobileTask.column).map(
+									(col) => {
+										const isHovered = touchHoverColumn === col.id;
+										const Icon =
+											col.id === "pendiente"
+												? Clock
+												: col.id === "en-proceso"
+													? Zap
+													: CheckCircle;
+										const toneClasses =
+											col.id === "pendiente"
 												? isHovered
-													? "border-amber-500 bg-amber-400/30 text-amber-950 dark:border-yellow-300 dark:bg-yellow-400/28 dark:text-yellow-100 scale-[1.03]"
-													: "border-amber-500/60 bg-amber-400/12 text-amber-900 dark:border-yellow-400/45 dark:text-yellow-300"
-												: isHovered
-													? "border-emerald-500 bg-emerald-500/25 text-emerald-950 dark:border-emerald-300 dark:bg-emerald-500/30 dark:text-emerald-100 scale-[1.03]"
-													: "border-emerald-500/55 bg-emerald-500/10 text-emerald-800 dark:border-emerald-400/45 dark:text-emerald-300";
+													? "border-purple-500 bg-purple-500/25 text-purple-900 dark:border-purple-300 dark:bg-purple-500/30 dark:text-purple-100 scale-[1.03]"
+													: "border-purple-400/60 bg-purple-500/10 text-purple-800 hover:bg-purple-500/18 dark:border-purple-400/45 dark:text-purple-300"
+												: col.id === "en-proceso"
+													? isHovered
+														? "border-amber-500 bg-amber-400/30 text-amber-950 dark:border-yellow-300 dark:bg-yellow-400/28 dark:text-yellow-100 scale-[1.03]"
+														: "border-amber-500/60 bg-amber-400/12 text-amber-900 hover:bg-amber-400/20 dark:border-yellow-400/45 dark:text-yellow-300"
+													: isHovered
+														? "border-emerald-500 bg-emerald-500/25 text-emerald-950 dark:border-emerald-300 dark:bg-emerald-500/30 dark:text-emerald-100 scale-[1.03]"
+														: "border-emerald-500/55 bg-emerald-500/10 text-emerald-800 hover:bg-emerald-500/18 dark:border-emerald-400/45 dark:text-emerald-300";
 
-									return (
-										<div
-											key={col.id}
-											data-mobile-drop-column={col.id}
-											className={`flex items-center justify-center gap-2 rounded-2xl border-2 border-dashed px-3 py-3.5 text-xs font-black transition-all duration-150 ${toneClasses}`}
-										>
-											<Icon className="h-4 w-4 shrink-0" />
-											<span>{col.title}</span>
-										</div>
-									);
-								},
-							)}
-						</div>
-					</section>,
+										return (
+											<button
+												key={col.id}
+												type="button"
+												data-mobile-drop-column={col.id}
+												onClick={() => handleMobileMoveSelected(col.id)}
+												className={`flex items-center justify-center gap-2 rounded-2xl border-2 border-dashed px-3 py-3.5 text-xs font-black transition-all duration-150 active:scale-95 cursor-pointer ${toneClasses}`}
+											>
+												<Icon className="h-4 w-4 shrink-0" />
+												<span>{col.title}</span>
+											</button>
+										);
+									},
+								)}
+							</div>
+						</section>
+
+						{/* Smooth floating sticky-note ghost following finger during drag */}
+						{mobileDragPos && (
+							<div
+								aria-hidden="true"
+								style={{
+									position: "fixed",
+									left: `${mobileDragPos.x}px`,
+									top: `${mobileDragPos.y}px`,
+									transform: "translate(-50%, -50%) rotate(-2deg) scale(1.04)",
+								}}
+								className={`pointer-events-none z-[65] w-56 rounded-2xl border px-3.5 py-2.5 shadow-2xl backdrop-blur-md ${getNoteToneStyles(selectedMobileTask).card}`}
+							>
+								<p
+									className={`m-0 text-xs font-black truncate ${getNoteToneStyles(selectedMobileTask).title}`}
+								>
+									{selectedMobileTask.title}
+								</p>
+							</div>
+						)}
+					</>,
 					document.body,
 				)}
 

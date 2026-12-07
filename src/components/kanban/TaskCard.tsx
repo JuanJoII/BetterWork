@@ -4,16 +4,16 @@ import {
 	ChevronRight,
 	Clock,
 	Edit,
+	GripHorizontal,
 	Trash2,
 } from "lucide-react";
-import { useEffect, useRef } from "react";
+import { useRef } from "react";
 import type { Project, Task } from "../../types/kanban";
 import { getNoteToneKey, getNoteToneStyles } from "../../utils/noteTheme";
 import { getProjectDisplayName } from "../../utils/projects";
 import ProjectIcon from "./ProjectIcon";
 
-const LONG_PRESS_DELAY_MS = 260;
-const LONG_PRESS_MOVE_TOLERANCE_PX = 10;
+const DRAG_ACTIVATION_DISTANCE_PX = 8;
 
 interface TaskCardProps {
 	task: Task;
@@ -21,10 +21,12 @@ interface TaskCardProps {
 	currentProjectId: string;
 	colId: string;
 	isEditing?: boolean;
-	isTouchDragging?: boolean;
+	isMobileSelected?: boolean;
+	isMobileDragging?: boolean;
 	onDragStart: () => void;
 	onDragEnd?: () => void;
-	onTouchLongPressStart?: (task: Task) => void;
+	onMobileToggleSelect?: (task: Task) => void;
+	onMobileDragStart?: (task: Task, clientX: number, clientY: number) => void;
 	onFocusClick: () => void;
 	onMoveTask: (direction: "forward" | "backward") => void;
 	onEditTask: (e: React.MouseEvent) => void;
@@ -38,10 +40,12 @@ export default function TaskCard({
 	currentProjectId,
 	colId,
 	isEditing = false,
-	isTouchDragging = false,
+	isMobileSelected = false,
+	isMobileDragging = false,
 	onDragStart,
 	onDragEnd,
-	onTouchLongPressStart,
+	onMobileToggleSelect,
+	onMobileDragStart,
 	onFocusClick,
 	onMoveTask,
 	onEditTask,
@@ -52,69 +56,86 @@ export default function TaskCard({
 	const toneKey = getNoteToneKey(task);
 	const tone = getNoteToneStyles(task);
 
-	const longPressTimerRef = useRef<number | null>(null);
-	const touchStartRef = useRef<{ x: number; y: number } | null>(null);
+	const pointerOriginRef = useRef<{
+		x: number;
+		y: number;
+		startedDrag: boolean;
+		pointerType: string;
+	} | null>(null);
+	const suppressClickRef = useRef(false);
 
-	const cancelLongPress = () => {
-		if (longPressTimerRef.current !== null) {
-			window.clearTimeout(longPressTimerRef.current);
-			longPressTimerRef.current = null;
-		}
-		touchStartRef.current = null;
-	};
-
-	useEffect(() => {
-		return () => {
-			if (longPressTimerRef.current !== null) {
-				window.clearTimeout(longPressTimerRef.current);
-			}
-		};
-	}, []);
+	const isMobileScreen = () =>
+		typeof window !== "undefined" && window.innerWidth < 768;
 
 	const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-		if (e.pointerType !== "touch" || !onTouchLongPressStart || isEditing) {
-			return;
-		}
+		if (!isMobileScreen() || isEditing) return;
 		const target = e.target as HTMLElement | null;
-		if (target?.closest("button, a, input, textarea")) {
-			return;
-		}
+		if (target?.closest("button, a, input, textarea")) return;
 
-		cancelLongPress();
-		touchStartRef.current = { x: e.clientX, y: e.clientY };
-		longPressTimerRef.current = window.setTimeout(() => {
-			longPressTimerRef.current = null;
-			touchStartRef.current = null;
+		pointerOriginRef.current = {
+			x: e.clientX,
+			y: e.clientY,
+			startedDrag: false,
+			pointerType: e.pointerType,
+		};
+	};
+
+	const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+		const origin = pointerOriginRef.current;
+		if (!origin || origin.startedDrag) return;
+
+		const dist = Math.hypot(e.clientX - origin.x, e.clientY - origin.y);
+		if (dist < DRAG_ACTIVATION_DISTANCE_PX) return;
+
+		// Only start calm drag when this note is already focused/selected on mobile
+		if (isMobileSelected && onMobileDragStart) {
+			origin.startedDrag = true;
+			suppressClickRef.current = true;
 			if (
 				typeof navigator !== "undefined" &&
 				typeof navigator.vibrate === "function"
 			) {
-				navigator.vibrate(15);
+				navigator.vibrate(12);
 			}
-			onTouchLongPressStart(task);
-		}, LONG_PRESS_DELAY_MS);
+			onMobileDragStart(task, e.clientX, e.clientY);
+		} else {
+			// User is scrolling/swiping an unselected card — cancel tap tracking
+			pointerOriginRef.current = null;
+		}
 	};
 
-	const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-		if (!touchStartRef.current || longPressTimerRef.current === null) return;
-		const dx = e.clientX - touchStartRef.current.x;
-		const dy = e.clientY - touchStartRef.current.y;
-		if (Math.hypot(dx, dy) > LONG_PRESS_MOVE_TOLERANCE_PX) {
-			cancelLongPress();
+	const handlePointerUpOrCancel = () => {
+		pointerOriginRef.current = null;
+	};
+
+	const handleCardClick = (e: React.MouseEvent<HTMLDivElement>) => {
+		if (suppressClickRef.current) {
+			suppressClickRef.current = false;
+			return;
 		}
+		if (!isMobileScreen() || isEditing || !onMobileToggleSelect) return;
+		const target = e.target as HTMLElement | null;
+		if (target?.closest("button, a, input, textarea")) return;
+
+		onMobileToggleSelect(task);
 	};
 
 	const nextColumnLabel = colId === "pendiente" ? "En Proceso" : "Finalizado";
 
 	return (
-		/* biome-ignore lint/a11y/noStaticElementInteractions: draggable task card */
+		/* biome-ignore lint/a11y/noStaticElementInteractions: draggable and tap-selectable task card */
+		/* biome-ignore lint/a11y/useKeyWithClickEvents: mobile tap-to-focus complements keyboard-accessible move buttons */
 		<div
 			data-task-card
 			data-ritual={isRitual}
 			data-note-tone={toneKey}
-			data-touch-dragging={isTouchDragging ? "true" : "false"}
-			draggable={!isEditing}
+			data-mobile-selected={isMobileSelected ? "true" : "false"}
+			draggable={!isEditing && !isMobileSelected}
 			onDragStart={(e) => {
+				if (isMobileScreen()) {
+					e.preventDefault();
+					return;
+				}
 				e.dataTransfer?.setData("text/plain", task.id);
 				if (e.dataTransfer) {
 					e.dataTransfer.effectAllowed = "move";
@@ -124,14 +145,17 @@ export default function TaskCard({
 			onDragEnd={onDragEnd}
 			onPointerDown={handlePointerDown}
 			onPointerMove={handlePointerMove}
-			onPointerUp={cancelLongPress}
-			onPointerCancel={cancelLongPress}
-			className={`relative rounded-2xl border p-4 sm:p-5 flex flex-col justify-between transition-[border-color,background-color,box-shadow,opacity,transform] duration-200 cursor-grab active:cursor-grabbing shadow-sm select-none md:select-auto ${tone.card} ${tone.cardHover} ${
+			onPointerUp={handlePointerUpOrCancel}
+			onPointerCancel={handlePointerUpOrCancel}
+			onClick={handleCardClick}
+			className={`relative rounded-2xl border p-4 sm:p-5 flex flex-col justify-between transition-[border-color,background-color,box-shadow,opacity,transform] duration-200 cursor-pointer md:cursor-grab md:active:cursor-grabbing shadow-sm select-none md:select-auto ${tone.card} ${tone.cardHover} ${
 				isEditing ? "opacity-0 pointer-events-none" : ""
 			} ${
-				isTouchDragging
-					? "scale-[1.03] -rotate-1 ring-2 ring-amber-400/80 shadow-xl z-20"
-					: ""
+				isMobileDragging
+					? "opacity-40 scale-[0.98]"
+					: isMobileSelected
+						? "scale-[1.015] ring-2 ring-amber-500/85 dark:ring-yellow-400/85 shadow-xl z-20 touch-none"
+						: ""
 			}`}
 		>
 			{/* Tech-tape overlay */}
@@ -140,6 +164,16 @@ export default function TaskCard({
 			/>
 
 			<div>
+				{/* Mobile focused hint pill */}
+				{isMobileSelected && (
+					<div className="md:hidden mb-2.5 flex items-center justify-between gap-2 rounded-xl border border-amber-500/35 bg-amber-400/15 px-2.5 py-1 text-[10px] font-black uppercase tracking-wider text-amber-900 dark:border-yellow-400/35 dark:bg-yellow-400/15 dark:text-yellow-200">
+						<span className="inline-flex items-center gap-1.5">
+							<GripHorizontal className="h-3.5 w-3.5" />
+							<span>Arrastra hacia abajo o elige columna</span>
+						</span>
+					</div>
+				)}
+
 				{/* Daily badge bar (regular notes communicate priority purely through color) */}
 				{isRitual && (
 					<div className="relative z-10 mb-3 flex items-center justify-between text-[10px] font-black uppercase tracking-wider">
