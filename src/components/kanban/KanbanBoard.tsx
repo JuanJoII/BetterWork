@@ -2,7 +2,7 @@ import { useGSAP } from "@gsap/react";
 import { useNavigate } from "@tanstack/react-router";
 import confetti from "canvas-confetti";
 import gsap from "gsap";
-import { CheckCircle, Clock, X, Zap } from "lucide-react";
+import { X } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { sileo } from "sileo";
@@ -10,9 +10,14 @@ import { sileo } from "sileo";
 gsap.registerPlugin(useGSAP);
 
 import type { Doc, Id } from "../../../convex/_generated/dataModel";
+import {
+	COLUMN_LABEL,
+	COLUMNS,
+	getAdjacentColumn,
+	type Task,
+} from "../../domain/task";
 import { useKanbanData } from "../../hooks/useKanbanData";
 import { STORAGE_KEYS, writeStorageKey } from "../../shared/lib/storageKeys";
-import type { Task } from "../../types/kanban";
 import { getTodayDateKey } from "../../utils/date";
 import { getNoteToneStyles } from "../../utils/noteTheme";
 import { getErrorToastTheme, getSuccessToastTheme } from "../../utils/toast";
@@ -22,27 +27,6 @@ import EditTaskModal from "./EditTaskModal";
 import KanbanColumn from "./KanbanColumn";
 import ProjectsSidebar from "./ProjectsSidebar";
 import { dispatchShockwave } from "./ShockwaveWrapper";
-
-const COLUMNS = [
-	{
-		id: "pendiente",
-		title: "Pendiente",
-		subtitle: "Tareas por hacer",
-		color: "border-purple-200 text-purple-700 bg-purple-500/5",
-	},
-	{
-		id: "en-proceso",
-		title: "En Proceso",
-		subtitle: "Trabajo activo",
-		color: "border-yellow-200 text-yellow-700 bg-yellow-500/5",
-	},
-	{
-		id: "finalizado",
-		title: "Finalizado",
-		subtitle: "Listas para archivar",
-		color: "border-green-200 text-green-700 bg-green-500/5",
-	},
-] as const;
 
 export default function KanbanBoard() {
 	const navigate = useNavigate();
@@ -377,25 +361,15 @@ export default function KanbanBoard() {
 
 	// Handlers
 	const moveTask = async (id: string, direction: "forward" | "backward") => {
-		const columnProgression: Task["column"][] = [
-			"pendiente",
-			"en-proceso",
-			"finalizado",
-		];
-		const task = (convexTasks as Doc<"tasks">[])?.find(
-			(t: Doc<"tasks">) => t._id === id,
-		);
+		const task = tasks.find((t) => t.id === id);
 		if (!task) return;
 
-		const currentIndex = columnProgression.indexOf(
-			task.column as Task["column"],
-		);
-		const nextIndex = currentIndex + (direction === "forward" ? 1 : -1);
-		if (nextIndex >= 0 && nextIndex < columnProgression.length) {
+		const nextColumn = getAdjacentColumn(task.column, direction);
+		if (nextColumn) {
 			try {
 				await updateColumnMutation({
-					id: task._id,
-					column: columnProgression[nextIndex],
+					id: task.id as Id<"tasks">,
+					column: nextColumn,
 				});
 			} catch (e) {
 				console.error(e);
@@ -602,13 +576,7 @@ export default function KanbanBoard() {
 
 			sileo.success({
 				title: "¡Nota Creada!",
-				description: `Se ha añadido "${title}" a la columna de ${
-					modalColumn === "pendiente"
-						? "Pendiente"
-						: modalColumn === "en-proceso"
-							? "En Proceso"
-							: "Finalizado"
-				}.`,
+				description: `Se ha añadido "${title}" a la columna de ${COLUMN_LABEL[modalColumn]}.`,
 				...getSuccessToastTheme(),
 			});
 			setShowAddModal(false);
@@ -790,12 +758,6 @@ export default function KanbanBoard() {
 								(t) => t.column === col.id,
 							).length;
 							const isActive = activeMobileColumn === col.id;
-							const activeClasses =
-								col.id === "pendiente"
-									? "border-purple-400/60 bg-purple-500/14 text-purple-800 dark:border-purple-400/45 dark:bg-purple-500/20 dark:text-purple-200"
-									: col.id === "en-proceso"
-										? "border-amber-500/60 bg-amber-400/20 text-amber-900 dark:border-yellow-400/45 dark:bg-yellow-400/18 dark:text-yellow-200"
-										: "border-emerald-500/55 bg-emerald-500/14 text-emerald-800 dark:border-emerald-400/45 dark:bg-emerald-500/20 dark:text-emerald-200";
 
 							return (
 								<button
@@ -810,7 +772,7 @@ export default function KanbanBoard() {
 									}}
 									className={`flex items-center justify-center gap-1 rounded-xl border px-2 py-2 text-[11px] font-extrabold transition cursor-pointer ${
 										isActive
-											? activeClasses
+											? col.mobileTabActive
 											: "border-transparent text-[var(--sea-ink-soft)] hover:text-[var(--sea-ink)]"
 									}`}
 								>
@@ -923,24 +885,10 @@ export default function KanbanBoard() {
 								{COLUMNS.filter((c) => c.id !== selectedMobileTask.column).map(
 									(col) => {
 										const isHovered = touchHoverColumn === col.id;
-										const Icon =
-											col.id === "pendiente"
-												? Clock
-												: col.id === "en-proceso"
-													? Zap
-													: CheckCircle;
-										const toneClasses =
-											col.id === "pendiente"
-												? isHovered
-													? "border-purple-500 bg-purple-500/25 text-purple-900 dark:border-purple-300 dark:bg-purple-500/30 dark:text-purple-100 scale-[1.03]"
-													: "border-purple-400/60 bg-purple-500/10 text-purple-800 hover:bg-purple-500/18 dark:border-purple-400/45 dark:text-purple-300"
-												: col.id === "en-proceso"
-													? isHovered
-														? "border-amber-500 bg-amber-400/30 text-amber-950 dark:border-yellow-300 dark:bg-yellow-400/28 dark:text-yellow-100 scale-[1.03]"
-														: "border-amber-500/60 bg-amber-400/12 text-amber-900 hover:bg-amber-400/20 dark:border-yellow-400/45 dark:text-yellow-300"
-													: isHovered
-														? "border-emerald-500 bg-emerald-500/25 text-emerald-950 dark:border-emerald-300 dark:bg-emerald-500/30 dark:text-emerald-100 scale-[1.03]"
-														: "border-emerald-500/55 bg-emerald-500/10 text-emerald-800 hover:bg-emerald-500/18 dark:border-emerald-400/45 dark:text-emerald-300";
+										const Icon = col.Icon;
+										const toneClasses = isHovered
+											? col.mobileDockHover
+											: col.mobileDockIdle;
 
 										return (
 											<button

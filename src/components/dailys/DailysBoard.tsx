@@ -3,10 +3,10 @@ import { Check, Plus, Trash2, Zap } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { sileo } from "sileo";
 import { api } from "../../../convex/_generated/api";
-import type { Doc, Id } from "../../../convex/_generated/dataModel";
-import type { Daily } from "../../types/kanban";
+import type { Id } from "../../../convex/_generated/dataModel";
+import { type Daily, mapConvexDaily } from "../../domain/daily";
+import { NOTE_TONE_STYLES } from "../../domain/priority";
 import { getTodayDateKey } from "../../utils/date";
-import { NOTE_TONE_STYLES } from "../../utils/noteTheme";
 import { getErrorToastTheme, getSuccessToastTheme } from "../../utils/toast";
 import ModalShell from "../ui/ModalShell";
 
@@ -18,18 +18,10 @@ export default function DailysBoard() {
 
 	const today = getTodayDateKey();
 
-	const dailys = useMemo<Daily[]>(() => {
-		return (
-			convexDailys?.map((d: Doc<"rituals">) => ({
-				id: d._id,
-				title: d.title,
-				description: d.description,
-				lastCompletedDate: d.lastCompletedDate,
-				lastSyncedDate: d.lastSyncedDate,
-				createdAt: d.createdAt,
-			})) || []
-		);
-	}, [convexDailys]);
+	const dailys = useMemo<Daily[]>(
+		() => convexDailys?.map(mapConvexDaily) ?? [],
+		[convexDailys],
+	);
 
 	const [showAddModal, setShowAddModal] = useState(false);
 	const [newTitle, setNewTitle] = useState("");

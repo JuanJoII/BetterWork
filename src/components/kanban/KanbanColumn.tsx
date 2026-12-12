@@ -1,10 +1,11 @@
-import { CheckCircle, Clock, Plus, Zap } from "lucide-react";
+import { CheckCircle, Plus } from "lucide-react";
 import { useRef, useState } from "react";
-import type { Project, Task } from "../../types/kanban";
+import type { Project } from "../../domain/project";
+import { getColumnConfig, type Task } from "../../domain/task";
 import ShockwaveWrapper from "./ShockwaveWrapper";
 import TaskCard from "./TaskCard";
 
-interface ColumnConfig {
+interface ColumnSummary {
 	readonly id: string;
 	readonly title: string;
 	readonly subtitle: string;
@@ -12,7 +13,7 @@ interface ColumnConfig {
 }
 
 interface KanbanColumnProps {
-	column: ColumnConfig;
+	column: ColumnSummary;
 	tasks: Task[];
 	projects: Project[];
 	currentProjectId: string;
@@ -33,41 +34,6 @@ interface KanbanColumnProps {
 	onDeleteTask: (id: string, e: React.MouseEvent) => void;
 	onCompleteTask: (id: string, e: React.MouseEvent) => void;
 }
-
-const COLUMN_OVERLAY_THEME = {
-	pendiente: {
-		Icon: Clock,
-		containerRing:
-			"border-purple-500/80 dark:border-purple-400/90 shadow-[0_0_0_2px_rgba(147,51,234,0.22),0_0_32px_rgba(147,51,234,0.14)] dark:shadow-[0_0_0_2px_rgba(192,132,252,0.3),0_0_40px_rgba(192,132,252,0.18)]",
-		draggingHint:
-			"border-dashed border-purple-500/50 dark:border-purple-400/55",
-		overlayBorder: "border-purple-500/70 dark:border-purple-400/80",
-		badge:
-			"border-purple-500/45 bg-purple-500/12 text-purple-700 dark:border-purple-400/50 dark:bg-purple-400/15 dark:text-purple-300 shadow-[0_0_24px_rgba(147,51,234,0.2)] dark:shadow-[0_0_32px_rgba(192,132,252,0.32)]",
-		title: "text-purple-700 dark:text-purple-300",
-	},
-	"en-proceso": {
-		Icon: Zap,
-		containerRing:
-			"border-amber-500/85 dark:border-yellow-400/90 shadow-[0_0_0_2px_rgba(245,158,11,0.25),0_0_32px_rgba(245,158,11,0.16)] dark:shadow-[0_0_0_2px_rgba(250,204,21,0.3),0_0_40px_rgba(250,204,21,0.18)]",
-		draggingHint: "border-dashed border-amber-500/55 dark:border-yellow-400/55",
-		overlayBorder: "border-amber-500/75 dark:border-yellow-400/80",
-		badge:
-			"border-amber-500/45 bg-amber-400/20 text-amber-700 dark:border-yellow-400/50 dark:bg-yellow-400/15 dark:text-yellow-300 shadow-[0_0_24px_rgba(245,158,11,0.2)] dark:shadow-[0_0_32px_rgba(250,204,21,0.32)]",
-		title: "text-amber-700 dark:text-yellow-300",
-	},
-	finalizado: {
-		Icon: CheckCircle,
-		containerRing:
-			"border-emerald-500/85 dark:border-emerald-400/90 shadow-[0_0_0_2px_rgba(16,185,129,0.24),0_0_32px_rgba(16,185,129,0.15)] dark:shadow-[0_0_0_2px_rgba(52,211,153,0.3),0_0_40px_rgba(52,211,153,0.18)]",
-		draggingHint:
-			"border-dashed border-emerald-500/55 dark:border-emerald-400/55",
-		overlayBorder: "border-emerald-500/75 dark:border-emerald-400/80",
-		badge:
-			"border-emerald-500/45 bg-emerald-500/12 text-emerald-700 dark:border-emerald-400/50 dark:bg-emerald-400/15 dark:text-emerald-300 shadow-[0_0_24px_rgba(16,185,129,0.2)] dark:shadow-[0_0_32px_rgba(52,211,153,0.32)]",
-		title: "text-emerald-700 dark:text-emerald-300",
-	},
-} as const;
 
 export default function KanbanColumn({
 	column: col,
@@ -95,10 +61,9 @@ export default function KanbanColumn({
 	const dragDepthRef = useRef(0);
 
 	const showDropOverlay = isDragOver && isDraggingFromOtherColumn;
-	const overlayTheme =
-		COLUMN_OVERLAY_THEME[col.id as keyof typeof COLUMN_OVERLAY_THEME] ??
-		COLUMN_OVERLAY_THEME["en-proceso"];
-	const OverlayIcon = overlayTheme.Icon;
+	const columnConfig = getColumnConfig(col.id);
+	const overlayTheme = columnConfig.overlay;
+	const OverlayIcon = columnConfig.Icon;
 
 	const handleDragEnter = (e: React.DragEvent) => {
 		if (!isDraggingFromOtherColumn) return;

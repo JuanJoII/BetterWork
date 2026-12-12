@@ -2,7 +2,8 @@ import { useConvexAuth, useMutation, useQuery } from "convex/react";
 import { useEffect, useMemo, useRef } from "react";
 import { api } from "../../convex/_generated/api";
 import type { Doc } from "../../convex/_generated/dataModel";
-import type { Project, Task } from "../types/kanban";
+import { mapConvexProject, type Project } from "../domain/project";
+import { mapConvexTask, type Task } from "../domain/task";
 import { getTodayDateKey } from "../utils/date";
 
 function normalizeTitle(title: string): string {
@@ -28,32 +29,15 @@ export function useKanbanData() {
 	const syncDailysMutation = useMutation(api.rituals.syncForDate);
 
 	// Map Convex data to local types for child components
-	const projects = useMemo<Project[]>(() => {
-		return (
-			convexProjects?.map((p: Doc<"projects">) => ({
-				id: p._id,
-				name: p.name,
-				icon: p.icon,
-				createdAt: p.createdAt,
-			})) || []
-		);
-	}, [convexProjects]);
+	const projects = useMemo<Project[]>(
+		() => convexProjects?.map(mapConvexProject) ?? [],
+		[convexProjects],
+	);
 
-	const tasks = useMemo<Task[]>(() => {
-		return (
-			convexTasks?.map((t: Doc<"tasks">) => ({
-				id: t._id,
-				title: t.title,
-				description: t.description,
-				priority: t.priority as Task["priority"],
-				column: t.column as Task["column"],
-				projectId: t.projectId,
-				isRitual: t.isRitual,
-				ritualId: t.ritualId,
-				createdAt: t.createdAt,
-			})) || []
-		);
-	}, [convexTasks]);
+	const tasks = useMemo<Task[]>(
+		() => convexTasks?.map(mapConvexTask) ?? [],
+		[convexTasks],
+	);
 
 	// Auto-create default project for new users
 	useEffect(() => {

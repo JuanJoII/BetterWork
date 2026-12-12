@@ -6,13 +6,18 @@ import {
 	X,
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import type { Project, Task } from "../../types/kanban";
-import { getNoteToneKey, getNoteToneStyles } from "../../utils/noteTheme";
+import { getNoteToneKey, getNoteToneStyles } from "../../domain/priority";
 import {
 	GENERAL_BOARD_LABEL,
 	getProjectDisplayName,
 	isDefaultGeneralProject,
-} from "../../utils/projects";
+	type Project,
+} from "../../domain/project";
+import {
+	COLUMN_LABEL,
+	getColumnConfig,
+	type Task,
+} from "../../domain/task";
 import ProjectIcon from "../kanban/ProjectIcon";
 import SearchBar from "../kanban/SearchBar";
 
@@ -41,12 +46,6 @@ const STATUS_OPTIONS: { id: FocusStatusFilter; label: string }[] = [
 	{ id: "en-proceso", label: "En Proceso" },
 	{ id: "all", label: "Todas" },
 ];
-
-const COLUMN_LABEL: Record<Task["column"], string> = {
-	pendiente: "Pendiente",
-	"en-proceso": "En Proceso",
-	finalizado: "Finalizado",
-};
 
 export default function FocusTaskPanel({
 	tasks,
@@ -459,13 +458,7 @@ export default function FocusTaskPanel({
 									)}
 
 									<span
-										className={`shrink-0 rounded-full px-2 py-0.5 text-[9px] font-black uppercase tracking-wider ${
-											task.column === "en-proceso"
-												? "bg-amber-200/80 text-amber-900 border border-amber-400/50 dark:bg-yellow-400/15 dark:text-yellow-300 dark:border-yellow-400/25"
-												: task.column === "finalizado"
-													? "bg-emerald-100 text-emerald-800 border border-emerald-400/45 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/25"
-													: "bg-slate-200/85 text-slate-700 border border-slate-300/80 dark:bg-slate-800/80 dark:text-slate-300 dark:border-white/10"
-										}`}
+										className={`shrink-0 rounded-full px-2 py-0.5 text-[9px] font-black uppercase tracking-wider ${getColumnConfig(task.column).statusBadge}`}
 									>
 										{COLUMN_LABEL[task.column]}
 									</span>

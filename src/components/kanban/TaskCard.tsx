@@ -7,9 +7,14 @@ import {
 	Trash2,
 } from "lucide-react";
 import { useRef } from "react";
-import type { Project, Task } from "../../types/kanban";
-import { getNoteToneKey, getNoteToneStyles } from "../../utils/noteTheme";
-import { getProjectDisplayName } from "../../utils/projects";
+import { getNoteToneKey, getNoteToneStyles } from "../../domain/priority";
+import { getProjectDisplayName, type Project } from "../../domain/project";
+import {
+	COLUMN_LABEL,
+	getAdjacentColumn,
+	type Task,
+	type TaskColumn,
+} from "../../domain/task";
 import ProjectIcon from "./ProjectIcon";
 
 const DRAG_ACTIVATION_DISTANCE_PX = 8;
@@ -119,7 +124,8 @@ export default function TaskCard({
 		onMobileToggleSelect(task);
 	};
 
-	const nextColumnLabel = colId === "pendiente" ? "En Proceso" : "Finalizado";
+	const nextColumn = getAdjacentColumn(colId as TaskColumn, "forward");
+	const nextColumnLabel = nextColumn ? COLUMN_LABEL[nextColumn] : "Finalizado";
 
 	return (
 		/* biome-ignore lint/a11y/noStaticElementInteractions: draggable and tap-selectable task card */

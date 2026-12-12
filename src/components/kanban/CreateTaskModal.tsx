@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from "react";
-import type { Project, Task } from "../../types/kanban";
 import {
 	cyclePriority,
 	NOTE_TONE_STYLES,
 	PRIORITY_LABEL,
-} from "../../utils/noteTheme";
-import { isDefaultGeneralProject } from "../../utils/projects";
+} from "../../domain/priority";
+import { type Project, resolveTargetProjectId } from "../../domain/project";
+import type { Task } from "../../domain/task";
 import ModalShell from "../ui/ModalShell";
 
 interface CreateTaskModalProps {
@@ -44,18 +44,13 @@ export default function CreateTaskModal({
 		return () => window.clearTimeout(timer);
 	}, [isOpen]);
 
-	const targetProjectId =
-		currentProjectId === "all"
-			? (projects.find(isDefaultGeneralProject)?.id ??
-				projects[0]?.id ??
-				"proj-1")
-			: currentProjectId;
+	const targetProjectId = resolveTargetProjectId(projects, currentProjectId);
 
 	const styles = NOTE_TONE_STYLES[priority];
 
 	const handleSubmit = (e: React.FormEvent) => {
 		e.preventDefault();
-		if (!title.trim()) return;
+		if (!title.trim() || !targetProjectId) return;
 		onSubmit(title.trim(), desc.trim(), priority, targetProjectId);
 	};
 
