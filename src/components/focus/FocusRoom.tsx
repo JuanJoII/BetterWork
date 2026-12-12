@@ -3,13 +3,9 @@ import gsap from "gsap";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Id } from "../../../convex/_generated/dataModel";
 import { useKanbanData } from "../../hooks/useKanbanData";
+import { useLocalStorageState } from "../../shared/hooks";
 import { notify } from "../../shared/lib/notify";
-import {
-	readStorageKey,
-	removeStorageKey,
-	STORAGE_KEYS,
-	writeStorageKey,
-} from "../../shared/lib/storageKeys";
+import { STORAGE_KEYS } from "../../shared/lib/storageKeys";
 import type { Task } from "../../types/kanban";
 import { playCompletionChime } from "../../utils/audio";
 import FocusTaskPanel, { type FocusStatusFilter } from "./FocusTaskPanel";
@@ -30,15 +26,21 @@ export default function FocusRoom() {
 	const [draggingTaskId, setDraggingTaskId] = useState<string | null>(null);
 
 	// Active task loaded into the timer
-	const [activeTaskId, setActiveTaskId] = useState<string>(
-		() => readStorageKey(STORAGE_KEYS.ACTIVE_TASK_ID) || "",
+	const [activeTaskId, setActiveTaskId] = useLocalStorageState<string>(
+		STORAGE_KEYS.ACTIVE_TASK_ID,
+		"",
+		{ serialize: (v) => (v ? v : null) },
 	);
 
 	// Clock mode: countdown timer vs count-up stopwatch
-	const [clockMode, setClockMode] = useState<FocusClockMode>(() => {
-		const saved = readStorageKey(STORAGE_KEYS.FOCUS_MODE);
-		return saved === "timer" || saved === "stopwatch" ? saved : "timer";
-	});
+	const [clockMode, setClockMode] = useLocalStorageState<FocusClockMode>(
+		STORAGE_KEYS.FOCUS_MODE,
+		"timer",
+		{
+			deserialize: (raw) =>
+				raw === "timer" || raw === "stopwatch" ? raw : "timer",
+		},
+	);
 
 	// Timer & stopwatch states
 	const [timerDuration, setTimerDuration] = useState<number>(25);
@@ -119,20 +121,6 @@ export default function FocusRoom() {
 			revertOnUpdate: true,
 		},
 	);
-
-	// Persist active task ID
-	useEffect(() => {
-		if (activeTaskId) {
-			writeStorageKey(STORAGE_KEYS.ACTIVE_TASK_ID, activeTaskId);
-		} else {
-			removeStorageKey(STORAGE_KEYS.ACTIVE_TASK_ID);
-		}
-	}, [activeTaskId]);
-
-	// Persist preferred Focus clock mode
-	useEffect(() => {
-		writeStorageKey(STORAGE_KEYS.FOCUS_MODE, clockMode);
-	}, [clockMode]);
 
 	const activeTask = useMemo(() => {
 		if (!activeTaskId) return null;

@@ -16,6 +16,7 @@ import {
 	type Task,
 } from "../../domain/task";
 import { useKanbanData } from "../../hooks/useKanbanData";
+import { useEscapeKey } from "../../shared/hooks";
 import { notify } from "../../shared/lib/notify";
 import { STORAGE_KEYS, writeStorageKey } from "../../shared/lib/storageKeys";
 import { getTodayDateKey } from "../../utils/date";
@@ -178,18 +179,11 @@ export default function KanbanBoard() {
 	}, [tasks, selectedMobileTask]);
 
 	// Close mobile selection on Escape
-	useEffect(() => {
-		if (!selectedMobileTask) return;
-		const handleKeyDown = (e: KeyboardEvent) => {
-			if (e.key === "Escape") {
-				setSelectedMobileTask(null);
-				setMobileDragPos(null);
-				setTouchHoverColumn(null);
-			}
-		};
-		document.addEventListener("keydown", handleKeyDown);
-		return () => document.removeEventListener("keydown", handleKeyDown);
-	}, [selectedMobileTask]);
+	useEscapeKey(selectedMobileTask !== null, () => {
+		setSelectedMobileTask(null);
+		setMobileDragPos(null);
+		setTouchHoverColumn(null);
+	});
 
 	const scrollToMobileColumn = useCallback((colId: Task["column"]) => {
 		const idx = COLUMNS.findIndex((c) => c.id === colId);

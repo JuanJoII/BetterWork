@@ -1,7 +1,6 @@
 import { TanStackDevtools } from "@tanstack/react-devtools";
 import { createRootRoute, HeadContent, Scripts } from "@tanstack/react-router";
 import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools";
-import { useEffect, useState } from "react";
 import { Toaster } from "sileo";
 import Footer from "../components/Footer";
 import Header from "../components/Header";
@@ -9,6 +8,7 @@ import "sileo/styles.css";
 
 import ConvexProvider from "../integrations/convex/provider";
 
+import { useMediaQuery } from "../shared/hooks";
 import appCss from "../styles.css?url";
 import { useResolvedTheme } from "../utils/theme";
 
@@ -38,29 +38,9 @@ export const Route = createRootRoute({
 	shellComponent: RootDocument,
 });
 
-function useIsMobileViewport(): boolean {
-	const [isMobile, setIsMobile] = useState(false);
-
-	useEffect(() => {
-		if (
-			typeof window === "undefined" ||
-			typeof window.matchMedia !== "function"
-		) {
-			return;
-		}
-		const media = window.matchMedia("(max-width: 767px)");
-		const sync = () => setIsMobile(media.matches);
-		sync();
-		media.addEventListener("change", sync);
-		return () => media.removeEventListener("change", sync);
-	}, []);
-
-	return isMobile;
-}
-
 function RootDocument({ children }: { children: React.ReactNode }) {
 	const resolvedTheme = useResolvedTheme();
-	const isMobileViewport = useIsMobileViewport();
+	const isMobileViewport = useMediaQuery("(max-width: 767px)");
 
 	return (
 		<html lang="en" suppressHydrationWarning>

@@ -7,10 +7,11 @@ import { MorphIcon } from "morphicons/react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import {
-	readStorageKey,
-	STORAGE_KEYS,
-	writeStorageKey,
-} from "../../shared/lib/storageKeys";
+	useClickOutside,
+	useEscapeKey,
+	useLocalStorageState,
+} from "../../shared/hooks";
+import { STORAGE_KEYS } from "../../shared/lib/storageKeys";
 import type { Project } from "../../types/kanban";
 import {
 	GENERAL_BOARD_LABEL,
@@ -48,8 +49,13 @@ export default function ProjectsSidebar({
 	onCreateProject,
 	handleDeleteProject,
 }: ProjectsSidebarProps) {
-	const [isCollapsed, setIsCollapsed] = useState<boolean>(
-		() => readStorageKey(STORAGE_KEYS.SIDEBAR_COLLAPSED) === "true",
+	const [isCollapsed, setIsCollapsed] = useLocalStorageState<boolean>(
+		STORAGE_KEYS.SIDEBAR_COLLAPSED,
+		false,
+		{
+			deserialize: (raw) => raw === "true",
+			serialize: String,
+		},
 	);
 	const [shouldAnimateWidth, setShouldAnimateWidth] = useState(false);
 	const [isMobileOpen, setIsMobileOpen] = useState(false);
@@ -67,65 +73,26 @@ export default function ProjectsSidebar({
 	const wheelAccRef = useRef(0);
 	const lastStepRef = useRef(0);
 
-	// Focus input and handle Escape / outside-click for the inline create popover
+	// Focus input when opening the inline create popover
 	useEffect(() => {
 		if (!isCreateOpen) return;
-
 		const focusTimer = window.setTimeout(() => {
 			createInputRef.current?.focus();
 		}, 20);
-
-		const handlePointerDown = (event: MouseEvent) => {
-			if (
-				createContainerRef.current &&
-				!createContainerRef.current.contains(event.target as Node)
-			) {
-				setIsCreateOpen(false);
-			}
-		};
-
-		const handleKeyDown = (event: KeyboardEvent) => {
-			if (event.key === "Escape") {
-				setIsCreateOpen(false);
-			}
-		};
-
-		document.addEventListener("mousedown", handlePointerDown);
-		document.addEventListener("keydown", handleKeyDown);
-		return () => {
-			window.clearTimeout(focusTimer);
-			document.removeEventListener("mousedown", handlePointerDown);
-			document.removeEventListener("keydown", handleKeyDown);
-		};
+		return () => window.clearTimeout(focusTimer);
 	}, [isCreateOpen]);
 
-	// Close mobile drawer on Escape
-	useEffect(() => {
-		if (!isMobileOpen) return;
-		const handleDrawerKeyDown = (event: KeyboardEvent) => {
-			if (event.key === "Escape") {
-				if (isCreateOpen) {
-					setIsCreateOpen(false);
-				} else {
-					setIsMobileOpen(false);
-				}
-			}
-		};
-		document.addEventListener("keydown", handleDrawerKeyDown);
-		return () => {
-			document.removeEventListener("keydown", handleDrawerKeyDown);
-		};
-	}, [isMobileOpen, isCreateOpen]);
+	useClickOutside(createContainerRef, isCreateOpen, () =>
+		setIsCreateOpen(false),
+	);
+	useEscapeKey(isCreateOpen, () => setIsCreateOpen(false));
+	useEscapeKey(isMobileOpen && !isCreateOpen, () => setIsMobileOpen(false));
 
 	const toggleCollapsed = () => {
 		setShouldAnimateWidth(true);
 		setIsCreateOpen(false);
 		setIsCompactSearchOpen(false);
-		setIsCollapsed((prev) => {
-			const next = !prev;
-			writeStorageKey(STORAGE_KEYS.SIDEBAR_COLLAPSED, String(next));
-			return next;
-		});
+		setIsCollapsed((prev) => !prev);
 	};
 
 	const handleCompactSearchChange = (nextOpen: boolean) => {
