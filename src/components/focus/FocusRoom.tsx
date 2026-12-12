@@ -4,6 +4,12 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { sileo } from "sileo";
 import type { Id } from "../../../convex/_generated/dataModel";
 import { useKanbanData } from "../../hooks/useKanbanData";
+import {
+	readStorageKey,
+	removeStorageKey,
+	STORAGE_KEYS,
+	writeStorageKey,
+} from "../../shared/lib/storageKeys";
 import type { Task } from "../../types/kanban";
 import { playCompletionChime } from "../../utils/audio";
 import { getSuccessToastTheme } from "../../utils/toast";
@@ -11,9 +17,6 @@ import FocusTaskPanel, { type FocusStatusFilter } from "./FocusTaskPanel";
 import FocusTimerStage, { type FocusClockMode } from "./FocusTimerStage";
 
 gsap.registerPlugin(useGSAP);
-
-const ACTIVE_TASK_STORAGE_KEY = "kairos_active_task_id";
-const FOCUS_MODE_STORAGE_KEY = "kairos_focus_mode";
 
 export default function FocusRoom() {
 	const workspaceRef = useRef<HTMLDivElement>(null);
@@ -28,20 +31,14 @@ export default function FocusRoom() {
 	const [draggingTaskId, setDraggingTaskId] = useState<string | null>(null);
 
 	// Active task loaded into the timer
-	const [activeTaskId, setActiveTaskId] = useState<string>(() => {
-		if (typeof window !== "undefined") {
-			return window.localStorage.getItem(ACTIVE_TASK_STORAGE_KEY) || "";
-		}
-		return "";
-	});
+	const [activeTaskId, setActiveTaskId] = useState<string>(
+		() => readStorageKey(STORAGE_KEYS.ACTIVE_TASK_ID) || "",
+	);
 
 	// Clock mode: countdown timer vs count-up stopwatch
 	const [clockMode, setClockMode] = useState<FocusClockMode>(() => {
-		if (typeof window !== "undefined") {
-			const saved = window.localStorage.getItem(FOCUS_MODE_STORAGE_KEY);
-			if (saved === "timer" || saved === "stopwatch") return saved;
-		}
-		return "timer";
+		const saved = readStorageKey(STORAGE_KEYS.FOCUS_MODE);
+		return saved === "timer" || saved === "stopwatch" ? saved : "timer";
 	});
 
 	// Timer & stopwatch states
@@ -126,20 +123,16 @@ export default function FocusRoom() {
 
 	// Persist active task ID
 	useEffect(() => {
-		if (typeof window !== "undefined") {
-			if (activeTaskId) {
-				window.localStorage.setItem(ACTIVE_TASK_STORAGE_KEY, activeTaskId);
-			} else {
-				window.localStorage.removeItem(ACTIVE_TASK_STORAGE_KEY);
-			}
+		if (activeTaskId) {
+			writeStorageKey(STORAGE_KEYS.ACTIVE_TASK_ID, activeTaskId);
+		} else {
+			removeStorageKey(STORAGE_KEYS.ACTIVE_TASK_ID);
 		}
 	}, [activeTaskId]);
 
 	// Persist preferred Focus clock mode
 	useEffect(() => {
-		if (typeof window !== "undefined") {
-			window.localStorage.setItem(FOCUS_MODE_STORAGE_KEY, clockMode);
-		}
+		writeStorageKey(STORAGE_KEYS.FOCUS_MODE, clockMode);
 	}, [clockMode]);
 
 	const activeTask = useMemo(() => {

@@ -11,6 +11,7 @@ gsap.registerPlugin(useGSAP);
 
 import type { Doc, Id } from "../../../convex/_generated/dataModel";
 import { useKanbanData } from "../../hooks/useKanbanData";
+import { STORAGE_KEYS, writeStorageKey } from "../../shared/lib/storageKeys";
 import type { Task } from "../../types/kanban";
 import { getTodayDateKey } from "../../utils/date";
 import { getNoteToneStyles } from "../../utils/noteTheme";
@@ -741,7 +742,7 @@ export default function KanbanBoard() {
 
 	// Navigate to Focus route
 	const handleFocusClick = async (id: string) => {
-		localStorage.setItem("kairos_active_task_id", id);
+		writeStorageKey(STORAGE_KEYS.ACTIVE_TASK_ID, id);
 		const task = (convexTasks as Doc<"tasks">[])?.find(
 			(t: Doc<"tasks">) => t._id === id,
 		);

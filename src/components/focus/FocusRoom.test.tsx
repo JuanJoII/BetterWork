@@ -7,6 +7,7 @@ import {
 	waitFor,
 } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { STORAGE_KEYS } from "../../shared/lib/storageKeys";
 import FocusRoom from "./FocusRoom";
 
 const { mockUseKanbanData, mockUpdateColumn, mockSileo } = vi.hoisted(() => ({
@@ -177,7 +178,7 @@ describe("FocusRoom", () => {
 		).toBeTruthy();
 		expect(screen.getByText("25:00")).toBeTruthy();
 		expect(screen.getByRole("button", { name: /Comenzar/i })).toBeTruthy();
-		expect(window.localStorage.getItem("kairos_active_task_id")).toBe("t1");
+		expect(window.localStorage.getItem(STORAGE_KEYS.ACTIVE_TASK_ID)).toBe("t1");
 	});
 
 	it("shows a clean drag-over overlay without subtitle", () => {
@@ -195,7 +196,7 @@ describe("FocusRoom", () => {
 	it("lets the user switch between Temporizador and Cronómetro, counts up, and records focused time on finish", async () => {
 		vi.useFakeTimers();
 		try {
-			window.localStorage.setItem("kairos_active_task_id", "t2");
+			window.localStorage.setItem(STORAGE_KEYS.ACTIVE_TASK_ID, "t2");
 			render(<FocusRoom />);
 
 			// Starts in Temporizador mode with presets visible
@@ -206,7 +207,7 @@ describe("FocusRoom", () => {
 			fireEvent.click(screen.getByRole("tab", { name: /Cronómetro/i }));
 			expect(screen.getByText("00:00")).toBeTruthy();
 			expect(screen.queryByRole("button", { name: "25 min" })).toBeNull();
-			expect(window.localStorage.getItem("kairos_focus_mode")).toBe(
+			expect(window.localStorage.getItem(STORAGE_KEYS.FOCUS_MODE)).toBe(
 				"stopwatch",
 			);
 
@@ -239,7 +240,7 @@ describe("FocusRoom", () => {
 	});
 
 	it("blocks dragging and switching tasks while the timer or stopwatch is running", () => {
-		window.localStorage.setItem("kairos_active_task_id", "t2");
+		window.localStorage.setItem(STORAGE_KEYS.ACTIVE_TASK_ID, "t2");
 		render(<FocusRoom />);
 
 		expect(
@@ -286,7 +287,7 @@ describe("FocusRoom", () => {
 	});
 
 	it("allows setting a custom timer duration via the + button", () => {
-		window.localStorage.setItem("kairos_active_task_id", "t2");
+		window.localStorage.setItem(STORAGE_KEYS.ACTIVE_TASK_ID, "t2");
 		render(<FocusRoom />);
 
 		fireEvent.click(

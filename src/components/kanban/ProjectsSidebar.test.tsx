@@ -6,6 +6,7 @@ import {
 	waitFor,
 } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { STORAGE_KEYS } from "../../shared/lib/storageKeys";
 import type { Project } from "../../types/kanban";
 import ProjectsSidebar from "./ProjectsSidebar";
 
@@ -184,9 +185,9 @@ describe("ProjectsSidebar", () => {
 		expect(morphSvgBefore).toBeTruthy();
 
 		fireEvent.click(toggleBtn);
-		expect(window.localStorage.getItem("kairos_sidebar_collapsed")).toBe(
-			"true",
-		);
+		expect(
+			window.localStorage.getItem(STORAGE_KEYS.SIDEBAR_COLLAPSED),
+		).toBe("true");
 		// Same SVG stays mounted so morphicons animates PanelLeftClose -> PanelLeftOpen
 		expect(
 			screen
@@ -222,9 +223,9 @@ describe("ProjectsSidebar", () => {
 		fireEvent.click(
 			screen.getByRole("button", { name: "Expandir barra lateral" }),
 		);
-		expect(window.localStorage.getItem("kairos_sidebar_collapsed")).toBe(
-			"false",
-		);
+		expect(
+			window.localStorage.getItem(STORAGE_KEYS.SIDEBAR_COLLAPSED),
+		).toBe("false");
 	});
 
 	it("opens and closes the streamlined mobile projects drawer without redundant search and supports touch-swiping ArcList", () => {
@@ -267,7 +268,7 @@ describe("ProjectsSidebar", () => {
 	});
 
 	it("mounts directly in collapsed state from localStorage without triggering an initial width slide", () => {
-		window.localStorage.setItem("kairos_sidebar_collapsed", "true");
+		window.localStorage.setItem(STORAGE_KEYS.SIDEBAR_COLLAPSED, "true");
 		renderSidebar();
 
 		const sidebar = screen.getByLabelText("Barra lateral de proyectos");

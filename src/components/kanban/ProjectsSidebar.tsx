@@ -6,6 +6,11 @@ import { LayoutGrid, PanelLeftOpen, Plus, Trash2, X } from "lucide-react";
 import { MorphIcon } from "morphicons/react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import {
+	readStorageKey,
+	STORAGE_KEYS,
+	writeStorageKey,
+} from "../../shared/lib/storageKeys";
 import type { Project } from "../../types/kanban";
 import {
 	GENERAL_BOARD_LABEL,
@@ -32,8 +37,6 @@ interface ProjectsSidebarProps {
 	handleDeleteProject: (id: string, name: string) => void;
 }
 
-const SIDEBAR_STORAGE_KEY = "kairos_sidebar_collapsed";
-
 export default function ProjectsSidebar({
 	projects,
 	currentProjectId,
@@ -45,14 +48,9 @@ export default function ProjectsSidebar({
 	onCreateProject,
 	handleDeleteProject,
 }: ProjectsSidebarProps) {
-	const [isCollapsed, setIsCollapsed] = useState<boolean>(() => {
-		if (typeof window === "undefined") return false;
-		try {
-			return window.localStorage.getItem(SIDEBAR_STORAGE_KEY) === "true";
-		} catch {
-			return false;
-		}
-	});
+	const [isCollapsed, setIsCollapsed] = useState<boolean>(
+		() => readStorageKey(STORAGE_KEYS.SIDEBAR_COLLAPSED) === "true",
+	);
 	const [shouldAnimateWidth, setShouldAnimateWidth] = useState(false);
 	const [isMobileOpen, setIsMobileOpen] = useState(false);
 	const [isCreateOpen, setIsCreateOpen] = useState(false);
@@ -125,11 +123,7 @@ export default function ProjectsSidebar({
 		setIsCompactSearchOpen(false);
 		setIsCollapsed((prev) => {
 			const next = !prev;
-			try {
-				window.localStorage.setItem(SIDEBAR_STORAGE_KEY, String(next));
-			} catch {
-				// ignore storage access issues
-			}
+			writeStorageKey(STORAGE_KEYS.SIDEBAR_COLLAPSED, String(next));
 			return next;
 		});
 	};
