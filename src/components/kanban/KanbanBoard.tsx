@@ -5,7 +5,6 @@ import gsap from "gsap";
 import { X } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { sileo } from "sileo";
 
 gsap.registerPlugin(useGSAP);
 
@@ -17,10 +16,10 @@ import {
 	type Task,
 } from "../../domain/task";
 import { useKanbanData } from "../../hooks/useKanbanData";
+import { notify } from "../../shared/lib/notify";
 import { STORAGE_KEYS, writeStorageKey } from "../../shared/lib/storageKeys";
 import { getTodayDateKey } from "../../utils/date";
 import { getNoteToneStyles } from "../../utils/noteTheme";
-import { getErrorToastTheme, getSuccessToastTheme } from "../../utils/toast";
 import type { ModalAnchorRect } from "../ui/ModalShell";
 import CreateTaskModal from "./CreateTaskModal";
 import EditTaskModal from "./EditTaskModal";
@@ -378,60 +377,52 @@ export default function KanbanBoard() {
 	};
 
 	const deleteTask = async (id: string, e: React.MouseEvent) => {
-		const toastKey = `delete-task-${id}`;
 		const clickedCard = (e.target as HTMLElement).closest(
 			"[data-task-card]",
 		) as HTMLElement;
 
-		sileo.error({
-			id: toastKey,
+		notify.confirmDestructive({
+			id: `delete-task-${id}`,
 			title: "¿Eliminar nota?",
 			duration: 5000,
 			description:
 				"Esta acción es irreversible. Pulsa 'Eliminar' para confirmar, o cierra esta alerta para cancelar.",
-			...getErrorToastTheme(),
-			button: {
-				title: "Eliminar",
-				onClick: () => {
-					sileo.dismiss(toastKey);
-
-					const runDeletion = () => {
-						removeTaskMutation({ id: id as Id<"tasks"> })
-							.then(() => {
-								sileo.success({
-									title: "Nota eliminada",
-									description:
-										"La nota adhesiva se ha eliminado correctamente.",
-									...getSuccessToastTheme(),
-								});
-							})
-							.catch((err) => {
-								console.error("Error deleting task:", err);
-								sileo.error({
-									title: "Error al eliminar",
-									description: "No se pudo eliminar la nota. Intenta de nuevo.",
-									...getErrorToastTheme(),
-								});
+			confirmLabel: "Eliminar",
+			onConfirm: () => {
+				const runDeletion = () => {
+					removeTaskMutation({ id: id as Id<"tasks"> })
+						.then(() => {
+							notify.success({
+								title: "Nota eliminada",
+								description:
+									"La nota adhesiva se ha eliminado correctamente.",
 							});
-					};
-
-					if (clickedCard) {
-						gsap.to(clickedCard, {
-							scale: 0.1,
-							opacity: 0,
-							duration: 0.16,
-							ease: "power2.in",
-							onComplete: runDeletion,
+						})
+						.catch((err) => {
+							console.error("Error deleting task:", err);
+							notify.error({
+								title: "Error al eliminar",
+								description: "No se pudo eliminar la nota. Intenta de nuevo.",
+							});
 						});
-						setTimeout(() => {
-							triggerShockwave(clickedCard, id);
-						}, 80);
-					} else {
-						runDeletion();
-					}
-				},
+				};
+
+				if (clickedCard) {
+					gsap.to(clickedCard, {
+						scale: 0.1,
+						opacity: 0,
+						duration: 0.16,
+						ease: "power2.in",
+						onComplete: runDeletion,
+					});
+					setTimeout(() => {
+						triggerShockwave(clickedCard, id);
+					}, 80);
+				} else {
+					runDeletion();
+				}
 			},
-		} as any);
+		});
 	};
 
 	const completeTask = async (id: string, e: React.MouseEvent) => {
@@ -469,31 +460,29 @@ export default function KanbanBoard() {
 			}).catch((err) => {
 				console.error("Error completing task:", err);
 				restoreVisualCard();
-				sileo.dismiss(toastKey);
-				sileo.error({
+				notify.dismiss(toastKey);
+				notify.error({
 					title: "Error al completar",
 					description:
 						"No se pudo marcar la tarea como realizada. Intenta de nuevo.",
-					...getErrorToastTheme(),
 				});
 				return null;
 			});
 		};
 
 		// 1. Show Sileo toast confirmation immediately
-		sileo.success({
+		notify.success({
 			id: toastKey,
 			title: isRitual ? "¡Daily Completado!" : "¡Tarea Realizada!",
 			description: isRitual
 				? `Has completado "${title}" por hoy. Volverá a estar activo mañana.`
 				: `Felicidades, has finalizado "${title}" con éxito.`,
 			duration: 8000,
-			...getSuccessToastTheme(),
 			button: {
 				title: "Deshacer",
 				onClick: async () => {
 					undoRequested = true;
-					sileo.dismiss(toastKey);
+					notify.dismiss(toastKey);
 
 					if (!completionPromise) {
 						restoreVisualCard();
@@ -507,17 +496,16 @@ export default function KanbanBoard() {
 						await undoCompleteTaskMutation({
 							completedTaskId: result.completedTaskId,
 						});
-						sileo.success({
+						notify.success({
 							title: "Tarea restaurada",
 							description: `Se ha vuelto a agregar "${title}".`,
-							...getSuccessToastTheme(),
 						});
 					} catch (err) {
 						console.error("Error undoing task completion:", err);
 					}
 				},
 			},
-		} as Parameters<typeof sileo.success>[0]);
+		});
 
 		// 2. Trigger exit animation and shockwave halfway through after Sileo toast appears
 		setTimeout(() => {
@@ -574,18 +562,16 @@ export default function KanbanBoard() {
 				projectId: projectId as Id<"projects">,
 			});
 
-			sileo.success({
+			notify.success({
 				title: "¡Nota Creada!",
 				description: `Se ha añadido "${title}" a la columna de ${COLUMN_LABEL[modalColumn]}.`,
-				...getSuccessToastTheme(),
 			});
 			setShowAddModal(false);
 		} catch (e) {
 			console.error("Error creating task:", e);
-			sileo.error({
+			notify.error({
 				title: "Error al crear",
 				description: "No se pudo crear la nota. Intenta de nuevo.",
-				...getErrorToastTheme(),
 			});
 		}
 	};
@@ -602,18 +588,16 @@ export default function KanbanBoard() {
 				isRitual: updatedTask.isRitual,
 				ritualId: updatedTask.ritualId as Id<"rituals"> | undefined,
 			});
-			sileo.success({
+			notify.success({
 				title: "¡Nota Actualizada!",
 				description: `Se han guardado los cambios en "${updatedTask.title}".`,
-				...getSuccessToastTheme(),
 			});
 			handleCloseEditingTask();
 		} catch (e) {
 			console.error("Error updating task:", e);
-			sileo.error({
+			notify.error({
 				title: "Error al actualizar",
 				description: "No se pudo actualizar la nota. Intenta de nuevo.",
-				...getErrorToastTheme(),
 			});
 		}
 	};
@@ -627,57 +611,48 @@ export default function KanbanBoard() {
 				...(icon ? { icon } : {}),
 			});
 			setCurrentProjectId(newId);
-			sileo.success({
+			notify.success({
 				title: "Proyecto creado",
 				description: `Se ha creado el proyecto "${trimmed}"`,
-				...getSuccessToastTheme(),
 			});
 		} catch (err) {
 			console.error(err);
-			sileo.error({
+			notify.error({
 				title: "Error al crear proyecto",
 				description: "No se pudo crear el proyecto. Intenta de nuevo.",
-				...getErrorToastTheme(),
 			});
 			throw err;
 		}
 	};
 
 	const handleDeleteProject = (projectId: string, projectName: string) => {
-		const toastKey = `delete-project-${projectId}`;
-		sileo.error({
-			id: toastKey,
+		notify.confirmDestructive({
+			id: `delete-project-${projectId}`,
 			title: "¿Eliminar proyecto?",
 			duration: 5000,
 			description: `Se eliminará el proyecto "${projectName}" y TODAS sus notas asociadas de forma irreversible. Pulsa 'Confirmar' o cierra este aviso para cancelar.`,
-			...getErrorToastTheme(),
-			button: {
-				title: "Confirmar",
-				onClick: () => {
-					sileo.dismiss(toastKey);
-					removeProjectMutation({ id: projectId as Id<"projects"> })
-						.then(() => {
-							if (currentProjectId === projectId) {
-								setCurrentProjectId("all");
-							}
-							sileo.success({
-								title: "Proyecto eliminado",
-								description: `Se ha eliminado el proyecto "${projectName}" y sus tareas.`,
-								...getSuccessToastTheme(),
-							});
-						})
-						.catch((e) => {
-							console.error("Error deleting project:", e);
-							sileo.error({
-								title: "Error al eliminar",
-								description:
-									"No se pudo eliminar el proyecto. Intenta de nuevo.",
-								...getErrorToastTheme(),
-							});
+			confirmLabel: "Confirmar",
+			onConfirm: () => {
+				removeProjectMutation({ id: projectId as Id<"projects"> })
+					.then(() => {
+						if (currentProjectId === projectId) {
+							setCurrentProjectId("all");
+						}
+						notify.success({
+							title: "Proyecto eliminado",
+							description: `Se ha eliminado el proyecto "${projectName}" y sus tareas.`,
 						});
-				},
+					})
+					.catch((e) => {
+						console.error("Error deleting project:", e);
+						notify.error({
+							title: "Error al eliminar",
+							description:
+								"No se pudo eliminar el proyecto. Intenta de nuevo.",
+						});
+					});
 			},
-		} as any);
+		});
 	};
 
 	// HTML5 Drag & Drop

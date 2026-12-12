@@ -1,13 +1,12 @@
 import { useMutation, useQuery } from "convex/react";
 import { Check, Plus, Trash2, Zap } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { sileo } from "sileo";
 import { api } from "../../../convex/_generated/api";
 import type { Id } from "../../../convex/_generated/dataModel";
 import { type Daily, mapConvexDaily } from "../../domain/daily";
 import { NOTE_TONE_STYLES } from "../../domain/priority";
+import { notify } from "../../shared/lib/notify";
 import { getTodayDateKey } from "../../utils/date";
-import { getErrorToastTheme, getSuccessToastTheme } from "../../utils/toast";
 import ModalShell from "../ui/ModalShell";
 
 export default function DailysBoard() {
@@ -47,10 +46,9 @@ export default function DailysBoard() {
 				localDate: getTodayDateKey(),
 			});
 
-			sileo.success({
+			notify.success({
 				title: "¡Daily Añadido!",
 				description: `"${newTitle.trim()}" se ha integrado en tus hábitos diarios y tu tablero de hoy.`,
-				...getSuccessToastTheme(),
 			});
 
 			setNewTitle("");
@@ -62,36 +60,29 @@ export default function DailysBoard() {
 	};
 
 	const handleDeleteDaily = async (id: string, title: string) => {
-		const toastKey = `delete-daily-${id}`;
-		sileo.error({
-			id: toastKey,
+		notify.confirmDestructive({
+			id: `delete-daily-${id}`,
 			title: "¿Eliminar daily?",
 			duration: 3000,
 			description: `Se removerá el daily "${title}" de tus hábitos diarios y su tarea activa si existe. Pulsa 'Eliminar' para confirmar, o cierra esta alerta para cancelar.`,
-			...getErrorToastTheme(),
-			button: {
-				title: "Eliminar",
-				onClick: () => {
-					sileo.dismiss(toastKey);
-					removeDailyMutation({ id: id as Id<"rituals"> })
-						.then(() => {
-							sileo.error({
-								title: "Daily Eliminado",
-								description: `"${title}" ha sido removido de tu rutina diaria.`,
-								...getErrorToastTheme(),
-							});
-						})
-						.catch((err) => {
-							console.error("Error deleting daily:", err);
-							sileo.error({
-								title: "Error al eliminar",
-								description: "No se pudo eliminar el daily. Intenta de nuevo.",
-								...getErrorToastTheme(),
-							});
+			confirmLabel: "Eliminar",
+			onConfirm: () => {
+				removeDailyMutation({ id: id as Id<"rituals"> })
+					.then(() => {
+						notify.error({
+							title: "Daily Eliminado",
+							description: `"${title}" ha sido removido de tu rutina diaria.`,
 						});
-				},
+					})
+					.catch((err) => {
+						console.error("Error deleting daily:", err);
+						notify.error({
+							title: "Error al eliminar",
+							description: "No se pudo eliminar el daily. Intenta de nuevo.",
+						});
+					});
 			},
-		} as Parameters<typeof sileo.error>[0]);
+		});
 	};
 
 	return (

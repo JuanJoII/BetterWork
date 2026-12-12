@@ -1,9 +1,9 @@
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { sileo } from "sileo";
 import type { Id } from "../../../convex/_generated/dataModel";
 import { useKanbanData } from "../../hooks/useKanbanData";
+import { notify } from "../../shared/lib/notify";
 import {
 	readStorageKey,
 	removeStorageKey,
@@ -12,7 +12,6 @@ import {
 } from "../../shared/lib/storageKeys";
 import type { Task } from "../../types/kanban";
 import { playCompletionChime } from "../../utils/audio";
-import { getSuccessToastTheme } from "../../utils/toast";
 import FocusTaskPanel, { type FocusStatusFilter } from "./FocusTaskPanel";
 import FocusTimerStage, { type FocusClockMode } from "./FocusTimerStage";
 
@@ -188,12 +187,11 @@ export default function FocusRoom() {
 				}).catch((e) => console.error("Error completing task:", e));
 			}
 
-			sileo.success({
+			notify.success({
 				title: "Sesión Focus completada",
 				description: activeTask
 					? `"${activeTask.title}" registrada en tu progreso.`
 					: "Tu sesión de enfoque ha sido registrada.",
-				...getSuccessToastTheme(),
 			});
 		},
 		[activeTask, timerDuration, updateColumnMutation],
@@ -260,13 +258,12 @@ export default function FocusRoom() {
 			}
 		}
 
-		sileo.success({
+		notify.success({
 			title: "Tarea cargada en Focus",
 			description:
 				clockMode === "stopwatch"
 					? `"${targetTask.title}" está lista en el cronómetro.`
 					: `"${targetTask.title}" está lista en el temporizador.`,
-			...getSuccessToastTheme(),
 		});
 
 		if (typeof window !== "undefined" && window.innerWidth < 1024) {
@@ -298,10 +295,9 @@ export default function FocusRoom() {
 				id: task.id as Id<"tasks">,
 				column: "finalizado",
 			});
-			sileo.success({
+			notify.success({
 				title: "Tarea movida a Finalizado",
 				description: `"${task.title}" se actualizó en tu tablero.`,
-				...getSuccessToastTheme(),
 			});
 		} catch (e) {
 			console.error("Error finishing task:", e);

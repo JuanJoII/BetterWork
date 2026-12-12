@@ -3,10 +3,9 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useConvexAuth } from "convex/react";
 import { Lock, LogIn, Mail, UserPlus } from "lucide-react";
 import { useEffect, useState } from "react";
-import { sileo } from "sileo";
 import GradientText from "../components/GradientText";
+import { notify } from "../shared/lib/notify";
 import { useResolvedTheme } from "../utils/theme";
-import { getErrorToastTheme, getSuccessToastTheme } from "../utils/toast";
 
 export const Route = createFileRoute("/login")({
 	component: LoginPage,
@@ -50,10 +49,9 @@ export function LoginPage() {
 
 		// 1. Check for empty fields
 		if (!trimmedEmail || !trimmedPassword) {
-			sileo.error({
+			notify.error({
 				title: "Campos vacíos",
 				description: "Por favor, ingresa tu correo y contraseña.",
-				...getErrorToastTheme(),
 			});
 			return;
 		}
@@ -61,21 +59,19 @@ export function LoginPage() {
 		// 2. Email format validation
 		const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 		if (!emailRegex.test(trimmedEmail)) {
-			sileo.error({
+			notify.error({
 				title: "Correo inválido",
 				description:
 					"Por favor, introduce una dirección de correo válida (ejemplo@correo.com).",
-				...getErrorToastTheme(),
 			});
 			return;
 		}
 
 		// 3. Password length validation
 		if (trimmedPassword.length < 8) {
-			sileo.error({
+			notify.error({
 				title: "Contraseña muy corta",
 				description: "La contraseña debe tener al menos 8 caracteres.",
-				...getErrorToastTheme(),
 			});
 			return;
 		}
@@ -84,21 +80,19 @@ export function LoginPage() {
 		const hasLetter = /[a-zA-Z]/.test(trimmedPassword);
 		const hasNumber = /[0-9]/.test(trimmedPassword);
 		if (!hasLetter || !hasNumber) {
-			sileo.error({
+			notify.error({
 				title: "Contraseña insegura",
 				description:
 					"La contraseña debe incluir al menos una letra y un número.",
-				...getErrorToastTheme(),
 			});
 			return;
 		}
 
 		// 5. Confirm password matching (only for register)
 		if (isRegister && trimmedPassword !== confirmPassword.trim()) {
-			sileo.error({
+			notify.error({
 				title: "Contraseñas no coinciden",
 				description: "La confirmación de la contraseña debe ser idéntica.",
-				...getErrorToastTheme(),
 			});
 			return;
 		}
@@ -111,12 +105,11 @@ export function LoginPage() {
 				password: trimmedPassword,
 			});
 
-			sileo.success({
+			notify.success({
 				title: isRegister ? "¡Registro Exitoso!" : "¡Sesión Iniciada!",
 				description: isRegister
 					? "Tu cuenta ha sido creada y has iniciado sesión correctamente."
 					: "Bienvenido de vuelta a BetterWork.",
-				...getSuccessToastTheme(),
 			});
 		} catch (err: unknown) {
 			console.error(err);
@@ -124,10 +117,9 @@ export function LoginPage() {
 				err instanceof Error
 					? err.message
 					: "Credenciales incorrectas o error en el servidor.";
-			sileo.error({
+			notify.error({
 				title: isRegister ? "Error al registrarse" : "Error al iniciar sesión",
 				description: message,
-				...getErrorToastTheme(),
 			});
 		} finally {
 			setPending(false);
@@ -144,10 +136,9 @@ export function LoginPage() {
 				err instanceof Error
 					? err.message
 					: "No se pudo iniciar sesión con Google. Intenta de nuevo.";
-			sileo.error({
+			notify.error({
 				title: "Error con Google",
 				description: message,
-				...getErrorToastTheme(),
 			});
 			setGooglePending(false);
 		}
