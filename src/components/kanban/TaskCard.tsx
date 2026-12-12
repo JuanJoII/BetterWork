@@ -15,6 +15,7 @@ import {
 	type Task,
 	type TaskColumn,
 } from "../../domain/task";
+import StickyNote from "../../shared/ui/StickyNote";
 import ProjectIcon from "./ProjectIcon";
 
 const DRAG_ACTIVATION_DISTANCE_PX = 8;
@@ -128,12 +129,12 @@ export default function TaskCard({
 	const nextColumnLabel = nextColumn ? COLUMN_LABEL[nextColumn] : "Finalizado";
 
 	return (
-		/* biome-ignore lint/a11y/noStaticElementInteractions: draggable and tap-selectable task card */
-		/* biome-ignore lint/a11y/useKeyWithClickEvents: mobile tap-to-focus complements keyboard-accessible move buttons */
-		<div
+		<StickyNote
+			tone={toneKey}
+			hoverable
+			tapeSize="lg"
 			data-task-card
 			data-ritual={isRitual}
-			data-note-tone={toneKey}
 			data-mobile-selected={isMobileSelected ? "true" : "false"}
 			draggable={!isEditing && !isMobileSelected}
 			onDragStart={(e) => {
@@ -153,7 +154,7 @@ export default function TaskCard({
 			onPointerUp={handlePointerUpOrCancel}
 			onPointerCancel={handlePointerUpOrCancel}
 			onClick={handleCardClick}
-			className={`relative rounded-2xl border p-4 sm:p-5 flex flex-col justify-between transition-[border-color,background-color,box-shadow,opacity,transform] duration-200 cursor-pointer md:cursor-grab md:active:cursor-grabbing shadow-sm select-none md:select-auto ${tone.card} ${tone.cardHover} ${
+			className={`p-4 sm:p-5 flex flex-col justify-between transition-[border-color,background-color,box-shadow,opacity,transform] duration-200 cursor-pointer md:cursor-grab md:active:cursor-grabbing select-none md:select-auto ${
 				isEditing ? "opacity-0 pointer-events-none" : ""
 			} ${
 				isMobileDragging
@@ -163,11 +164,6 @@ export default function TaskCard({
 						: ""
 			}`}
 		>
-			{/* Tech-tape overlay */}
-			<div
-				className={`absolute -top-3 left-1/2 -translate-x-1/2 w-14 h-5.5 border-x shadow-sm backdrop-blur-[2px] z-10 ${tone.tape}`}
-			/>
-
 			<div>
 				{/* Daily badge bar (regular notes communicate priority purely through color) */}
 				{isRitual && (
@@ -290,6 +286,6 @@ export default function TaskCard({
 					</button>
 				</div>
 			</div>
-		</div>
+		</StickyNote>
 	);
 }

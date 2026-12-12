@@ -6,6 +6,7 @@ import type { Id } from "../../../convex/_generated/dataModel";
 import { type Daily, mapConvexDaily } from "../../domain/daily";
 import { NOTE_TONE_STYLES } from "../../domain/priority";
 import { notify } from "../../shared/lib/notify";
+import StickyNote from "../../shared/ui/StickyNote";
 import { getTodayDateKey } from "../../utils/date";
 import ModalShell from "../ui/ModalShell";
 
@@ -134,13 +135,12 @@ export default function DailysBoard() {
 							const completedToday = daily.lastCompletedDate === today;
 
 							return (
-								<div
+								<StickyNote
 									key={daily.id}
-									className="relative rounded-2xl border border-purple-300/80 bg-purple-50/95 text-purple-950 dark:border-purple-500/30 dark:bg-purple-950/15 dark:text-purple-100/90 p-5 flex flex-col justify-between transition-all duration-300 shadow-sm"
+									tone="daily"
+									tapeSize="lg"
+									className="p-5 flex flex-col justify-between transition-all duration-300"
 								>
-									{/* Tech-tape overlay */}
-									<div className="absolute -top-3 left-1/2 -translate-x-1/2 w-14 h-5.5 bg-purple-300/45 border-x border-purple-400/55 dark:bg-purple-500/20 dark:border-purple-400/40 shadow-sm backdrop-blur-[2px] z-10" />
-
 									<div>
 										{/* Note meta bar */}
 										<div className="relative z-10 mb-3 flex items-center justify-between text-[10px] font-black uppercase tracking-wider">
@@ -181,7 +181,7 @@ export default function DailysBoard() {
 											<Trash2 className="h-4 w-4" />
 										</button>
 									</div>
-								</div>
+								</StickyNote>
 							);
 						})
 					) : (

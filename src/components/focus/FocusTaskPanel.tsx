@@ -18,6 +18,7 @@ import {
 	getColumnConfig,
 	type Task,
 } from "../../domain/task";
+import StickyNote from "../../shared/ui/StickyNote";
 import ProjectIcon from "../kanban/ProjectIcon";
 import SearchBar from "../kanban/SearchBar";
 
@@ -346,11 +347,12 @@ export default function FocusTaskPanel({
 						const tone = getNoteToneStyles(task);
 
 						return (
-							/* biome-ignore lint/a11y/useSemanticElements: draggable sticky-note card supporting both HTML5 DnD and click selection */
-							<div
+							<StickyNote
 								key={task.id}
+								tone={toneKey}
+								hoverable={!isLocked}
+								tapeSize="sm"
 								role="button"
-								data-note-tone={toneKey}
 								tabIndex={isLocked ? -1 : 0}
 								draggable={!isLocked}
 								aria-disabled={isLocked}
@@ -378,21 +380,14 @@ export default function FocusTaskPanel({
 									}
 								}}
 								aria-pressed={isActive}
-								className={`group relative rounded-2xl border p-4 text-left transition-[border-color,background-color,box-shadow,opacity] duration-200 select-none ${
+								className={`group p-4 text-left transition-[border-color,background-color,box-shadow,opacity] duration-200 select-none ${
 									isLocked
 										? "cursor-not-allowed"
 										: "cursor-grab active:cursor-grabbing"
-								} ${tone.card} ${
-									!isLocked ? tone.cardHover : !isActive ? "opacity-60" : ""
-								} ${isActive ? tone.activeBottomShadow : ""} ${
-									isDragging ? "opacity-45 scale-[0.98]" : ""
-								}`}
+								} ${isLocked && !isActive ? "opacity-60" : ""} ${
+									isActive ? tone.activeBottomShadow : ""
+								} ${isDragging ? "opacity-45 scale-[0.98]" : ""}`}
 							>
-								{/* Tech-tape overlay (Kanban visual signature) */}
-								<div
-									className={`absolute -top-2.5 left-1/2 -translate-x-1/2 h-4 w-12 border-x shadow-sm backdrop-blur-[2px] ${tone.tape}`}
-								/>
-
 								{/* Top meta row (grip + EN FOCUS / DAILY only — regular priority conveyed by color) */}
 								<div className="mb-2 flex items-center justify-between gap-2 text-[10px] font-black uppercase tracking-wider">
 									<span className={`flex items-center gap-1 ${tone.metaText}`}>
@@ -463,7 +458,7 @@ export default function FocusTaskPanel({
 										{COLUMN_LABEL[task.column]}
 									</span>
 								</div>
-							</div>
+							</StickyNote>
 						);
 					})
 				) : (

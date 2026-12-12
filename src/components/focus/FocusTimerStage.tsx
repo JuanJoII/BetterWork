@@ -11,9 +11,10 @@ import {
 	X,
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import type { Project, Task } from "../../types/kanban";
-import { getNoteToneStyles } from "../../utils/noteTheme";
-import { getProjectDisplayName } from "../../utils/projects";
+import { getNoteToneKey, getNoteToneStyles } from "../../domain/priority";
+import { getProjectDisplayName, type Project } from "../../domain/project";
+import type { Task } from "../../domain/task";
+import StickyNote from "../../shared/ui/StickyNote";
 import { useResolvedTheme } from "../../utils/theme";
 import GradientText from "../GradientText";
 import ProjectIcon from "../kanban/ProjectIcon";
@@ -174,6 +175,7 @@ export default function FocusTimerStage({
 	};
 
 	const isDaily = !!activeTask?.isRitual;
+	const activeTaskToneKey = activeTask ? getNoteToneKey(activeTask) : "medium";
 	const activeTaskTone = activeTask ? getNoteToneStyles(activeTask) : null;
 	const headerTitle = activeTask
 		? `Focus en ${activeTask.title}`
@@ -245,15 +247,12 @@ export default function FocusTimerStage({
 				{activeTask ? (
 					<div className="flex w-full flex-col items-center text-center">
 						{/* Active Sticky Note Card */}
-						<div
+						<StickyNote
+							tone={activeTaskToneKey}
+							tapeSize="md"
 							data-active-focus-card
-							className={`relative mb-6 w-full max-w-md rounded-2xl border p-5 text-left shadow-sm backdrop-blur-md transition-colors ${activeTaskTone?.card ?? ""}`}
+							className="mb-6 w-full max-w-md p-5 text-left backdrop-blur-md transition-colors"
 						>
-							{/* Tech-tape overlay */}
-							<div
-								className={`absolute -top-2.5 left-1/2 -translate-x-1/2 h-4.5 w-14 border-x shadow-sm backdrop-blur-[2px] ${activeTaskTone?.tape ?? ""}`}
-							/>
-
 							<div className="mb-2 flex items-center justify-between gap-2 text-[10px] font-black uppercase tracking-wider">
 								{isDaily ? (
 									<span className={activeTaskTone?.metaText ?? ""}>
@@ -336,7 +335,7 @@ export default function FocusTimerStage({
 									</button>
 								)}
 							</div>
-						</div>
+						</StickyNote>
 
 						{/* Mode Switcher: Temporizador vs Cronómetro */}
 						<div
