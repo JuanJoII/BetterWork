@@ -4,7 +4,8 @@ import { defineConfig } from "vitest/config";
 export default defineConfig({
 	plugins: [viteReact()],
 	test: {
-		environment: "jsdom",
+		environment: "happy-dom",
+		pool: "threads",
 		globals: false,
 	},
 });
