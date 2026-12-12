@@ -1,11 +1,11 @@
 import { useMutation, useQuery } from "convex/react";
 import { Check, Plus, Trash2, Zap } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useState } from "react";
 import { api } from "../../../convex/_generated/api";
 import type { Id } from "../../../convex/_generated/dataModel";
 import { type Daily, mapConvexDaily } from "../../domain/daily";
-import { NOTE_TONE_STYLES } from "../../domain/priority";
 import { notify } from "../../shared/lib/notify";
+import NoteForm from "../../shared/ui/NoteForm";
 import StickyNote from "../../shared/ui/StickyNote";
 import { getTodayDateKey } from "../../utils/date";
 import ModalShell from "../ui/ModalShell";
@@ -26,15 +26,6 @@ export default function DailysBoard() {
 	const [showAddModal, setShowAddModal] = useState(false);
 	const [newTitle, setNewTitle] = useState("");
 	const [newDesc, setNewDesc] = useState("");
-	const dailyTitleInputRef = useRef<HTMLInputElement>(null);
-
-	useEffect(() => {
-		if (!showAddModal) return;
-		const timer = window.setTimeout(() => {
-			dailyTitleInputRef.current?.focus();
-		}, 30);
-		return () => window.clearTimeout(timer);
-	}, [showAddModal]);
 
 	const handleAddDaily = async (e: React.FormEvent) => {
 		e.preventDefault();
@@ -202,59 +193,22 @@ export default function DailysBoard() {
 				ariaLabel="Crear daily"
 				tone="daily"
 			>
-				<form onSubmit={handleAddDaily} className="flex flex-col">
-					<div className="mb-3 flex items-center gap-2.5 pr-8 pt-1">
-						<label htmlFor="modal-daily-title" className="sr-only">
-							Nombre del Daily
-						</label>
-						<input
-							ref={dailyTitleInputRef}
-							id="modal-daily-title"
-							type="text"
-							required
-							placeholder="Ej. Revisar bandeja de Gmail"
-							value={newTitle}
-							onChange={(e) => setNewTitle(e.target.value)}
-							className={`min-w-0 flex-1 border-0 border-b bg-transparent pb-2 font-serif text-xl font-black leading-snug focus:outline-none ${NOTE_TONE_STYLES.daily.titleInput}`}
-						/>
-						<span
-							className={`shrink-0 rounded-full border px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider ${NOTE_TONE_STYLES.daily.pill}`}
-						>
-							DAILY
-						</span>
-					</div>
-
-					<label htmlFor="modal-daily-desc" className="sr-only">
-						Descripción
-					</label>
-					<textarea
-						id="modal-daily-desc"
-						rows={5}
-						placeholder="Instrucciones breves o rutina diaria..."
-						value={newDesc}
-						onChange={(e) => setNewDesc(e.target.value)}
-						className="w-full resize-none bg-transparent text-sm leading-relaxed font-medium text-slate-700 placeholder:text-slate-400/90 focus:outline-none dark:text-slate-200/90 dark:placeholder:text-slate-400/60"
-					/>
-
-					<div
-						className={`mt-5 flex items-center justify-end gap-2.5 border-t pt-4 pb-1 ${NOTE_TONE_STYLES.daily.divider}`}
-					>
-						<button
-							type="button"
-							onClick={() => setShowAddModal(false)}
-							className={`rounded-full px-4 py-1.5 text-xs font-extrabold transition duration-200 hover:-translate-y-0.5 active:scale-95 cursor-pointer ${NOTE_TONE_STYLES.daily.cancelButton} ${NOTE_TONE_STYLES.daily.focusRing}`}
-						>
-							Cancelar
-						</button>
-						<button
-							type="submit"
-							disabled={!newTitle.trim()}
-							className={`rounded-full px-5 py-1.5 text-xs font-black shadow-sm transition duration-200 active:scale-95 disabled:opacity-45 disabled:cursor-not-allowed disabled:hover:translate-y-0 disabled:hover:shadow-none cursor-pointer ${NOTE_TONE_STYLES.daily.ctaButton} ${NOTE_TONE_STYLES.daily.focusRing}`}
-						>
-							Crear Daily
-						</button>
-					</div>
-				</form>
+				<NoteForm
+					idPrefix="modal-daily"
+					tone="daily"
+					badgeLabel="DAILY"
+					titleLabel="Nombre del Daily"
+					titlePlaceholder="Ej. Revisar bandeja de Gmail"
+					descriptionPlaceholder="Instrucciones breves o rutina diaria..."
+					submitLabel="Crear Daily"
+					title={newTitle}
+					description={newDesc}
+					onTitleChange={setNewTitle}
+					onDescriptionChange={setNewDesc}
+					onCancel={() => setShowAddModal(false)}
+					onSubmit={handleAddDaily}
+					autoFocus={showAddModal}
+				/>
 			</ModalShell>
 		</main>
 	);
