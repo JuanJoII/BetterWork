@@ -1,22 +1,25 @@
-import { useGSAP } from "@gsap/react";
-import gsap from "gsap";
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Id } from "../../../convex/_generated/dataModel";
-import { useKanbanData } from "../../hooks/useKanbanData";
+import type { Task } from "../../domain/task";
+import { useProjects } from "../../hooks/useProjects";
+import { useTasks } from "../../hooks/useTasks";
 import { useLocalStorageState } from "../../shared/hooks";
 import { notify } from "../../shared/lib/notify";
 import { STORAGE_KEYS } from "../../shared/lib/storageKeys";
-import type { Task } from "../../types/kanban";
 import { playCompletionChime } from "../../utils/audio";
+import { useFocusEntranceAnimation } from "./animations/focusEffects";
 import FocusTaskPanel, { type FocusStatusFilter } from "./FocusTaskPanel";
 import FocusTimerStage from "./FocusTimerStage";
 import { useFocusTimer } from "./hooks/useFocusTimer";
 
-gsap.registerPlugin(useGSAP);
+interface FocusRoomProps {
+	initialTaskId?: string;
+}
 
-export default function FocusRoom() {
+export default function FocusRoom({ initialTaskId }: FocusRoomProps) {
 	const workspaceRef = useRef<HTMLDivElement>(null);
-	const { projects, tasks, updateColumnMutation } = useKanbanData();
+	const { projects } = useProjects();
+	const { tasks, updateColumnMutation } = useTasks();
 
 	// Search & Filters for left task drawer
 	const [searchQuery, setSearchQuery] = useState("");
@@ -26,83 +29,15 @@ export default function FocusRoom() {
 	// Drag state
 	const [draggingTaskId, setDraggingTaskId] = useState<string | null>(null);
 
-	// Active task loaded into the timer
+	// Active task loaded into the timer (URL ?task= overrides persisted localStorage fallback once per param)
+	const appliedInitialTaskRef = useRef<string | undefined>(undefined);
 	const [activeTaskId, setActiveTaskId] = useLocalStorageState<string>(
 		STORAGE_KEYS.ACTIVE_TASK_ID,
-		"",
+		initialTaskId ?? "",
 		{ serialize: (v) => (v ? v : null) },
 	);
 
-	// Smooth GPU-only top-to-bottom panel entrance (avoids backdrop-filter + clipPath flicker)
-	useGSAP(
-		() => {
-			if (
-				typeof window === "undefined" ||
-				typeof window.matchMedia !== "function"
-			) {
-				return;
-			}
-			const mm = gsap.matchMedia();
-
-			mm.add("(prefers-reduced-motion: no-preference)", () => {
-				gsap.fromTo(
-					"[data-focus-panel]",
-					{
-						autoAlpha: 0,
-						y: -24,
-						scale: 0.985,
-					},
-					{
-						autoAlpha: 1,
-						y: 0,
-						scale: 1,
-						duration: 0.62,
-						stagger: 0.1,
-						ease: "power3.out",
-						clearProps: "transform,opacity,visibility",
-					},
-				);
-			});
-
-			return () => mm.revert();
-		},
-		{ scope: workspaceRef },
-	);
-
-	// Subtle pop when loading a new task onto the timer stage
-	useGSAP(
-		() => {
-			if (
-				!activeTaskId ||
-				typeof window === "undefined" ||
-				typeof window.matchMedia !== "function"
-			) {
-				return;
-			}
-			const mm = gsap.matchMedia();
-			mm.add("(prefers-reduced-motion: no-preference)", () => {
-				gsap.fromTo(
-					"[data-active-focus-card]",
-					{ autoAlpha: 0, y: -10, scale: 0.96 },
-					{
-						autoAlpha: 1,
-						y: 0,
-						scale: 1,
-						duration: 0.32,
-						ease: "back.out(1.4)",
-						overwrite: "auto",
-						clearProps: "transform,opacity,visibility",
-					},
-				);
-			});
-			return () => mm.revert();
-		},
-		{
-			scope: workspaceRef,
-			dependencies: [activeTaskId],
-			revertOnUpdate: true,
-		},
-	);
+	useFocusEntranceAnimation(workspaceRef, activeTaskId);
 
 	const activeTask = useMemo(() => {
 		if (!activeTaskId) return null;
@@ -113,6 +48,40 @@ export default function FocusRoom() {
 		if (!activeTask?.projectId) return undefined;
 		return projects.find((p) => p.id === activeTask.projectId);
 	}, [activeTask, projects]);
+
+	const handleSessionComplete = useCallback(() => {
+		playCompletionChime();
+
+		if (activeTask && activeTask.column !== "finalizado") {
+			updateColumnMutation({
+				id: activeTask.id as Id<"tasks">,
+				column: "finalizado",
+			}).catch((e) => console.error("Error completing task:", e));
+		}
+
+		notify.success({
+			title: "Sesión Focus completada",
+			description: activeTask
+				? `"${activeTask.title}" registrada en tu progreso.`
+				: "Tu sesión de enfoque ha sido registrada.",
+		});
+	}, [activeTask, updateColumnMutation]);
+
+	const timer = useFocusTimer({
+		onSessionComplete: handleSessionComplete,
+	});
+
+	// Apply explicit ?task=<id> route search param once per param change
+	useEffect(() => {
+		if (
+			initialTaskId &&
+			appliedInitialTaskRef.current !== initialTaskId &&
+			!timer.timerRunning
+		) {
+			appliedInitialTaskRef.current = initialTaskId;
+			setActiveTaskId(initialTaskId);
+		}
+	}, [initialTaskId, setActiveTaskId, timer.timerRunning]);
 
 	// Filter tasks for left drawer
 	const filteredTasks = useMemo(() => {
@@ -138,28 +107,6 @@ export default function FocusRoom() {
 			return matchesSearch && matchesProject && matchesStatus;
 		});
 	}, [tasks, projects, searchQuery, selectedProjectId, statusFilter]);
-
-	const handleSessionComplete = useCallback(() => {
-		playCompletionChime();
-
-		if (activeTask && activeTask.column !== "finalizado") {
-			updateColumnMutation({
-				id: activeTask.id as Id<"tasks">,
-				column: "finalizado",
-			}).catch((e) => console.error("Error completing task:", e));
-		}
-
-		notify.success({
-			title: "Sesión Focus completada",
-			description: activeTask
-				? `"${activeTask.title}" registrada en tu progreso.`
-				: "Tu sesión de enfoque ha sido registrada.",
-		});
-	}, [activeTask, updateColumnMutation]);
-
-	const timer = useFocusTimer({
-		onSessionComplete: handleSessionComplete,
-	});
 
 	const loadTaskIntoTimer = async (taskId: string) => {
 		if (!taskId || timer.timerRunning) return;

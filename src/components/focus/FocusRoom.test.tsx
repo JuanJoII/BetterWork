@@ -10,18 +10,24 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { STORAGE_KEYS } from "../../shared/lib/storageKeys";
 import FocusRoom from "./FocusRoom";
 
-const { mockUseKanbanData, mockUpdateColumn, mockSileo } = vi.hoisted(() => ({
-	mockUseKanbanData: vi.fn(),
-	mockUpdateColumn: vi.fn(),
-	mockSileo: {
-		success: vi.fn(),
-		error: vi.fn(),
-		dismiss: vi.fn(),
-	},
+const { mockUseProjects, mockUseTasks, mockUpdateColumn, mockSileo } =
+	vi.hoisted(() => ({
+		mockUseProjects: vi.fn(),
+		mockUseTasks: vi.fn(),
+		mockUpdateColumn: vi.fn(),
+		mockSileo: {
+			success: vi.fn(),
+			error: vi.fn(),
+			dismiss: vi.fn(),
+		},
+	}));
+
+vi.mock("../../hooks/useProjects", () => ({
+	useProjects: () => mockUseProjects(),
 }));
 
-vi.mock("../../hooks/useKanbanData", () => ({
-	useKanbanData: () => mockUseKanbanData(),
+vi.mock("../../hooks/useTasks", () => ({
+	useTasks: () => mockUseTasks(),
 }));
 
 vi.mock("sileo", () => ({
@@ -107,8 +113,10 @@ describe("FocusRoom", () => {
 			})),
 		});
 		mockUpdateColumn.mockResolvedValue(undefined);
-		mockUseKanbanData.mockReturnValue({
+		mockUseProjects.mockReturnValue({
 			projects: SAMPLE_PROJECTS,
+		});
+		mockUseTasks.mockReturnValue({
 			tasks: SAMPLE_TASKS,
 			updateColumnMutation: mockUpdateColumn,
 		});
@@ -302,5 +310,23 @@ describe("FocusRoom", () => {
 
 		expect(screen.getByText("15:00")).toBeTruthy();
 		expect(screen.getByRole("button", { name: "15 min" })).toBeTruthy();
+	});
+
+	it("loads initialTaskId passed via route search param, syncs to localStorage, and still allows clearing", async () => {
+		render(<FocusRoom initialTaskId="t1" />);
+
+		expect(
+			screen.getByRole("heading", { name: "Focus en Diseñar endpoints" }),
+		).toBeTruthy();
+		await waitFor(() => {
+			expect(window.localStorage.getItem(STORAGE_KEYS.ACTIVE_TASK_ID)).toBe(
+				"t1",
+			);
+		});
+
+		fireEvent.click(
+			screen.getByRole("button", { name: "Quitar tarea del temporizador" }),
+		);
+		expect(screen.getByRole("heading", { name: "Focus en ..." })).toBeTruthy();
 	});
 });

@@ -160,7 +160,10 @@ describe("useBoardActions", () => {
 
 		fireEvent.click(screen.getByText("focus-t1"));
 		await waitFor(() => {
-			expect(mockNavigate).toHaveBeenCalledWith({ to: "/focus" });
+			expect(mockNavigate).toHaveBeenCalledWith({
+				to: "/focus",
+				search: { task: "t1" },
+			});
 		});
 		expect(window.localStorage.getItem(STORAGE_KEYS.ACTIVE_TASK_ID)).toBe("t1");
 		expect(updateColumnMutation).toHaveBeenCalledWith({

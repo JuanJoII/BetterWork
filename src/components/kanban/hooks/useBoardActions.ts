@@ -332,7 +332,7 @@ export function useBoardActions({
 		if (task && task.column === "pendiente") {
 			await moveTaskToColumn(task.id, "en-proceso");
 		}
-		navigate({ to: "/focus" });
+		navigate({ to: "/focus", search: { task: id } });
 	};
 
 	return {
