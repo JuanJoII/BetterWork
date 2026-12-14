@@ -1,27 +1,12 @@
-import { useMutation, useQuery } from "convex/react";
-import { Check, Plus, Trash2, Zap } from "lucide-react";
-import { useMemo, useState } from "react";
-import { api } from "../../../convex/_generated/api";
-import type { Id } from "../../../convex/_generated/dataModel";
-import { type Daily, mapConvexDaily } from "../../domain/daily";
-import { notify } from "../../shared/lib/notify";
+import { Plus, Zap } from "lucide-react";
+import { useState } from "react";
 import NoteForm from "../../shared/ui/NoteForm";
-import StickyNote from "../../shared/ui/StickyNote";
-import { getTodayDateKey } from "../../utils/date";
 import ModalShell from "../ui/ModalShell";
+import DailyCard from "./DailyCard";
+import { useDailys } from "./hooks/useDailys";
 
 export default function DailysBoard() {
-	const convexDailys = useQuery(api.rituals.list);
-
-	const createDailyMutation = useMutation(api.rituals.create);
-	const removeDailyMutation = useMutation(api.rituals.remove);
-
-	const today = getTodayDateKey();
-
-	const dailys = useMemo<Daily[]>(
-		() => convexDailys?.map(mapConvexDaily) ?? [],
-		[convexDailys],
-	);
+	const { dailys, today, createDaily, deleteDaily } = useDailys();
 
 	const [showAddModal, setShowAddModal] = useState(false);
 	const [newTitle, setNewTitle] = useState("");
@@ -29,52 +14,12 @@ export default function DailysBoard() {
 
 	const handleAddDaily = async (e: React.FormEvent) => {
 		e.preventDefault();
-		if (!newTitle.trim()) return;
-
-		try {
-			await createDailyMutation({
-				title: newTitle.trim(),
-				description: newDesc.trim(),
-				localDate: getTodayDateKey(),
-			});
-
-			notify.success({
-				title: "¡Daily Añadido!",
-				description: `"${newTitle.trim()}" se ha integrado en tus hábitos diarios y tu tablero de hoy.`,
-			});
-
+		const created = await createDaily(newTitle, newDesc);
+		if (created) {
 			setNewTitle("");
 			setNewDesc("");
 			setShowAddModal(false);
-		} catch (err) {
-			console.error(err);
 		}
-	};
-
-	const handleDeleteDaily = async (id: string, title: string) => {
-		notify.confirmDestructive({
-			id: `delete-daily-${id}`,
-			title: "¿Eliminar daily?",
-			duration: 3000,
-			description: `Se removerá el daily "${title}" de tus hábitos diarios y su tarea activa si existe. Pulsa 'Eliminar' para confirmar, o cierra esta alerta para cancelar.`,
-			confirmLabel: "Eliminar",
-			onConfirm: () => {
-				removeDailyMutation({ id: id as Id<"rituals"> })
-					.then(() => {
-						notify.error({
-							title: "Daily Eliminado",
-							description: `"${title}" ha sido removido de tu rutina diaria.`,
-						});
-					})
-					.catch((err) => {
-						console.error("Error deleting daily:", err);
-						notify.error({
-							title: "Error al eliminar",
-							description: "No se pudo eliminar el daily. Intenta de nuevo.",
-						});
-					});
-			},
-		});
 	};
 
 	return (
@@ -97,7 +42,6 @@ export default function DailysBoard() {
 
 			{/* Dedicated Dailys Board Column */}
 			<div className="flex flex-col rounded-3xl border border-(--line) bg-(--surface-strong)/80 backdrop-blur-sm p-4 sm:p-6 shadow-sm dot-grid min-h-105 sm:min-h-125 w-full">
-				{/* Column Header */}
 				<div className="mb-4 flex items-center justify-between border-b border-(--line) pb-4">
 					<div>
 						<h2 className="display-title m-0 text-lg font-black tracking-tight text-(--sea-ink) flex items-center gap-2">
@@ -109,7 +53,6 @@ export default function DailysBoard() {
 					</span>
 				</div>
 
-				{/* Top Add Card trigger */}
 				<button
 					type="button"
 					onClick={() => setShowAddModal(true)}
@@ -119,62 +62,16 @@ export default function DailysBoard() {
 					<span>Añadir Daily</span>
 				</button>
 
-				{/* Daily Cards Grid */}
 				<div className="grid grid-cols-1 sm:grid-cols-2 gap-4 flex-1">
 					{dailys.length > 0 ? (
-						dailys.map((daily) => {
-							const completedToday = daily.lastCompletedDate === today;
-
-							return (
-								<StickyNote
-									key={daily.id}
-									tone="daily"
-									tapeSize="lg"
-									className="p-5 flex flex-col justify-between transition-all duration-300"
-								>
-									<div>
-										{/* Note meta bar */}
-										<div className="relative z-10 mb-3 flex items-center justify-between text-[10px] font-black uppercase tracking-wider">
-											<span className="font-black text-purple-700 dark:text-purple-400">
-												Hábito Diario
-											</span>
-											<div className="flex items-center gap-1.5">
-												{completedToday && (
-													<span className="inline-flex items-center gap-1 px-2 py-0.5 rounded border border-emerald-400/50 bg-emerald-100 text-emerald-800 dark:border-emerald-500/40 dark:bg-emerald-500/15 dark:text-emerald-300 font-black">
-														<Check className="h-3 w-3" />
-														Completado hoy
-													</span>
-												)}
-												<span className="px-2 py-0.5 rounded border border-purple-300 bg-purple-100 text-purple-800 dark:border-purple-500/40 dark:bg-purple-500/20 dark:text-purple-300 font-black animate-pulse">
-													DAILY
-												</span>
-											</div>
-										</div>
-
-										<h3 className="m-0 text-base font-black leading-snug text-purple-900 dark:text-purple-300">
-											{daily.title}
-										</h3>
-
-										<p className="mt-2 mb-4 text-[13px] sm:text-sm leading-relaxed opacity-90 dark:opacity-85 font-medium text-slate-700 dark:text-slate-300">
-											{daily.description}
-										</p>
-									</div>
-
-									{/* Delete Action Footer */}
-									<div className="border-t border-purple-300/60 dark:border-purple-500/10 pt-3.5 flex items-center justify-end text-purple-700 dark:text-purple-400/75">
-										<button
-											type="button"
-											onClick={() => handleDeleteDaily(daily.id, daily.title)}
-											className="flex h-9 w-9 sm:h-auto sm:w-auto items-center justify-center p-2 sm:p-1.5 rounded-xl sm:rounded-lg border border-red-500/20 sm:border-transparent hover:bg-red-500/15 text-red-600/85 hover:text-red-700 dark:hover:bg-red-500/20 dark:text-red-400/80 dark:hover:text-red-400 transition active:scale-95 cursor-pointer"
-											title="Eliminar Daily"
-											aria-label={`Eliminar daily ${daily.title}`}
-										>
-											<Trash2 className="h-4 w-4" />
-										</button>
-									</div>
-								</StickyNote>
-							);
-						})
+						dailys.map((daily) => (
+							<DailyCard
+								key={daily.id}
+								daily={daily}
+								completedToday={daily.lastCompletedDate === today}
+								onDelete={deleteDaily}
+							/>
+						))
 					) : (
 						<div className="col-span-1 sm:col-span-2 flex flex-col items-center justify-center py-16 text-center text-(--sea-ink-soft) border border-dashed border-(--line) rounded-2xl opacity-60">
 							<Zap className="h-8 w-8 opacity-30 mb-2" />
@@ -186,7 +83,6 @@ export default function DailysBoard() {
 				</div>
 			</div>
 
-			{/* CREATE DAILY OVERLAY MODAL */}
 			<ModalShell
 				isOpen={showAddModal}
 				onClose={() => setShowAddModal(false)}
