@@ -1,6 +1,6 @@
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import type { Id } from "../../../convex/_generated/dataModel";
 import { useKanbanData } from "../../hooks/useKanbanData";
 import { useLocalStorageState } from "../../shared/hooks";
@@ -9,7 +9,8 @@ import { STORAGE_KEYS } from "../../shared/lib/storageKeys";
 import type { Task } from "../../types/kanban";
 import { playCompletionChime } from "../../utils/audio";
 import FocusTaskPanel, { type FocusStatusFilter } from "./FocusTaskPanel";
-import FocusTimerStage, { type FocusClockMode } from "./FocusTimerStage";
+import FocusTimerStage from "./FocusTimerStage";
+import { useFocusTimer } from "./hooks/useFocusTimer";
 
 gsap.registerPlugin(useGSAP);
 
@@ -31,25 +32,6 @@ export default function FocusRoom() {
 		"",
 		{ serialize: (v) => (v ? v : null) },
 	);
-
-	// Clock mode: countdown timer vs count-up stopwatch
-	const [clockMode, setClockMode] = useLocalStorageState<FocusClockMode>(
-		STORAGE_KEYS.FOCUS_MODE,
-		"timer",
-		{
-			deserialize: (raw) =>
-				raw === "timer" || raw === "stopwatch" ? raw : "timer",
-		},
-	);
-
-	// Timer & stopwatch states
-	const [timerDuration, setTimerDuration] = useState<number>(25);
-	const [secondsRemaining, setSecondsRemaining] = useState<number>(25 * 60);
-	const [elapsedSeconds, setElapsedSeconds] = useState<number>(0);
-	const [timerRunning, setTimerRunning] = useState<boolean>(false);
-	const [completedSessions, setCompletedSessions] = useState<number>(0);
-	const [totalFocusedSeconds, setTotalFocusedSeconds] = useState<number>(0);
-	const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
 	// Smooth GPU-only top-to-bottom panel entrance (avoids backdrop-filter + clipPath flicker)
 	useGSAP(
@@ -157,82 +139,35 @@ export default function FocusRoom() {
 		});
 	}, [tasks, projects, searchQuery, selectedProjectId, statusFilter]);
 
-	const completeActiveSession = useCallback(
-		(focusedSecondsForSession: number) => {
-			setTimerRunning(false);
-			playCompletionChime();
-			setCompletedSessions((c) => c + 1);
-			if (focusedSecondsForSession > 0) {
-				setTotalFocusedSeconds((prev) => prev + focusedSecondsForSession);
-			}
-			setSecondsRemaining(timerDuration * 60);
-			setElapsedSeconds(0);
+	const handleSessionComplete = useCallback(() => {
+		playCompletionChime();
 
-			if (activeTask && activeTask.column !== "finalizado") {
-				updateColumnMutation({
-					id: activeTask.id as Id<"tasks">,
-					column: "finalizado",
-				}).catch((e) => console.error("Error completing task:", e));
-			}
-
-			notify.success({
-				title: "Sesión Focus completada",
-				description: activeTask
-					? `"${activeTask.title}" registrada en tu progreso.`
-					: "Tu sesión de enfoque ha sido registrada.",
-			});
-		},
-		[activeTask, timerDuration, updateColumnMutation],
-	);
-
-	// Clock interval tick (countdown for timer, count-up for stopwatch)
-	useEffect(() => {
-		if (!timerRunning) {
-			if (timerRef.current) {
-				clearInterval(timerRef.current);
-				timerRef.current = null;
-			}
-			return;
+		if (activeTask && activeTask.column !== "finalizado") {
+			updateColumnMutation({
+				id: activeTask.id as Id<"tasks">,
+				column: "finalizado",
+			}).catch((e) => console.error("Error completing task:", e));
 		}
 
-		timerRef.current = setInterval(() => {
-			if (clockMode === "timer") {
-				setSecondsRemaining((prev) => Math.max(0, prev - 1));
-			} else {
-				setElapsedSeconds((prev) => prev + 1);
-			}
-		}, 1000);
+		notify.success({
+			title: "Sesión Focus completada",
+			description: activeTask
+				? `"${activeTask.title}" registrada en tu progreso.`
+				: "Tu sesión de enfoque ha sido registrada.",
+		});
+	}, [activeTask, updateColumnMutation]);
 
-		return () => {
-			if (timerRef.current) {
-				clearInterval(timerRef.current);
-				timerRef.current = null;
-			}
-		};
-	}, [timerRunning, clockMode]);
-
-	// Auto-complete when countdown reaches 0
-	useEffect(() => {
-		if (clockMode === "timer" && timerRunning && secondsRemaining === 0) {
-			completeActiveSession(timerDuration * 60);
-		}
-	}, [
-		clockMode,
-		timerRunning,
-		secondsRemaining,
-		timerDuration,
-		completeActiveSession,
-	]);
+	const timer = useFocusTimer({
+		onSessionComplete: handleSessionComplete,
+	});
 
 	const loadTaskIntoTimer = async (taskId: string) => {
-		if (!taskId || timerRunning) return;
+		if (!taskId || timer.timerRunning) return;
 		const targetTask = tasks.find((t) => t.id === taskId);
 		if (!targetTask) return;
 
 		setActiveTaskId(targetTask.id);
-		setTimerRunning(false);
-		setSecondsRemaining(timerDuration * 60);
-		setElapsedSeconds(0);
+		timer.resetForTaskSwitch();
 		setDraggingTaskId(null);
 
 		if (targetTask.column === "pendiente") {
@@ -249,7 +184,7 @@ export default function FocusRoom() {
 		notify.success({
 			title: "Tarea cargada en Focus",
 			description:
-				clockMode === "stopwatch"
+				timer.clockMode === "stopwatch"
 					? `"${targetTask.title}" está lista en el cronómetro.`
 					: `"${targetTask.title}" está lista en el temporizador.`,
 		});
@@ -261,7 +196,7 @@ export default function FocusRoom() {
 
 	const handleDropTask = (droppedId: string) => {
 		setDraggingTaskId(null);
-		if (timerRunning) return;
+		if (timer.timerRunning) return;
 		const targetId = droppedId || draggingTaskId || "";
 		if (targetId) {
 			void loadTaskIntoTimer(targetId);
@@ -269,15 +204,13 @@ export default function FocusRoom() {
 	};
 
 	const handleClearActiveTask = () => {
-		if (timerRunning) return;
-		setTimerRunning(false);
-		setSecondsRemaining(timerDuration * 60);
-		setElapsedSeconds(0);
+		if (timer.timerRunning) return;
+		timer.resetForTaskSwitch();
 		setActiveTaskId("");
 	};
 
 	const handleMarkFinished = async (task: Task) => {
-		setTimerRunning(false);
+		timer.stopRunning();
 		try {
 			await updateColumnMutation({
 				id: task.id as Id<"tasks">,
@@ -292,46 +225,9 @@ export default function FocusRoom() {
 		}
 	};
 
-	const handleChangeClockMode = (nextMode: FocusClockMode) => {
-		if (nextMode === clockMode || timerRunning) return;
-		setTimerRunning(false);
-		setClockMode(nextMode);
-		setSecondsRemaining(timerDuration * 60);
-		setElapsedSeconds(0);
-	};
-
-	const handleChangeDuration = (minutes: number) => {
-		if (timerRunning) return;
-		const clampedMinutes = Math.max(1, Math.min(180, Math.round(minutes)));
-		setTimerDuration(clampedMinutes);
-		setSecondsRemaining(clampedMinutes * 60);
-		setTimerRunning(false);
-	};
-
 	const handleToggleRunning = () => {
 		setDraggingTaskId(null);
-		setTimerRunning((prev) => !prev);
-	};
-
-	const handleResetClock = () => {
-		setTimerRunning(false);
-		if (clockMode === "stopwatch") {
-			setElapsedSeconds(0);
-		} else {
-			setSecondsRemaining(timerDuration * 60);
-		}
-	};
-
-	const handleFinishSession = () => {
-		if (clockMode === "stopwatch") {
-			if (elapsedSeconds <= 0) return;
-			completeActiveSession(elapsedSeconds);
-			return;
-		}
-		const elapsedInTimer = Math.max(0, timerDuration * 60 - secondsRemaining);
-		completeActiveSession(
-			elapsedInTimer > 0 ? elapsedInTimer : timerDuration * 60,
-		);
+		timer.toggleRunning();
 	};
 
 	return (
@@ -345,7 +241,7 @@ export default function FocusRoom() {
 					projects={projects}
 					activeTaskId={activeTaskId}
 					draggingTaskId={draggingTaskId}
-					isLocked={timerRunning}
+					isLocked={timer.timerRunning}
 					searchQuery={searchQuery}
 					onSearchChange={setSearchQuery}
 					selectedProjectId={selectedProjectId}
@@ -361,21 +257,21 @@ export default function FocusRoom() {
 					activeTask={activeTask}
 					activeProject={activeProject}
 					isDraggingTask={draggingTaskId !== null}
-					clockMode={clockMode}
-					timerDuration={timerDuration}
-					secondsRemaining={secondsRemaining}
-					elapsedSeconds={elapsedSeconds}
-					timerRunning={timerRunning}
-					completedSessions={completedSessions}
-					totalFocusedSeconds={totalFocusedSeconds}
+					clockMode={timer.clockMode}
+					timerDuration={timer.timerDuration}
+					secondsRemaining={timer.secondsRemaining}
+					elapsedSeconds={timer.elapsedSeconds}
+					timerRunning={timer.timerRunning}
+					completedSessions={timer.completedSessions}
+					totalFocusedSeconds={timer.totalFocusedSeconds}
 					onDropTask={handleDropTask}
 					onClearActiveTask={handleClearActiveTask}
 					onMarkFinished={(task) => void handleMarkFinished(task)}
-					onChangeClockMode={handleChangeClockMode}
-					onChangeDuration={handleChangeDuration}
+					onChangeClockMode={timer.changeClockMode}
+					onChangeDuration={timer.changeDuration}
 					onToggleRunning={handleToggleRunning}
-					onResetTimer={handleResetClock}
-					onFinishSession={handleFinishSession}
+					onResetTimer={timer.resetClock}
+					onFinishSession={timer.finishSession}
 				/>
 			</div>
 		</main>

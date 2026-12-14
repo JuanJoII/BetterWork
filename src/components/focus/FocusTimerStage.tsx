@@ -18,9 +18,15 @@ import StickyNote from "../../shared/ui/StickyNote";
 import { useResolvedTheme } from "../../utils/theme";
 import GradientText from "../GradientText";
 import ProjectIcon from "../kanban/ProjectIcon";
+import {
+	DURATION_PRESETS,
+	type FocusClockMode,
+	formatClock,
+	formatFocusedTotal,
+} from "./formatFocusTime";
 import LiquidGlassBackground from "./LiquidGlassBackground";
 
-export type FocusClockMode = "timer" | "stopwatch";
+export type { FocusClockMode };
 
 interface FocusTimerStageProps {
 	activeTask: Task | null;
@@ -41,32 +47,6 @@ interface FocusTimerStageProps {
 	onToggleRunning: () => void;
 	onResetTimer: () => void;
 	onFinishSession: () => void;
-}
-
-const DURATION_PRESETS = [25, 45, 60] as const;
-
-function formatClock(secs: number): string {
-	const safeSecs = Math.max(0, Math.floor(secs));
-	const hours = Math.floor(safeSecs / 3600);
-	const mins = Math.floor((safeSecs % 3600) / 60);
-	const rem = safeSecs % 60;
-	if (hours > 0) {
-		return `${hours.toString().padStart(2, "0")}:${mins.toString().padStart(2, "0")}:${rem.toString().padStart(2, "0")}`;
-	}
-	return `${mins.toString().padStart(2, "0")}:${rem.toString().padStart(2, "0")}`;
-}
-
-function formatFocusedTotal(totalSeconds: number): string {
-	const safeSecs = Math.max(0, Math.floor(totalSeconds));
-	if (safeSecs === 0) return "0 min";
-	if (safeSecs < 60) return `${safeSecs} s`;
-	const hours = Math.floor(safeSecs / 3600);
-	const mins = Math.floor((safeSecs % 3600) / 60);
-	const rem = safeSecs % 60;
-	if (hours > 0) {
-		return mins > 0 ? `${hours} h ${mins} min` : `${hours} h`;
-	}
-	return rem > 0 ? `${mins} min ${rem} s` : `${mins} min`;
 }
 
 export default function FocusTimerStage({
