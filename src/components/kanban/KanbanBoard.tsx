@@ -3,7 +3,7 @@ import { useNavigate } from "@tanstack/react-router";
 import confetti from "canvas-confetti";
 import gsap from "gsap";
 import { X } from "lucide-react";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
 gsap.registerPlugin(useGSAP);
@@ -24,6 +24,8 @@ import { getNoteToneStyles } from "../../utils/noteTheme";
 import type { ModalAnchorRect } from "../ui/ModalShell";
 import CreateTaskModal from "./CreateTaskModal";
 import EditTaskModal from "./EditTaskModal";
+import { useBoardFilters } from "./hooks/useBoardFilters";
+import { useDesktopTaskDrag } from "./hooks/useDesktopTaskDrag";
 import KanbanColumn from "./KanbanColumn";
 import ProjectsSidebar from "./ProjectsSidebar";
 import { dispatchShockwave } from "./ShockwaveWrapper";
@@ -56,8 +58,14 @@ export default function KanbanBoard() {
 		},
 	);
 
-	const [currentProjectId, setCurrentProjectId] = useState<string>("all");
-	const previousProjectIdRef = useRef<string>(currentProjectId);
+	const {
+		currentProjectId,
+		setCurrentProjectId,
+		searchQuery,
+		setSearchQuery,
+		tasksByColumn,
+		taskCountByProject,
+	} = useBoardFilters(tasks, projects);
 
 	// Re-run top-to-bottom column reveal on mount and every project switch
 	useGSAP(
@@ -94,19 +102,6 @@ export default function KanbanBoard() {
 		},
 	);
 
-	// Always scroll back to the top of the page when switching projects
-	useEffect(() => {
-		if (previousProjectIdRef.current !== currentProjectId) {
-			previousProjectIdRef.current = currentProjectId;
-			if (typeof window !== "undefined") {
-				window.scrollTo({ top: 0, behavior: "auto" });
-			}
-		}
-	}, [currentProjectId]);
-
-	// Filter Configurations
-	const [searchQuery, setSearchQuery] = useState<string>("");
-
 	// Modals Toggles
 	const [showAddModal, setShowAddModal] = useState<boolean>(false);
 	const [modalColumn, setModalColumn] = useState<Task["column"]>("pendiente");
@@ -137,8 +132,7 @@ export default function KanbanBoard() {
 		setEditingAnchorRect(null);
 	};
 
-	// Drag and Drop (desktop HTML5 + mobile tap-to-focus & calm drag/tap drop dock)
-	const [draggingTaskId, setDraggingTaskId] = useState<string | null>(null);
+	// Mobile tap-to-focus & calm drag/tap drop dock
 	const [activeMobileColumn, setActiveMobileColumn] =
 		useState<Task["column"]>("pendiente");
 	const [selectedMobileTask, setSelectedMobileTask] = useState<Task | null>(
@@ -159,11 +153,6 @@ export default function KanbanBoard() {
 
 	const isMobileDragging =
 		selectedMobileTask !== null && mobileDragPos !== null;
-
-	const draggingTask = useMemo(
-		() => tasks.find((t) => t.id === draggingTaskId) ?? null,
-		[tasks, draggingTaskId],
-	);
 
 	// Keep selectedMobileTask synced if task was updated/deleted externally
 	useEffect(() => {
@@ -325,32 +314,13 @@ export default function KanbanBoard() {
 		};
 	}, [isMobileDragging, selectedMobileTask, handleMobileMoveSelected]);
 
-	// Filter tasks computed
-	const filteredTasks = useMemo(() => {
-		return tasks.filter((t) => {
-			const matchesSearch =
-				t.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-				t.description.toLowerCase().includes(searchQuery.toLowerCase());
-			const matchesProject =
-				currentProjectId === "all" ||
-				t.projectId === currentProjectId ||
-				(!t.projectId && projects[0] && currentProjectId === projects[0].id);
-			return matchesSearch && matchesProject;
-		});
-	}, [tasks, searchQuery, currentProjectId, projects]);
-
-	// Active task counts per project for the sidebar
-	const taskCountByProject = useMemo(() => {
-		const counts: Record<string, number> = {};
-		const fallbackProjectId = projects[0]?.id;
-		for (const task of tasks) {
-			const targetId = task.projectId || fallbackProjectId;
-			if (targetId) {
-				counts[targetId] = (counts[targetId] ?? 0) + 1;
-			}
-		}
-		return counts;
-	}, [tasks, projects]);
+	const {
+		draggingTask,
+		handleDragStart,
+		handleDragEnd,
+		handleDragOver,
+		handleDrop,
+	} = useDesktopTaskDrag(tasks, moveTaskToColumn);
 
 	// Handlers
 	const moveTask = async (id: string, direction: "forward" | "backward") => {
@@ -649,34 +619,6 @@ export default function KanbanBoard() {
 		});
 	};
 
-	// HTML5 Drag & Drop
-	const handleDragStart = (id: string) => {
-		setDraggingTaskId(id);
-	};
-
-	const handleDragEnd = () => {
-		setDraggingTaskId(null);
-	};
-
-	const handleDragOver = (e: React.DragEvent) => {
-		e.preventDefault();
-	};
-
-	const handleDrop = async (column: Task["column"]) => {
-		if (!draggingTaskId) return;
-		const dragged = tasks.find((t) => t.id === draggingTaskId);
-		setDraggingTaskId(null);
-		if (dragged && dragged.column === column) return;
-		try {
-			await updateColumnMutation({
-				id: draggingTaskId as Id<"tasks">,
-				column,
-			});
-		} catch (e) {
-			console.error(e);
-		}
-	};
-
 	// Navigate to Focus route
 	const handleFocusClick = async (id: string) => {
 		writeStorageKey(STORAGE_KEYS.ACTIVE_TASK_ID, id);
@@ -723,9 +665,7 @@ export default function KanbanBoard() {
 						className="md:hidden sticky top-[4.5rem] z-30 mb-3 grid grid-cols-3 gap-1 rounded-2xl border border-[var(--line)] bg-white/88 dark:bg-slate-900/82 p-1.5 backdrop-blur-xl shadow-sm"
 					>
 						{COLUMNS.map((col) => {
-							const count = filteredTasks.filter(
-								(t) => t.column === col.id,
-							).length;
+							const count = tasksByColumn[col.id].length;
 							const isActive = activeMobileColumn === col.id;
 
 							return (
@@ -765,7 +705,7 @@ export default function KanbanBoard() {
 						}`}
 					>
 						{COLUMNS.map((col) => {
-							const colTasks = filteredTasks.filter((t) => t.column === col.id);
+							const colTasks = tasksByColumn[col.id];
 
 							return (
 								<KanbanColumn
