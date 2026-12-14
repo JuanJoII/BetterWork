@@ -6,11 +6,7 @@ import { LayoutGrid, PanelLeftOpen, Plus, Trash2, X } from "lucide-react";
 import { MorphIcon } from "morphicons/react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import {
-	useClickOutside,
-	useEscapeKey,
-	useLocalStorageState,
-} from "../../shared/hooks";
+import { useEscapeKey, useLocalStorageState } from "../../shared/hooks";
 import { STORAGE_KEYS } from "../../shared/lib/storageKeys";
 import type { Project } from "../../types/kanban";
 import {
@@ -18,12 +14,8 @@ import {
 	isDefaultGeneralProject,
 } from "../../utils/projects";
 import ArcList, { type ArcListItem } from "./ArcList";
-import ProjectIcon, {
-	CURATED_EMOJIS,
-	CURATED_LUCIDE_ICONS,
-	formatEmojiIcon,
-	formatLucideIcon,
-} from "./ProjectIcon";
+import CreateProjectPopover from "./CreateProjectPopover";
+import ProjectIcon from "./ProjectIcon";
 import SearchBar from "./SearchBar";
 
 interface ProjectsSidebarProps {
@@ -61,31 +53,12 @@ export default function ProjectsSidebar({
 	const [isMobileOpen, setIsMobileOpen] = useState(false);
 	const [isCreateOpen, setIsCreateOpen] = useState(false);
 	const [isCompactSearchOpen, setIsCompactSearchOpen] = useState(false);
-	const [newProjectName, setNewProjectName] = useState("");
-	const [selectedIcon, setSelectedIcon] = useState<string>("");
-	const [iconTab, setIconTab] = useState<"icons" | "emojis">("icons");
-	const [customEmoji, setCustomEmoji] = useState("");
-	const [isCreating, setIsCreating] = useState(false);
 
 	const desktopSidebarRef = useRef<HTMLElement>(null);
 	const createContainerRef = useRef<HTMLDivElement>(null);
-	const createInputRef = useRef<HTMLInputElement>(null);
 	const wheelAccRef = useRef(0);
 	const lastStepRef = useRef(0);
 
-	// Focus input when opening the inline create popover
-	useEffect(() => {
-		if (!isCreateOpen) return;
-		const focusTimer = window.setTimeout(() => {
-			createInputRef.current?.focus();
-		}, 20);
-		return () => window.clearTimeout(focusTimer);
-	}, [isCreateOpen]);
-
-	useClickOutside(createContainerRef, isCreateOpen, () =>
-		setIsCreateOpen(false),
-	);
-	useEscapeKey(isCreateOpen, () => setIsCreateOpen(false));
 	useEscapeKey(isMobileOpen && !isCreateOpen, () => setIsMobileOpen(false));
 
 	const toggleCollapsed = () => {
@@ -151,39 +124,12 @@ export default function ProjectsSidebar({
 
 	const handleOpenCreate = () => {
 		setIsCompactSearchOpen(false);
-		setNewProjectName("");
-		setSelectedIcon("");
-		setCustomEmoji("");
-		setIconTab("icons");
 		setIsCreateOpen((prev) => !prev);
 	};
 
-	const handleCustomEmojiChange = (val: string) => {
-		setCustomEmoji(val);
-		const trimmed = val.trim();
-		if (trimmed) {
-			setSelectedIcon(formatEmojiIcon(trimmed));
-		} else if (selectedIcon.startsWith("emoji:")) {
-			setSelectedIcon("");
-		}
-	};
-
-	const handleCreateSubmit = async (e: React.FormEvent) => {
-		e.preventDefault();
-		const trimmed = newProjectName.trim();
-		if (!trimmed || isCreating) return;
-
-		setIsCreating(true);
-		try {
-			await onCreateProject(trimmed, selectedIcon || undefined);
-			setNewProjectName("");
-			setSelectedIcon("");
-			setCustomEmoji("");
-			setIsCreateOpen(false);
-			setIsMobileOpen(false);
-		} finally {
-			setIsCreating(false);
-		}
+	const handleProjectCreated = async (name: string, icon?: string) => {
+		await onCreateProject(name, icon);
+		setIsMobileOpen(false);
 	};
 
 	const latestWheelStateRef = useRef({
@@ -245,187 +191,6 @@ export default function ProjectsSidebar({
 			el.removeEventListener("wheel", handleSidebarWheel);
 		};
 	}, []);
-
-	const renderCreatePopover = (placement: "above" | "below" | "right") => {
-		if (!isCreateOpen) return null;
-
-		const positionClasses =
-			placement === "right"
-				? "left-full bottom-0 ml-3 w-72"
-				: placement === "below"
-					? "left-0 top-full mt-2.5 w-[min(18rem,calc(100vw-2.5rem))]"
-					: "left-0 bottom-full mb-2.5 w-[min(18rem,calc(100vw-2.5rem))]";
-
-		return (
-			<div
-				role="dialog"
-				aria-label="¿Qué vas a crear?"
-				className={`absolute z-50 ${positionClasses} rounded-2xl border border-amber-400/45 bg-white/95 p-4 shadow-[0_18px_40px_rgba(15,23,42,0.14),0_0_24px_rgba(245,158,11,0.1)] dark:border-yellow-400/35 dark:bg-slate-950/95 dark:shadow-[0_18px_40px_rgba(0,0,0,0.6),0_0_24px_rgba(250,204,21,0.12)] backdrop-blur-md rise-in`}
-			>
-				<div className="mb-3 flex items-center justify-between gap-2">
-					<h3 className="display-title m-0 text-sm font-black text-amber-700 dark:text-yellow-300">
-						¿Qué vas a crear?
-					</h3>
-					<button
-						type="button"
-						onClick={() => setIsCreateOpen(false)}
-						aria-label="Cerrar creación de proyecto"
-						className="rounded-lg p-1 text-[var(--sea-ink-soft)] transition hover:bg-slate-900/5 dark:hover:bg-white/5 hover:text-[var(--sea-ink)] cursor-pointer"
-					>
-						<X className="h-3.5 w-3.5" />
-					</button>
-				</div>
-
-				<form onSubmit={handleCreateSubmit} className="flex flex-col gap-3">
-					{/* Project name input with live selected icon preview */}
-					<div className="flex items-center gap-2 rounded-xl border border-amber-500/35 bg-slate-50 px-3 py-2 focus-within:border-amber-500 focus-within:ring-2 focus-within:ring-amber-400/25 dark:border-yellow-500/25 dark:bg-slate-900/80 dark:focus-within:border-yellow-400 dark:focus-within:ring-yellow-400/20">
-						{selectedIcon && (
-							<ProjectIcon
-								icon={selectedIcon}
-								className="h-4 w-4 text-amber-600 dark:text-yellow-300"
-								emojiClassName="text-base leading-none"
-							/>
-						)}
-						<input
-							ref={createInputRef}
-							type="text"
-							value={newProjectName}
-							onChange={(e) => setNewProjectName(e.target.value)}
-							placeholder="Nombre del proyecto..."
-							aria-label="Nombre del proyecto"
-							maxLength={48}
-							className="w-full min-w-0 bg-transparent text-xs font-semibold text-slate-900 placeholder:text-slate-400 dark:text-yellow-100 dark:placeholder:text-slate-400 focus:outline-none"
-						/>
-					</div>
-
-					{/* Optional Icon / Emoji Picker */}
-					<div className="flex flex-col gap-2">
-						<div className="flex items-center justify-between gap-2">
-							<div className="flex items-center gap-1 rounded-full border border-[var(--line)] bg-slate-100/90 dark:bg-slate-900/60 p-0.5">
-								<button
-									type="button"
-									onClick={() => setIconTab("icons")}
-									className={`rounded-full px-2.5 py-0.5 text-[10px] font-extrabold transition cursor-pointer ${
-										iconTab === "icons"
-											? "bg-amber-400 text-slate-950 dark:bg-yellow-300"
-											: "text-[var(--sea-ink-soft)] hover:text-[var(--sea-ink)]"
-									}`}
-								>
-									Iconos
-								</button>
-								<button
-									type="button"
-									onClick={() => setIconTab("emojis")}
-									className={`rounded-full px-2.5 py-0.5 text-[10px] font-extrabold transition cursor-pointer ${
-										iconTab === "emojis"
-											? "bg-amber-400 text-slate-950 dark:bg-yellow-300"
-											: "text-[var(--sea-ink-soft)] hover:text-[var(--sea-ink)]"
-									}`}
-								>
-									Emojis
-								</button>
-							</div>
-
-							{selectedIcon && (
-								<button
-									type="button"
-									onClick={() => {
-										setSelectedIcon("");
-										setCustomEmoji("");
-									}}
-									className="text-[10px] font-bold text-[var(--sea-ink-soft)] transition hover:text-amber-700 dark:hover:text-yellow-300 cursor-pointer"
-								>
-									Quitar icono
-								</button>
-							)}
-						</div>
-
-						{iconTab === "icons" ? (
-							<div className="grid grid-cols-8 gap-1">
-								{CURATED_LUCIDE_ICONS.map(({ key, label, Icon }) => {
-									const token = formatLucideIcon(key);
-									const isPicked = selectedIcon === token;
-									return (
-										<button
-											key={key}
-											type="button"
-											onClick={() => {
-												setCustomEmoji("");
-												setSelectedIcon(isPicked ? "" : token);
-											}}
-											aria-label={`Icono ${label}`}
-											title={label}
-											className={`flex h-7 w-7 items-center justify-center rounded-lg border transition cursor-pointer ${
-												isPicked
-													? "border-amber-500 bg-amber-400 text-slate-950 dark:border-yellow-400 dark:bg-yellow-300"
-													: "border-transparent bg-slate-100 text-slate-600 hover:border-amber-400/50 hover:text-amber-700 dark:bg-slate-900/60 dark:text-slate-300 dark:hover:border-yellow-500/30 dark:hover:text-yellow-200"
-											}`}
-										>
-											<Icon className="h-3.5 w-3.5" />
-										</button>
-									);
-								})}
-							</div>
-						) : (
-							<div className="flex flex-col gap-2">
-								<div className="grid grid-cols-8 gap-1">
-									{CURATED_EMOJIS.map((emoji) => {
-										const token = formatEmojiIcon(emoji);
-										const isPicked = selectedIcon === token;
-										return (
-											<button
-												key={emoji}
-												type="button"
-												onClick={() => {
-													setCustomEmoji("");
-													setSelectedIcon(isPicked ? "" : token);
-												}}
-												aria-label={`Emoji ${emoji}`}
-												className={`flex h-7 w-7 items-center justify-center rounded-lg border text-sm transition cursor-pointer ${
-													isPicked
-														? "border-amber-500 bg-amber-300/35 scale-105 dark:border-yellow-400 dark:bg-yellow-300/20"
-														: "border-transparent bg-slate-100 hover:border-amber-400/50 hover:bg-slate-200/70 dark:bg-slate-900/60 dark:hover:border-yellow-500/30 dark:hover:bg-slate-800/80"
-												}`}
-											>
-												{emoji}
-											</button>
-										);
-									})}
-								</div>
-
-								<input
-									type="text"
-									value={customEmoji}
-									onChange={(e) => handleCustomEmojiChange(e.target.value)}
-									placeholder="O escribe/pega tu propio emoji..."
-									aria-label="Emoji personalizado"
-									maxLength={8}
-									className="w-full rounded-lg border border-[var(--line)] bg-slate-50 px-2.5 py-1 text-[11px] font-medium text-slate-900 placeholder:text-slate-400 focus:border-amber-500/70 dark:bg-slate-900/60 dark:text-yellow-100 dark:placeholder:text-slate-500 dark:focus:border-yellow-400/60 focus:outline-none"
-								/>
-							</div>
-						)}
-					</div>
-
-					<div className="flex items-center justify-end gap-1.5 pt-0.5">
-						<button
-							type="button"
-							onClick={() => setIsCreateOpen(false)}
-							className="rounded-full border border-[var(--line)] px-3 py-1 text-[11px] font-bold text-[var(--sea-ink-soft)] transition hover:text-[var(--sea-ink)] cursor-pointer"
-						>
-							Cancelar
-						</button>
-						<button
-							type="submit"
-							disabled={!newProjectName.trim() || isCreating}
-							className="rounded-full bg-amber-400 px-4 py-1 text-[11px] font-black text-slate-950 transition hover:bg-amber-300 dark:bg-yellow-300 dark:hover:bg-yellow-200 active:scale-95 disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer"
-						>
-							{isCreating ? "Creando..." : "Crear"}
-						</button>
-					</div>
-				</form>
-			</div>
-		);
-	};
 
 	return (
 		<>
@@ -528,7 +293,13 @@ export default function ProjectsSidebar({
 										<Plus className="h-3.5 w-3.5" />
 										<span>Nuevo Proyecto</span>
 									</button>
-									{isMobileOpen && renderCreatePopover("below")}
+									<CreateProjectPopover
+										isOpen={isMobileOpen && isCreateOpen}
+										placement="below"
+										containerRef={createContainerRef}
+										onClose={() => setIsCreateOpen(false)}
+										onCreateProject={handleProjectCreated}
+									/>
 								</div>
 							</div>
 
@@ -662,7 +433,13 @@ export default function ProjectsSidebar({
 								className="relative"
 								ref={!isMobileOpen ? createContainerRef : undefined}
 							>
-								{!isMobileOpen && renderCreatePopover("right")}
+								<CreateProjectPopover
+									isOpen={!isMobileOpen && isCreateOpen}
+									placement="right"
+									containerRef={createContainerRef}
+									onClose={() => setIsCreateOpen(false)}
+									onCreateProject={handleProjectCreated}
+								/>
 								<button
 									type="button"
 									onClick={handleOpenCreate}
@@ -719,7 +496,13 @@ export default function ProjectsSidebar({
 								className="relative"
 								ref={!isMobileOpen ? createContainerRef : undefined}
 							>
-								{!isMobileOpen && renderCreatePopover("above")}
+								<CreateProjectPopover
+									isOpen={!isMobileOpen && isCreateOpen}
+									placement="above"
+									containerRef={createContainerRef}
+									onClose={() => setIsCreateOpen(false)}
+									onCreateProject={handleProjectCreated}
+								/>
 								<button
 									type="button"
 									onClick={handleOpenCreate}
