@@ -24,23 +24,23 @@ interface UseBoardActionsParams {
 	createTaskMutation: (args: {
 		title: string;
 		description: string;
-		priority: string;
-		column: string;
+		priority: TaskPriority;
+		column: TaskColumn;
 		projectId: Id<"projects">;
 	}) => Promise<Id<"tasks">>;
 	updateTaskMutation: (args: {
 		id: Id<"tasks">;
 		title: string;
 		description: string;
-		priority: string;
-		column: string;
+		priority: TaskPriority;
+		column: TaskColumn;
 		projectId: Id<"projects">;
 		isRitual?: boolean;
 		ritualId?: Id<"rituals">;
 	}) => Promise<null>;
 	updateColumnMutation: (args: {
 		id: Id<"tasks">;
-		column: string;
+		column: TaskColumn;
 	}) => Promise<null>;
 	completeTaskMutation: (args: {
 		id: Id<"tasks">;

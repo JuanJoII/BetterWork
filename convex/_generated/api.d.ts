@@ -12,6 +12,8 @@ import type * as auth from "../auth.js";
 import type * as completedTasks from "../completedTasks.js";
 import type * as crons from "../crons.js";
 import type * as http from "../http.js";
+import type * as lib_auth from "../lib/auth.js";
+import type * as lib_validators from "../lib/validators.js";
 import type * as projects from "../projects.js";
 import type * as rituals from "../rituals.js";
 import type * as tasks from "../tasks.js";
@@ -28,6 +30,8 @@ declare const fullApi: ApiFromModules<{
   completedTasks: typeof completedTasks;
   crons: typeof crons;
   http: typeof http;
+  "lib/auth": typeof lib_auth;
+  "lib/validators": typeof lib_validators;
   projects: typeof projects;
   rituals: typeof rituals;
   tasks: typeof tasks;

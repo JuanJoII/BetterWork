@@ -3,6 +3,7 @@ import { v } from "convex/values";
 import type { Doc } from "./_generated/dataModel";
 import { mutation, query } from "./_generated/server";
 import { getOwnedDoc, requireUserId } from "./lib/auth";
+import { vTaskColumn, vTaskPriority } from "./lib/validators";
 
 function normalizeTitle(title: string): string {
 	return title.trim().toLowerCase();
@@ -23,31 +24,12 @@ export const list = query({
 	},
 });
 
-export const listByProject = query({
-	args: { projectId: v.id("projects") },
-	handler: async (ctx, args) => {
-		const userId = await getAuthUserId(ctx);
-		if (!userId) {
-			return [];
-		}
-		const project = await ctx.db.get(args.projectId);
-		if (!project || project.userId !== userId) {
-			return [];
-		}
-		return await ctx.db
-			.query("tasks")
-			.withIndex("by_projectId", (q) => q.eq("projectId", args.projectId))
-			.order("desc")
-			.collect();
-	},
-});
-
 export const create = mutation({
 	args: {
 		title: v.string(),
 		description: v.string(),
-		priority: v.string(),
-		column: v.string(),
+		priority: vTaskPriority,
+		column: vTaskColumn,
 		projectId: v.id("projects"),
 		isRitual: v.optional(v.boolean()),
 		ritualId: v.optional(v.id("rituals")),
@@ -69,8 +51,8 @@ export const update = mutation({
 		id: v.id("tasks"),
 		title: v.string(),
 		description: v.string(),
-		priority: v.string(),
-		column: v.string(),
+		priority: vTaskPriority,
+		column: vTaskColumn,
 		projectId: v.id("projects"),
 		isRitual: v.optional(v.boolean()),
 		ritualId: v.optional(v.id("rituals")),
@@ -87,7 +69,7 @@ export const update = mutation({
 export const updateColumn = mutation({
 	args: {
 		id: v.id("tasks"),
-		column: v.string(),
+		column: vTaskColumn,
 	},
 	handler: async (ctx, args) => {
 		const userId = await requireUserId(ctx);

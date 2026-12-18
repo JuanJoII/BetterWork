@@ -6,7 +6,7 @@ import {
 	waitFor,
 } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { Task } from "#/domain/task";
+import type { Task, TaskColumn, TaskPriority } from "#/domain/task";
 import { STORAGE_KEYS } from "#/shared/lib/storageKeys";
 import type { Id } from "../../../../convex/_generated/dataModel";
 import { useBoardActions } from "./useBoardActions";
@@ -43,13 +43,13 @@ const SAMPLE_TASKS: Task[] = [
 interface HarnessProps {
 	updateColumnMutation: (args: {
 		id: Id<"tasks">;
-		column: string;
+		column: TaskColumn;
 	}) => Promise<null>;
 	createTaskMutation: (args: {
 		title: string;
 		description: string;
-		priority: string;
-		column: string;
+		priority: TaskPriority;
+		column: TaskColumn;
 		projectId: Id<"projects">;
 	}) => Promise<Id<"tasks">>;
 	removeProjectMutation: (args: { id: Id<"projects"> }) => Promise<null>;
