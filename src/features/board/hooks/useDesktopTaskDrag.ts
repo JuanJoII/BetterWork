@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import type { Task, TaskColumn } from "../../../domain/task";
+import type { Task, TaskColumn } from "#/domain/task";
 
 export function useDesktopTaskDrag(
 	tasks: Task[],

@@ -26,7 +26,7 @@ vi.mock("#/features/projects/hooks/useProjects", () => ({
 	useProjects: () => mockUseProjects(),
 }));
 
-vi.mock("../../hooks/useTasks", () => ({
+vi.mock("#/features/board/hooks/useTasks", () => ({
 	useTasks: () => mockUseTasks(),
 }));
 

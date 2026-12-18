@@ -1,7 +1,7 @@
 import { useMutation, useQuery } from "convex/react";
 import { useMemo } from "react";
-import { api } from "../../convex/_generated/api";
-import { mapConvexTask, type Task } from "../domain/task";
+import { mapConvexTask, type Task } from "#/domain/task";
+import { api } from "../../../../convex/_generated/api";
 
 export function useTasks() {
 	const convexTasks = useQuery(api.tasks.list);

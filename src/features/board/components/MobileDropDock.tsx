@@ -1,8 +1,8 @@
 import { X } from "lucide-react";
 import { createPortal } from "react-dom";
-import { getNoteToneStyles } from "../../domain/priority";
-import { COLUMNS, type Task, type TaskColumn } from "../../domain/task";
-import type { DragPoint } from "./hooks/useMobileTaskDrag";
+import { getNoteToneStyles } from "#/domain/priority";
+import { COLUMNS, type Task, type TaskColumn } from "#/domain/task";
+import type { DragPoint } from "../hooks/useMobileTaskDrag";
 
 interface MobileDropDockProps {
 	selectedTask: Task | null;

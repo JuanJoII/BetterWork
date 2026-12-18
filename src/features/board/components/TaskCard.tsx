@@ -7,16 +7,16 @@ import {
 	Trash2,
 } from "lucide-react";
 import { useRef } from "react";
-import { getNoteToneKey, getNoteToneStyles } from "../../domain/priority";
-import { getProjectDisplayName, type Project } from "../../domain/project";
+import { getNoteToneKey, getNoteToneStyles } from "#/domain/priority";
+import { getProjectDisplayName, type Project } from "#/domain/project";
 import {
 	COLUMN_LABEL,
 	getAdjacentColumn,
 	type Task,
 	type TaskColumn,
-} from "../../domain/task";
-import StickyNote from "../../shared/ui/StickyNote";
+} from "#/domain/task";
 import ProjectIcon from "#/features/projects/components/ProjectIcon";
+import StickyNote from "#/shared/ui/StickyNote";
 
 const DRAG_ACTIVATION_DISTANCE_PX = 8;
 

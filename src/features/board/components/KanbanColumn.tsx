@@ -1,7 +1,7 @@
 import { CheckCircle, Plus } from "lucide-react";
 import { useRef, useState } from "react";
-import type { Project } from "../../domain/project";
-import { getColumnConfig, type Task } from "../../domain/task";
+import type { Project } from "#/domain/project";
+import { getColumnConfig, type Task } from "#/domain/task";
 import ShockwaveWrapper from "./ShockwaveWrapper";
 import TaskCard from "./TaskCard";
 

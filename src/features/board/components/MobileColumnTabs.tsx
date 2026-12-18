@@ -1,4 +1,4 @@
-import { COLUMNS, type Task, type TaskColumn } from "../../domain/task";
+import { COLUMNS, type Task, type TaskColumn } from "#/domain/task";
 
 interface MobileColumnTabsProps {
 	activeColumn: TaskColumn;

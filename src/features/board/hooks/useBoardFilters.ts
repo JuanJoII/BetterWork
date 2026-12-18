@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import type { Project } from "../../../domain/project";
-import type { Task, TaskColumn } from "../../../domain/task";
+import type { Project } from "#/domain/project";
+import type { Task, TaskColumn } from "#/domain/task";
 
 export function useBoardFilters(tasks: Task[], projects: Project[]) {
 	const [currentProjectId, setCurrentProjectId] = useState<string>("all");

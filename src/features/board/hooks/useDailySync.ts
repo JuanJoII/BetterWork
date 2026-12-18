@@ -1,8 +1,8 @@
 import { useConvexAuth, useMutation, useQuery } from "convex/react";
 import { useEffect, useRef } from "react";
-import { api } from "../../convex/_generated/api";
-import type { Doc } from "../../convex/_generated/dataModel";
 import { getTodayDateKey } from "#/shared/lib/date";
+import { api } from "../../../../convex/_generated/api";
+import type { Doc } from "../../../../convex/_generated/dataModel";
 
 function normalizeTitle(title: string): string {
 	return title.trim().toLowerCase();

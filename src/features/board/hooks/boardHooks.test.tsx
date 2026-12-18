@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { Project } from "../../../domain/project";
-import type { Task, TaskColumn } from "../../../domain/task";
+import type { Project } from "#/domain/project";
+import type { Task, TaskColumn } from "#/domain/task";
 import { useBoardFilters } from "./useBoardFilters";
 import { useDesktopTaskDrag } from "./useDesktopTaskDrag";
 

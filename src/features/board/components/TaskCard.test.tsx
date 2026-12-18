@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { Task } from "../../types/kanban";
+import type { Task } from "#/domain/task";
 import TaskCard from "./TaskCard";
 
 describe("TaskCard", () => {

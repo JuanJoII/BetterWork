@@ -1,16 +1,16 @@
 import { useNavigate } from "@tanstack/react-router";
 import { useCallback } from "react";
-import type { Id } from "../../../../convex/_generated/dataModel";
 import {
 	COLUMN_LABEL,
 	getAdjacentColumn,
 	type Task,
 	type TaskColumn,
 	type TaskPriority,
-} from "../../../domain/task";
+} from "#/domain/task";
 import { getTodayDateKey } from "#/shared/lib/date";
 import { notify } from "#/shared/lib/notify";
 import { STORAGE_KEYS, writeStorageKey } from "#/shared/lib/storageKeys";
+import type { Id } from "../../../../convex/_generated/dataModel";
 import { animateCardExit, restoreCardVisual } from "../animations/cardEffects";
 
 interface UseBoardActionsParams {

@@ -2,7 +2,7 @@ import { useGSAP } from "@gsap/react";
 import confetti from "canvas-confetti";
 import gsap from "gsap";
 import type { RefObject } from "react";
-import { dispatchShockwave } from "../ShockwaveWrapper";
+import { dispatchShockwave } from "../components/ShockwaveWrapper";
 
 gsap.registerPlugin(useGSAP);
 

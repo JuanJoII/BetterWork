@@ -1,18 +1,18 @@
 import { useRef, useState } from "react";
-import { COLUMNS, type Task, type TaskColumn } from "../../domain/task";
-import { useKanbanData } from "../../hooks/useKanbanData";
+import { COLUMNS, type Task, type TaskColumn } from "#/domain/task";
+import ProjectsSidebar from "#/features/projects/components/ProjectsSidebar";
 import type { ModalAnchorRect } from "#/shared/ui/ModalShell";
-import { useColumnRevealAnimation } from "./animations/cardEffects";
+import { useColumnRevealAnimation } from "../animations/cardEffects";
+import { useBoardActions } from "../hooks/useBoardActions";
+import { useBoardFilters } from "../hooks/useBoardFilters";
+import { useDesktopTaskDrag } from "../hooks/useDesktopTaskDrag";
+import { useKanbanData } from "../hooks/useKanbanData";
+import { useMobileTaskDrag } from "../hooks/useMobileTaskDrag";
 import CreateTaskModal from "./CreateTaskModal";
 import EditTaskModal from "./EditTaskModal";
-import { useBoardActions } from "./hooks/useBoardActions";
-import { useBoardFilters } from "./hooks/useBoardFilters";
-import { useDesktopTaskDrag } from "./hooks/useDesktopTaskDrag";
-import { useMobileTaskDrag } from "./hooks/useMobileTaskDrag";
 import KanbanColumn from "./KanbanColumn";
 import MobileColumnTabs from "./MobileColumnTabs";
 import MobileDropDock from "./MobileDropDock";
-import ProjectsSidebar from "#/features/projects/components/ProjectsSidebar";
 
 export default function KanbanBoard() {
 	const boardRef = useRef<HTMLDivElement>(null);

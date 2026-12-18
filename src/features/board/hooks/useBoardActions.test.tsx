@@ -6,9 +6,9 @@ import {
 	waitFor,
 } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { Task } from "#/domain/task";
+import { STORAGE_KEYS } from "#/shared/lib/storageKeys";
 import type { Id } from "../../../../convex/_generated/dataModel";
-import type { Task } from "../../../domain/task";
-import { STORAGE_KEYS } from "../../../shared/lib/storageKeys";
 import { useBoardActions } from "./useBoardActions";
 
 const { mockNavigate, mockSileo } = vi.hoisted(() => ({

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { COLUMNS, type Task, type TaskColumn } from "../../../domain/task";
-import { useEscapeKey } from "../../../shared/hooks";
+import { COLUMNS, type Task, type TaskColumn } from "#/domain/task";
+import { useEscapeKey } from "#/shared/hooks";
 
 export interface DragPoint {
 	x: number;
