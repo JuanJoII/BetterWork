@@ -1,6 +1,6 @@
 import { X } from "lucide-react";
 import { type RefObject, useEffect, useRef, useState } from "react";
-import { useClickOutside, useEscapeKey } from "../../shared/hooks";
+import { useClickOutside, useEscapeKey } from "#/shared/hooks";
 import ProjectIcon from "./ProjectIcon";
 import ProjectIconPicker from "./ProjectIconPicker";
 

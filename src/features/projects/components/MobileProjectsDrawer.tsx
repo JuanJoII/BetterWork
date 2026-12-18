@@ -1,7 +1,7 @@
 import { PanelLeftOpen, Plus, Trash2, X } from "lucide-react";
 import type { RefObject } from "react";
 import { createPortal } from "react-dom";
-import { useEscapeKey } from "../../shared/hooks";
+import { useEscapeKey } from "#/shared/hooks";
 import ArcList, { type ArcListItem } from "./ArcList";
 import CreateProjectPopover from "./CreateProjectPopover";
 import ProjectIcon from "./ProjectIcon";

@@ -1,7 +1,7 @@
 import { useMutation, useQuery } from "convex/react";
 import { useMemo } from "react";
-import { api } from "../../convex/_generated/api";
-import { mapConvexProject, type Project } from "../domain/project";
+import { mapConvexProject, type Project } from "#/domain/project";
+import { api } from "../../../../convex/_generated/api";
 
 export function useProjects() {
 	const convexProjects = useQuery(api.projects.list);

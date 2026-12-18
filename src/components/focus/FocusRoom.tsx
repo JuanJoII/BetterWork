@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Id } from "../../../convex/_generated/dataModel";
 import type { Task } from "../../domain/task";
-import { useProjects } from "../../hooks/useProjects";
+import { useProjects } from "#/features/projects/hooks/useProjects";
 import { useTasks } from "../../hooks/useTasks";
 import { useLocalStorageState } from "../../shared/hooks";
 import { notify } from "../../shared/lib/notify";

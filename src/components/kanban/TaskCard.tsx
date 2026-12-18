@@ -16,7 +16,7 @@ import {
 	type TaskColumn,
 } from "../../domain/task";
 import StickyNote from "../../shared/ui/StickyNote";
-import ProjectIcon from "./ProjectIcon";
+import ProjectIcon from "#/features/projects/components/ProjectIcon";
 
 const DRAG_ACTIVATION_DISTANCE_PX = 8;
 

@@ -3,7 +3,7 @@ import { getNoteToneKey, getNoteToneStyles } from "../../domain/priority";
 import { getProjectDisplayName, type Project } from "../../domain/project";
 import type { Task } from "../../domain/task";
 import StickyNote from "../../shared/ui/StickyNote";
-import ProjectIcon from "../kanban/ProjectIcon";
+import ProjectIcon from "#/features/projects/components/ProjectIcon";
 
 interface ActiveFocusCardProps {
 	task: Task;

@@ -1,6 +1,6 @@
 import { LayoutGrid, Plus, Trash2 } from "lucide-react";
 import type { RefObject } from "react";
-import type { Project } from "../../domain/project";
+import type { Project } from "#/domain/project";
 import CreateProjectPopover from "./CreateProjectPopover";
 import ProjectIcon from "./ProjectIcon";
 

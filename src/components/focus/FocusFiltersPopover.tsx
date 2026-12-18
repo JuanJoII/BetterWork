@@ -6,7 +6,7 @@ import {
 	type Project,
 } from "../../domain/project";
 import { useClickOutside, useEscapeKey } from "../../shared/hooks";
-import ProjectIcon from "../kanban/ProjectIcon";
+import ProjectIcon from "#/features/projects/components/ProjectIcon";
 
 export type FocusStatusFilter = "active" | "pendiente" | "en-proceso" | "all";
 

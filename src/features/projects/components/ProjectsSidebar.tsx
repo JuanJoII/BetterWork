@@ -9,15 +9,15 @@ import {
 	GENERAL_BOARD_LABEL,
 	isDefaultGeneralProject,
 	type Project,
-} from "../../domain/project";
-import { useLocalStorageState } from "../../shared/hooks";
-import { STORAGE_KEYS } from "../../shared/lib/storageKeys";
+} from "#/domain/project";
+import { useLocalStorageState } from "#/shared/hooks";
+import { STORAGE_KEYS } from "#/shared/lib/storageKeys";
+import SearchBar from "#/shared/ui/SearchBar";
+import { useSidebarWheel } from "../hooks/useSidebarWheel";
 import ArcList, { type ArcListItem } from "./ArcList";
 import CompactProjectsRail from "./CompactProjectsRail";
 import CreateProjectPopover from "./CreateProjectPopover";
-import { useSidebarWheel } from "./hooks/useSidebarWheel";
 import MobileProjectsDrawer from "./MobileProjectsDrawer";
-import SearchBar from "#/shared/ui/SearchBar";
 
 interface ProjectsSidebarProps {
 	projects: Project[];

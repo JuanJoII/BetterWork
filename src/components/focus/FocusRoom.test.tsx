@@ -22,7 +22,7 @@ const { mockUseProjects, mockUseTasks, mockUpdateColumn, mockSileo } =
 		},
 	}));
 
-vi.mock("../../hooks/useProjects", () => ({
+vi.mock("#/features/projects/hooks/useProjects", () => ({
 	useProjects: () => mockUseProjects(),
 }));
 

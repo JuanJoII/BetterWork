@@ -12,7 +12,7 @@ import { useMobileTaskDrag } from "./hooks/useMobileTaskDrag";
 import KanbanColumn from "./KanbanColumn";
 import MobileColumnTabs from "./MobileColumnTabs";
 import MobileDropDock from "./MobileDropDock";
-import ProjectsSidebar from "./ProjectsSidebar";
+import ProjectsSidebar from "#/features/projects/components/ProjectsSidebar";
 
 export default function KanbanBoard() {
 	const boardRef = useRef<HTMLDivElement>(null);

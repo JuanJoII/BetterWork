@@ -1,5 +1,5 @@
 import { useDailySync } from "./useDailySync";
-import { useProjects } from "./useProjects";
+import { useProjects } from "#/features/projects/hooks/useProjects";
 import { useTasks } from "./useTasks";
 
 export function useKanbanData() {

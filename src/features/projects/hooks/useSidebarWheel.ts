@@ -1,5 +1,5 @@
 import { type RefObject, useEffect, useRef } from "react";
-import type { ArcListItem } from "../ArcList";
+import type { ArcListItem } from "../components/ArcList";
 
 interface UseSidebarWheelOptions {
 	sidebarRef: RefObject<HTMLElement | null>;

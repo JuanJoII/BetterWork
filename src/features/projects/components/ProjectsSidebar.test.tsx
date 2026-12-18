@@ -6,8 +6,8 @@ import {
 	waitFor,
 } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { STORAGE_KEYS } from "../../shared/lib/storageKeys";
-import type { Project } from "../../types/kanban";
+import type { Project } from "#/domain/project";
+import { STORAGE_KEYS } from "#/shared/lib/storageKeys";
 import ProjectsSidebar from "./ProjectsSidebar";
 
 const SAMPLE_PROJECTS: Project[] = [
