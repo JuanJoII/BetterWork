@@ -6,7 +6,7 @@ import Footer from "#/shared/layout/Footer";
 import Header from "#/shared/layout/Header";
 import "sileo/styles.css";
 
-import ConvexProvider from "../integrations/convex/provider";
+import ConvexProvider from "#/integrations/convex/provider";
 
 import { useMediaQuery } from "#/shared/hooks";
 import { useResolvedTheme } from "#/shared/lib/theme";
@@ -43,7 +43,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
 	const isMobileViewport = useMediaQuery("(max-width: 767px)");
 
 	return (
-		<html lang="en" suppressHydrationWarning>
+		<html lang="es" suppressHydrationWarning>
 			<head>
 				{/* biome-ignore lint/security/noDangerouslySetInnerHtml: static theme initialization script to prevent FOUC */}
 				<script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />

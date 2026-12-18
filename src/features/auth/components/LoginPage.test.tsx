@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { LoginPage } from "../routes/login";
+import { LoginPage } from "./LoginPage";
 
 const signInMock = vi.fn();
 const navigateMock = vi.fn();
