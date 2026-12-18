@@ -9,6 +9,7 @@ export default defineSchema({
 		userId: v.id("users"),
 		name: v.string(),
 		icon: v.optional(v.string()),
+		isDefault: v.optional(v.boolean()),
 		createdAt: v.string(),
 	}).index("by_userId", ["userId"]),
 

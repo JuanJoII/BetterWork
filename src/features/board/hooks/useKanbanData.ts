@@ -6,6 +6,7 @@ export function useKanbanData() {
 	const {
 		projects,
 		convexProjects,
+		ensureDefaultProjectMutation,
 		createProjectMutation,
 		removeProjectMutation,
 	} = useProjects();
@@ -24,7 +25,7 @@ export function useKanbanData() {
 	useDailySync({
 		convexProjects,
 		convexTasks,
-		createProjectMutation,
+		ensureDefaultProjectMutation,
 	});
 
 	return {

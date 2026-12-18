@@ -2,6 +2,7 @@ import { getAuthUserId } from "@convex-dev/auth/server";
 import { v } from "convex/values";
 import { mutation, query } from "./_generated/server";
 import { getOwnedDoc, requireUserId } from "./lib/auth";
+import { getDefaultProject } from "./model/projects";
 import {
 	findLinkedTasksForRitual,
 	findUserRitualTasks,
@@ -40,10 +41,7 @@ export const create = mutation({
 		});
 
 		// Automatically create today's active task instance in the user's default project
-		const defaultProject = await ctx.db
-			.query("projects")
-			.withIndex("by_userId", (q) => q.eq("userId", userId))
-			.first();
+		const defaultProject = await getDefaultProject(ctx, userId);
 
 		if (defaultProject) {
 			await ctx.db.insert("tasks", {
@@ -70,10 +68,7 @@ export const syncForDate = mutation({
 	handler: async (ctx, args) => {
 		const userId = await requireUserId(ctx);
 
-		const defaultProject = await ctx.db
-			.query("projects")
-			.withIndex("by_userId", (q) => q.eq("userId", userId))
-			.first();
+		const defaultProject = await getDefaultProject(ctx, userId);
 
 		if (!defaultProject) {
 			return { created: 0, reset: 0 };

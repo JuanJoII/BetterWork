@@ -2,6 +2,10 @@ import { getAuthUserId } from "@convex-dev/auth/server";
 import { v } from "convex/values";
 import { mutation, query } from "./_generated/server";
 import { getOwnedDoc, requireUserId } from "./lib/auth";
+import {
+	ensureDefaultProjectForUser,
+	isDefaultProjectDoc,
+} from "./model/projects";
 
 export const list = query({
 	args: {},
@@ -14,6 +18,14 @@ export const list = query({
 			.query("projects")
 			.withIndex("by_userId", (q) => q.eq("userId", userId))
 			.collect();
+	},
+});
+
+export const ensureDefault = mutation({
+	args: {},
+	handler: async (ctx) => {
+		const userId = await requireUserId(ctx);
+		return await ensureDefaultProjectForUser(ctx, userId);
 	},
 });
 
@@ -38,7 +50,11 @@ export const remove = mutation({
 	args: { id: v.id("projects") },
 	handler: async (ctx, args) => {
 		const userId = await requireUserId(ctx);
-		await getOwnedDoc(ctx, args.id, userId);
+		const project = await getOwnedDoc(ctx, args.id, userId);
+
+		if (isDefaultProjectDoc(project)) {
+			throw new Error("Cannot delete default project");
+		}
 
 		// Cascading delete: Find and delete all tasks belonging to this project
 		const tasks = await ctx.db

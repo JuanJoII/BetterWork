@@ -39,6 +39,7 @@ export function mapConvexProject(doc: Doc<"projects">): Project {
 		id: doc._id,
 		name: doc.name,
 		icon: doc.icon,
+		isDefault: doc.isDefault,
 		createdAt: doc.createdAt,
 	};
 }

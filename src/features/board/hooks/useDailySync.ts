@@ -11,39 +11,45 @@ function normalizeTitle(title: string): string {
 interface UseDailySyncParams {
 	convexProjects: Doc<"projects">[] | undefined;
 	convexTasks: Doc<"tasks">[] | undefined;
-	createProjectMutation: (args: {
-		name: string;
-		icon?: string;
-	}) => Promise<unknown>;
+	ensureDefaultProjectMutation: (
+		args: Record<string, never>,
+	) => Promise<unknown>;
 }
 
 export function useDailySync({
 	convexProjects,
 	convexTasks,
-	createProjectMutation,
+	ensureDefaultProjectMutation,
 }: UseDailySyncParams) {
 	const { isLoading, isAuthenticated } = useConvexAuth();
 	const convexRituals = useQuery(api.rituals.list);
 	const syncDailysMutation = useMutation(api.rituals.syncForDate);
+	const ensureDefaultInFlightRef = useRef(false);
 
-	// Auto-create default project for new users
+	// Fallback idempotent server-side default project creation for legacy accounts with 0 projects
 	useEffect(() => {
 		if (
 			!isLoading &&
 			isAuthenticated &&
 			convexProjects !== undefined &&
-			convexProjects.length === 0
+			convexProjects.length === 0 &&
+			!ensureDefaultInFlightRef.current
 		) {
-			const createDefaultProject = async () => {
-				try {
-					await createProjectMutation({ name: "General" });
-				} catch (e) {
-					console.error("Error creating default project:", e);
-				}
-			};
-			createDefaultProject();
+			ensureDefaultInFlightRef.current = true;
+			ensureDefaultProjectMutation({})
+				.catch((e) => {
+					console.error("Error ensuring default project:", e);
+				})
+				.finally(() => {
+					ensureDefaultInFlightRef.current = false;
+				});
 		}
-	}, [isLoading, isAuthenticated, convexProjects, createProjectMutation]);
+	}, [
+		isLoading,
+		isAuthenticated,
+		convexProjects,
+		ensureDefaultProjectMutation,
+	]);
 
 	const inFlightSyncKeyRef = useRef<string | null>(null);
 

@@ -5,6 +5,7 @@ import { api } from "../../../../convex/_generated/api";
 
 export function useProjects() {
 	const convexProjects = useQuery(api.projects.list);
+	const ensureDefaultProjectMutation = useMutation(api.projects.ensureDefault);
 	const createProjectMutation = useMutation(api.projects.create);
 	const removeProjectMutation = useMutation(api.projects.remove);
 
@@ -16,6 +17,7 @@ export function useProjects() {
 	return {
 		projects,
 		convexProjects,
+		ensureDefaultProjectMutation,
 		createProjectMutation,
 		removeProjectMutation,
 	};

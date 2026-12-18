@@ -3,6 +3,7 @@ import { v } from "convex/values";
 import { mutation, query } from "./_generated/server";
 import { getOwnedDoc, requireUserId } from "./lib/auth";
 import { vTaskColumn, vTaskPriority } from "./lib/validators";
+import { getDefaultProject } from "./model/projects";
 import { findMatchingRitualForTask } from "./model/rituals";
 
 export const list = query({
@@ -131,14 +132,11 @@ export const undoComplete = mutation({
 		}
 
 		if (!targetProjectId) {
-			const firstProject = await ctx.db
-				.query("projects")
-				.withIndex("by_userId", (q) => q.eq("userId", userId))
-				.first();
-			if (!firstProject) {
+			const defaultProject = await getDefaultProject(ctx, userId);
+			if (!defaultProject) {
 				throw new Error("No project available to restore task");
 			}
-			targetProjectId = firstProject._id;
+			targetProjectId = defaultProject._id;
 		}
 
 		const restoredTaskId = await ctx.db.insert("tasks", {
