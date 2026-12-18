@@ -1,6 +1,7 @@
 import { getAuthUserId } from "@convex-dev/auth/server";
 import { v } from "convex/values";
 import { mutation, query } from "./_generated/server";
+import { getOwnedDoc, requireUserId } from "./lib/auth";
 
 function normalizeTitle(title: string): string {
 	return title.trim().toLowerCase();
@@ -27,10 +28,7 @@ export const create = mutation({
 		localDate: v.optional(v.string()),
 	},
 	handler: async (ctx, args) => {
-		const userId = await getAuthUserId(ctx);
-		if (!userId) {
-			throw new Error("Not authenticated");
-		}
+		const userId = await requireUserId(ctx);
 		const nowIso = new Date().toISOString();
 		const ritualId = await ctx.db.insert("rituals", {
 			userId,
@@ -69,10 +67,7 @@ export const syncForDate = mutation({
 		localDate: v.string(),
 	},
 	handler: async (ctx, args) => {
-		const userId = await getAuthUserId(ctx);
-		if (!userId) {
-			throw new Error("Not authenticated");
-		}
+		const userId = await requireUserId(ctx);
 
 		const defaultProject = await ctx.db
 			.query("projects")
@@ -163,14 +158,8 @@ export const syncForDate = mutation({
 export const remove = mutation({
 	args: { id: v.id("rituals") },
 	handler: async (ctx, args) => {
-		const userId = await getAuthUserId(ctx);
-		if (!userId) {
-			throw new Error("Not authenticated");
-		}
-		const ritual = await ctx.db.get(args.id);
-		if (!ritual || ritual.userId !== userId) {
-			throw new Error("Unauthorized");
-		}
+		const userId = await requireUserId(ctx);
+		const ritual = await getOwnedDoc(ctx, args.id, userId);
 
 		// Cascade delete any active task instances linked to this daily
 		const tasks = await ctx.db

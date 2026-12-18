@@ -2,6 +2,7 @@ import { getAuthUserId } from "@convex-dev/auth/server";
 import { v } from "convex/values";
 import type { Doc } from "./_generated/dataModel";
 import { mutation, query } from "./_generated/server";
+import { getOwnedDoc, requireUserId } from "./lib/auth";
 
 function normalizeTitle(title: string): string {
 	return title.trim().toLowerCase();
@@ -52,14 +53,8 @@ export const create = mutation({
 		ritualId: v.optional(v.id("rituals")),
 	},
 	handler: async (ctx, args) => {
-		const userId = await getAuthUserId(ctx);
-		if (!userId) {
-			throw new Error("Not authenticated");
-		}
-		const project = await ctx.db.get(args.projectId);
-		if (!project || project.userId !== userId) {
-			throw new Error("Unauthorized");
-		}
+		const userId = await requireUserId(ctx);
+		await getOwnedDoc(ctx, args.projectId, userId);
 		const id = await ctx.db.insert("tasks", {
 			userId,
 			...args,
@@ -81,18 +76,9 @@ export const update = mutation({
 		ritualId: v.optional(v.id("rituals")),
 	},
 	handler: async (ctx, args) => {
-		const userId = await getAuthUserId(ctx);
-		if (!userId) {
-			throw new Error("Not authenticated");
-		}
-		const task = await ctx.db.get(args.id);
-		if (!task || task.userId !== userId) {
-			throw new Error("Unauthorized");
-		}
-		const project = await ctx.db.get(args.projectId);
-		if (!project || project.userId !== userId) {
-			throw new Error("Unauthorized");
-		}
+		const userId = await requireUserId(ctx);
+		await getOwnedDoc(ctx, args.id, userId);
+		await getOwnedDoc(ctx, args.projectId, userId);
 		const { id, ...rest } = args;
 		await ctx.db.patch(id, rest);
 	},
@@ -104,14 +90,8 @@ export const updateColumn = mutation({
 		column: v.string(),
 	},
 	handler: async (ctx, args) => {
-		const userId = await getAuthUserId(ctx);
-		if (!userId) {
-			throw new Error("Not authenticated");
-		}
-		const task = await ctx.db.get(args.id);
-		if (!task || task.userId !== userId) {
-			throw new Error("Unauthorized");
-		}
+		const userId = await requireUserId(ctx);
+		await getOwnedDoc(ctx, args.id, userId);
 		await ctx.db.patch(args.id, { column: args.column });
 	},
 });
@@ -122,14 +102,8 @@ export const complete = mutation({
 		localDate: v.string(),
 	},
 	handler: async (ctx, args) => {
-		const userId = await getAuthUserId(ctx);
-		if (!userId) {
-			throw new Error("Not authenticated");
-		}
-		const task = await ctx.db.get(args.id);
-		if (!task || task.userId !== userId) {
-			throw new Error("Unauthorized");
-		}
+		const userId = await requireUserId(ctx);
+		const task = await getOwnedDoc(ctx, args.id, userId);
 
 		const project = await ctx.db.get(task.projectId);
 		const projectName = project?.name ?? "General";
@@ -182,14 +156,8 @@ export const undoComplete = mutation({
 		completedTaskId: v.id("completedTasks"),
 	},
 	handler: async (ctx, args) => {
-		const userId = await getAuthUserId(ctx);
-		if (!userId) {
-			throw new Error("Not authenticated");
-		}
-		const record = await ctx.db.get(args.completedTaskId);
-		if (!record || record.userId !== userId) {
-			throw new Error("Unauthorized");
-		}
+		const userId = await requireUserId(ctx);
+		const record = await getOwnedDoc(ctx, args.completedTaskId, userId);
 
 		let targetProjectId = record.projectId;
 		if (targetProjectId) {
@@ -259,14 +227,8 @@ export const undoComplete = mutation({
 export const remove = mutation({
 	args: { id: v.id("tasks") },
 	handler: async (ctx, args) => {
-		const userId = await getAuthUserId(ctx);
-		if (!userId) {
-			throw new Error("Not authenticated");
-		}
-		const task = await ctx.db.get(args.id);
-		if (!task || task.userId !== userId) {
-			throw new Error("Unauthorized");
-		}
+		const userId = await requireUserId(ctx);
+		await getOwnedDoc(ctx, args.id, userId);
 		await ctx.db.delete(args.id);
 	},
 });
