@@ -25,7 +25,8 @@ export default defineSchema({
 	})
 		.index("by_userId", ["userId"])
 		.index("by_projectId", ["projectId"])
-		.index("by_ritualId", ["ritualId"]),
+		.index("by_ritualId", ["ritualId"])
+		.index("by_userId_and_isRitual", ["userId", "isRitual"]),
 
 	rituals: defineTable({
 		userId: v.id("users"),

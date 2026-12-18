@@ -1,13 +1,9 @@
 import { getAuthUserId } from "@convex-dev/auth/server";
 import { v } from "convex/values";
-import type { Doc } from "./_generated/dataModel";
 import { mutation, query } from "./_generated/server";
 import { getOwnedDoc, requireUserId } from "./lib/auth";
 import { vTaskColumn, vTaskPriority } from "./lib/validators";
-
-function normalizeTitle(title: string): string {
-	return title.trim().toLowerCase();
-}
+import { findMatchingRitualForTask } from "./model/rituals";
 
 export const list = query({
 	args: {},
@@ -90,22 +86,7 @@ export const complete = mutation({
 		const project = await ctx.db.get(task.projectId);
 		const projectName = project?.name ?? "General";
 
-		let matchingRitual: Doc<"rituals"> | null = null;
-		if (task.ritualId) {
-			const candidate = await ctx.db.get(task.ritualId);
-			if (candidate && candidate.userId === userId) {
-				matchingRitual = candidate;
-			}
-		} else if (task.isRitual) {
-			const userRituals = await ctx.db
-				.query("rituals")
-				.withIndex("by_userId", (q) => q.eq("userId", userId))
-				.collect();
-			const targetTitle = normalizeTitle(task.title);
-			matchingRitual =
-				userRituals.find((r) => normalizeTitle(r.title) === targetTitle) ??
-				null;
-		}
+		const matchingRitual = await findMatchingRitualForTask(ctx, userId, task);
 
 		const completedTaskId = await ctx.db.insert("completedTasks", {
 			userId,
@@ -175,22 +156,11 @@ export const undoComplete = mutation({
 		await ctx.db.delete(record._id);
 
 		if (record.isRitual) {
-			let matchingRitual: Doc<"rituals"> | null = null;
-			if (record.ritualId) {
-				const candidate = await ctx.db.get(record.ritualId);
-				if (candidate && candidate.userId === userId) {
-					matchingRitual = candidate;
-				}
-			} else {
-				const userRituals = await ctx.db
-					.query("rituals")
-					.withIndex("by_userId", (q) => q.eq("userId", userId))
-					.collect();
-				const targetTitle = normalizeTitle(record.title);
-				matchingRitual =
-					userRituals.find((r) => normalizeTitle(r.title) === targetTitle) ??
-					null;
-			}
+			const matchingRitual = await findMatchingRitualForTask(
+				ctx,
+				userId,
+				record,
+			);
 
 			if (
 				matchingRitual &&
