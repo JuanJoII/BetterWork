@@ -9,27 +9,17 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as IndexRouteImport } from './routes/index'
-import { Route as DailysRouteImport } from './routes/dailys'
-import { Route as FocusRouteImport } from './routes/focus'
+import { Route as AuthedRouteImport } from './routes/_authed'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as RitualesRouteImport } from './routes/rituales'
 import { Route as TermsRouteImport } from './routes/terms'
+import { Route as AuthedIndexRouteImport } from './routes/_authed/index'
+import { Route as AuthedDailysRouteImport } from './routes/_authed/dailys'
+import { Route as AuthedFocusRouteImport } from './routes/_authed/focus'
 
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const DailysRoute = DailysRouteImport.update({
-  id: '/dailys',
-  path: '/dailys',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const FocusRoute = FocusRouteImport.update({
-  id: '/focus',
-  path: '/focus',
+const AuthedRoute = AuthedRouteImport.update({
+  id: '/_authed',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LoginRoute = LoginRouteImport.update({
@@ -52,57 +42,72 @@ const TermsRoute = TermsRouteImport.update({
   path: '/terms',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthedIndexRoute = AuthedIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AuthedRoute,
+} as any)
+const AuthedDailysRoute = AuthedDailysRouteImport.update({
+  id: '/dailys',
+  path: '/dailys',
+  getParentRoute: () => AuthedRoute,
+} as any)
+const AuthedFocusRoute = AuthedFocusRouteImport.update({
+  id: '/focus',
+  path: '/focus',
+  getParentRoute: () => AuthedRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
-  '/': typeof IndexRoute
-  '/dailys': typeof DailysRoute
-  '/focus': typeof FocusRoute
+  '/': typeof AuthedIndexRoute
   '/login': typeof LoginRoute
   '/privacy': typeof PrivacyRoute
   '/rituales': typeof RitualesRoute
   '/terms': typeof TermsRoute
+  '/dailys': typeof AuthedDailysRoute
+  '/focus': typeof AuthedFocusRoute
 }
 export interface FileRoutesByTo {
-  '/': typeof IndexRoute
-  '/dailys': typeof DailysRoute
-  '/focus': typeof FocusRoute
   '/login': typeof LoginRoute
   '/privacy': typeof PrivacyRoute
   '/rituales': typeof RitualesRoute
   '/terms': typeof TermsRoute
+  '/dailys': typeof AuthedDailysRoute
+  '/focus': typeof AuthedFocusRoute
+  '/': typeof AuthedIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
-  '/': typeof IndexRoute
-  '/dailys': typeof DailysRoute
-  '/focus': typeof FocusRoute
+  '/_authed': typeof AuthedRouteWithChildren
   '/login': typeof LoginRoute
   '/privacy': typeof PrivacyRoute
   '/rituales': typeof RitualesRoute
   '/terms': typeof TermsRoute
+  '/_authed/dailys': typeof AuthedDailysRoute
+  '/_authed/focus': typeof AuthedFocusRoute
+  '/_authed/': typeof AuthedIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    '/' | '/dailys' | '/focus' | '/login' | '/privacy' | '/rituales' | '/terms'
+    '/' | '/login' | '/privacy' | '/rituales' | '/terms' | '/dailys' | '/focus'
   fileRoutesByTo: FileRoutesByTo
   to:
-    '/' | '/dailys' | '/focus' | '/login' | '/privacy' | '/rituales' | '/terms'
+    '/login' | '/privacy' | '/rituales' | '/terms' | '/dailys' | '/focus' | '/'
   id:
     | '__root__'
-    | '/'
-    | '/dailys'
-    | '/focus'
+    | '/_authed'
     | '/login'
     | '/privacy'
     | '/rituales'
     | '/terms'
+    | '/_authed/dailys'
+    | '/_authed/focus'
+    | '/_authed/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
-  IndexRoute: typeof IndexRoute
-  DailysRoute: typeof DailysRoute
-  FocusRoute: typeof FocusRoute
+  AuthedRoute: typeof AuthedRouteWithChildren
   LoginRoute: typeof LoginRoute
   PrivacyRoute: typeof PrivacyRoute
   RitualesRoute: typeof RitualesRoute
@@ -111,25 +116,11 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/': {
-      id: '/'
-      path: '/'
+    '/_authed': {
+      id: '/_authed'
+      path: ''
       fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/dailys': {
-      id: '/dailys'
-      path: '/dailys'
-      fullPath: '/dailys'
-      preLoaderRoute: typeof DailysRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/focus': {
-      id: '/focus'
-      path: '/focus'
-      fullPath: '/focus'
-      preLoaderRoute: typeof FocusRouteImport
+      preLoaderRoute: typeof AuthedRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/login': {
@@ -160,13 +151,47 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TermsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authed/': {
+      id: '/_authed/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof AuthedIndexRouteImport
+      parentRoute: typeof AuthedRoute
+    }
+    '/_authed/dailys': {
+      id: '/_authed/dailys'
+      path: '/dailys'
+      fullPath: '/dailys'
+      preLoaderRoute: typeof AuthedDailysRouteImport
+      parentRoute: typeof AuthedRoute
+    }
+    '/_authed/focus': {
+      id: '/_authed/focus'
+      path: '/focus'
+      fullPath: '/focus'
+      preLoaderRoute: typeof AuthedFocusRouteImport
+      parentRoute: typeof AuthedRoute
+    }
   }
 }
 
+interface AuthedRouteChildren {
+  AuthedDailysRoute: typeof AuthedDailysRoute
+  AuthedFocusRoute: typeof AuthedFocusRoute
+  AuthedIndexRoute: typeof AuthedIndexRoute
+}
+
+const AuthedRouteChildren: AuthedRouteChildren = {
+  AuthedDailysRoute: AuthedDailysRoute,
+  AuthedFocusRoute: AuthedFocusRoute,
+  AuthedIndexRoute: AuthedIndexRoute,
+}
+
+const AuthedRouteWithChildren =
+  AuthedRoute._addFileChildren(AuthedRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
-  IndexRoute: IndexRoute,
-  DailysRoute: DailysRoute,
-  FocusRoute: FocusRoute,
+  AuthedRoute: AuthedRouteWithChildren,
   LoginRoute: LoginRoute,
   PrivacyRoute: PrivacyRoute,
   RitualesRoute: RitualesRoute,

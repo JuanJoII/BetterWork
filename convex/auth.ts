@@ -3,6 +3,7 @@ import { Password } from "@convex-dev/auth/providers/Password";
 import { convexAuth } from "@convex-dev/auth/server";
 import type { GenericMutationCtx } from "convex/server";
 import type { DataModel, Doc, Id } from "./_generated/dataModel";
+import { ensureDefaultProjectForUser } from "./model/projects";
 
 async function findUniqueUserByEmail(
 	ctx: GenericMutationCtx<DataModel>,
@@ -123,7 +124,7 @@ export const { auth, signIn, signOut, store, isAuthenticated } = convexAuth({
 			}
 
 			// 4. Brand-new user
-			return await typedCtx.db.insert("users", {
+			const newUserId = await typedCtx.db.insert("users", {
 				...(name !== undefined ? { name } : {}),
 				...(image !== undefined ? { image } : {}),
 				...(email !== undefined ? { email } : {}),
@@ -135,6 +136,8 @@ export const { auth, signIn, signOut, store, isAuthenticated } = convexAuth({
 					? { phoneVerificationTime: Date.now() }
 					: {}),
 			});
+			await ensureDefaultProjectForUser(typedCtx, newUserId);
+			return newUserId;
 		},
 	},
 });

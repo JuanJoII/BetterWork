@@ -1,16 +1,16 @@
 import { TanStackDevtools } from "@tanstack/react-devtools";
 import { createRootRoute, HeadContent, Scripts } from "@tanstack/react-router";
 import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools";
-import { useEffect, useState } from "react";
 import { Toaster } from "sileo";
-import Footer from "../components/Footer";
-import Header from "../components/Header";
+import Footer from "#/shared/layout/Footer";
+import Header from "#/shared/layout/Header";
 import "sileo/styles.css";
 
-import ConvexProvider from "../integrations/convex/provider";
+import ConvexProvider from "#/integrations/convex/provider";
 
+import { useMediaQuery } from "#/shared/hooks";
+import { useResolvedTheme } from "#/shared/lib/theme";
 import appCss from "../styles.css?url";
-import { useResolvedTheme } from "../utils/theme";
 
 const THEME_INIT_SCRIPT = `(function(){try{var stored=window.localStorage.getItem('theme');var mode=(stored==='light'||stored==='dark'||stored==='auto')?stored:'auto';var prefersDark=window.matchMedia('(prefers-color-scheme: dark)').matches;var resolved=mode==='auto'?(prefersDark?'dark':'light'):mode;var root=document.documentElement;root.classList.remove('light','dark');root.classList.add(resolved);if(mode==='auto'){root.removeAttribute('data-theme')}else{root.setAttribute('data-theme',mode)}root.style.colorScheme=resolved;}catch(e){}})();`;
 
@@ -38,32 +38,12 @@ export const Route = createRootRoute({
 	shellComponent: RootDocument,
 });
 
-function useIsMobileViewport(): boolean {
-	const [isMobile, setIsMobile] = useState(false);
-
-	useEffect(() => {
-		if (
-			typeof window === "undefined" ||
-			typeof window.matchMedia !== "function"
-		) {
-			return;
-		}
-		const media = window.matchMedia("(max-width: 767px)");
-		const sync = () => setIsMobile(media.matches);
-		sync();
-		media.addEventListener("change", sync);
-		return () => media.removeEventListener("change", sync);
-	}, []);
-
-	return isMobile;
-}
-
 function RootDocument({ children }: { children: React.ReactNode }) {
 	const resolvedTheme = useResolvedTheme();
-	const isMobileViewport = useIsMobileViewport();
+	const isMobileViewport = useMediaQuery("(max-width: 767px)");
 
 	return (
-		<html lang="en" suppressHydrationWarning>
+		<html lang="es" suppressHydrationWarning>
 			<head>
 				{/* biome-ignore lint/security/noDangerouslySetInnerHtml: static theme initialization script to prevent FOUC */}
 				<script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />

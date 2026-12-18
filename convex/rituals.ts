@@ -1,10 +1,13 @@
 import { getAuthUserId } from "@convex-dev/auth/server";
 import { v } from "convex/values";
 import { mutation, query } from "./_generated/server";
-
-function normalizeTitle(title: string): string {
-	return title.trim().toLowerCase();
-}
+import { getOwnedDoc, requireUserId } from "./lib/auth";
+import { getDefaultProject } from "./model/projects";
+import {
+	findLinkedTasksForRitual,
+	findUserRitualTasks,
+	taskMatchesRitual,
+} from "./model/rituals";
 
 export const list = query({
 	args: {},
@@ -27,10 +30,7 @@ export const create = mutation({
 		localDate: v.optional(v.string()),
 	},
 	handler: async (ctx, args) => {
-		const userId = await getAuthUserId(ctx);
-		if (!userId) {
-			throw new Error("Not authenticated");
-		}
+		const userId = await requireUserId(ctx);
 		const nowIso = new Date().toISOString();
 		const ritualId = await ctx.db.insert("rituals", {
 			userId,
@@ -41,10 +41,7 @@ export const create = mutation({
 		});
 
 		// Automatically create today's active task instance in the user's default project
-		const defaultProject = await ctx.db
-			.query("projects")
-			.withIndex("by_userId", (q) => q.eq("userId", userId))
-			.first();
+		const defaultProject = await getDefaultProject(ctx, userId);
 
 		if (defaultProject) {
 			await ctx.db.insert("tasks", {
@@ -69,15 +66,9 @@ export const syncForDate = mutation({
 		localDate: v.string(),
 	},
 	handler: async (ctx, args) => {
-		const userId = await getAuthUserId(ctx);
-		if (!userId) {
-			throw new Error("Not authenticated");
-		}
+		const userId = await requireUserId(ctx);
 
-		const defaultProject = await ctx.db
-			.query("projects")
-			.withIndex("by_userId", (q) => q.eq("userId", userId))
-			.first();
+		const defaultProject = await getDefaultProject(ctx, userId);
 
 		if (!defaultProject) {
 			return { created: 0, reset: 0 };
@@ -92,17 +83,12 @@ export const syncForDate = mutation({
 			return { created: 0, reset: 0 };
 		}
 
-		const tasks = await ctx.db
-			.query("tasks")
-			.withIndex("by_userId", (q) => q.eq("userId", userId))
-			.collect();
+		const ritualTasks = await findUserRitualTasks(ctx, userId);
 
 		let created = 0;
 		let reset = 0;
 
 		for (const ritual of rituals) {
-			const targetTitle = normalizeTitle(ritual.title);
-
 			// If already completed today, never recreate it today
 			if (ritual.lastCompletedDate === args.localDate) {
 				if (ritual.lastSyncedDate !== args.localDate) {
@@ -113,10 +99,8 @@ export const syncForDate = mutation({
 				continue;
 			}
 
-			const matchingTasks = tasks.filter(
-				(t) =>
-					t.ritualId === ritual._id ||
-					(t.isRitual && !t.ritualId && normalizeTitle(t.title) === targetTitle),
+			const matchingTasks = ritualTasks.filter((task) =>
+				taskMatchesRitual(task, ritual),
 			);
 
 			if (matchingTasks.length > 0) {
@@ -163,29 +147,13 @@ export const syncForDate = mutation({
 export const remove = mutation({
 	args: { id: v.id("rituals") },
 	handler: async (ctx, args) => {
-		const userId = await getAuthUserId(ctx);
-		if (!userId) {
-			throw new Error("Not authenticated");
-		}
-		const ritual = await ctx.db.get(args.id);
-		if (!ritual || ritual.userId !== userId) {
-			throw new Error("Unauthorized");
-		}
+		const userId = await requireUserId(ctx);
+		const ritual = await getOwnedDoc(ctx, args.id, userId);
 
 		// Cascade delete any active task instances linked to this daily
-		const tasks = await ctx.db
-			.query("tasks")
-			.withIndex("by_userId", (q) => q.eq("userId", userId))
-			.collect();
-		const targetTitle = normalizeTitle(ritual.title);
-
-		for (const task of tasks) {
-			if (
-				task.ritualId === ritual._id ||
-				(task.isRitual && !task.ritualId && normalizeTitle(task.title) === targetTitle)
-			) {
-				await ctx.db.delete(task._id);
-			}
+		const linkedTasks = await findLinkedTasksForRitual(ctx, userId, ritual);
+		for (const task of linkedTasks) {
+			await ctx.db.delete(task._id);
 		}
 
 		await ctx.db.delete(args.id);

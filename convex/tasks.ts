@@ -1,11 +1,10 @@
 import { getAuthUserId } from "@convex-dev/auth/server";
 import { v } from "convex/values";
-import type { Doc } from "./_generated/dataModel";
 import { mutation, query } from "./_generated/server";
-
-function normalizeTitle(title: string): string {
-	return title.trim().toLowerCase();
-}
+import { getOwnedDoc, requireUserId } from "./lib/auth";
+import { vTaskColumn, vTaskPriority } from "./lib/validators";
+import { getDefaultProject } from "./model/projects";
+import { findMatchingRitualForTask } from "./model/rituals";
 
 export const list = query({
 	args: {},
@@ -22,44 +21,19 @@ export const list = query({
 	},
 });
 
-export const listByProject = query({
-	args: { projectId: v.id("projects") },
-	handler: async (ctx, args) => {
-		const userId = await getAuthUserId(ctx);
-		if (!userId) {
-			return [];
-		}
-		const project = await ctx.db.get(args.projectId);
-		if (!project || project.userId !== userId) {
-			return [];
-		}
-		return await ctx.db
-			.query("tasks")
-			.withIndex("by_projectId", (q) => q.eq("projectId", args.projectId))
-			.order("desc")
-			.collect();
-	},
-});
-
 export const create = mutation({
 	args: {
 		title: v.string(),
 		description: v.string(),
-		priority: v.string(),
-		column: v.string(),
+		priority: vTaskPriority,
+		column: vTaskColumn,
 		projectId: v.id("projects"),
 		isRitual: v.optional(v.boolean()),
 		ritualId: v.optional(v.id("rituals")),
 	},
 	handler: async (ctx, args) => {
-		const userId = await getAuthUserId(ctx);
-		if (!userId) {
-			throw new Error("Not authenticated");
-		}
-		const project = await ctx.db.get(args.projectId);
-		if (!project || project.userId !== userId) {
-			throw new Error("Unauthorized");
-		}
+		const userId = await requireUserId(ctx);
+		await getOwnedDoc(ctx, args.projectId, userId);
 		const id = await ctx.db.insert("tasks", {
 			userId,
 			...args,
@@ -74,25 +48,16 @@ export const update = mutation({
 		id: v.id("tasks"),
 		title: v.string(),
 		description: v.string(),
-		priority: v.string(),
-		column: v.string(),
+		priority: vTaskPriority,
+		column: vTaskColumn,
 		projectId: v.id("projects"),
 		isRitual: v.optional(v.boolean()),
 		ritualId: v.optional(v.id("rituals")),
 	},
 	handler: async (ctx, args) => {
-		const userId = await getAuthUserId(ctx);
-		if (!userId) {
-			throw new Error("Not authenticated");
-		}
-		const task = await ctx.db.get(args.id);
-		if (!task || task.userId !== userId) {
-			throw new Error("Unauthorized");
-		}
-		const project = await ctx.db.get(args.projectId);
-		if (!project || project.userId !== userId) {
-			throw new Error("Unauthorized");
-		}
+		const userId = await requireUserId(ctx);
+		await getOwnedDoc(ctx, args.id, userId);
+		await getOwnedDoc(ctx, args.projectId, userId);
 		const { id, ...rest } = args;
 		await ctx.db.patch(id, rest);
 	},
@@ -101,17 +66,11 @@ export const update = mutation({
 export const updateColumn = mutation({
 	args: {
 		id: v.id("tasks"),
-		column: v.string(),
+		column: vTaskColumn,
 	},
 	handler: async (ctx, args) => {
-		const userId = await getAuthUserId(ctx);
-		if (!userId) {
-			throw new Error("Not authenticated");
-		}
-		const task = await ctx.db.get(args.id);
-		if (!task || task.userId !== userId) {
-			throw new Error("Unauthorized");
-		}
+		const userId = await requireUserId(ctx);
+		await getOwnedDoc(ctx, args.id, userId);
 		await ctx.db.patch(args.id, { column: args.column });
 	},
 });
@@ -122,34 +81,13 @@ export const complete = mutation({
 		localDate: v.string(),
 	},
 	handler: async (ctx, args) => {
-		const userId = await getAuthUserId(ctx);
-		if (!userId) {
-			throw new Error("Not authenticated");
-		}
-		const task = await ctx.db.get(args.id);
-		if (!task || task.userId !== userId) {
-			throw new Error("Unauthorized");
-		}
+		const userId = await requireUserId(ctx);
+		const task = await getOwnedDoc(ctx, args.id, userId);
 
 		const project = await ctx.db.get(task.projectId);
 		const projectName = project?.name ?? "General";
 
-		let matchingRitual: Doc<"rituals"> | null = null;
-		if (task.ritualId) {
-			const candidate = await ctx.db.get(task.ritualId);
-			if (candidate && candidate.userId === userId) {
-				matchingRitual = candidate;
-			}
-		} else if (task.isRitual) {
-			const userRituals = await ctx.db
-				.query("rituals")
-				.withIndex("by_userId", (q) => q.eq("userId", userId))
-				.collect();
-			const targetTitle = normalizeTitle(task.title);
-			matchingRitual =
-				userRituals.find((r) => normalizeTitle(r.title) === targetTitle) ??
-				null;
-		}
+		const matchingRitual = await findMatchingRitualForTask(ctx, userId, task);
 
 		const completedTaskId = await ctx.db.insert("completedTasks", {
 			userId,
@@ -182,14 +120,8 @@ export const undoComplete = mutation({
 		completedTaskId: v.id("completedTasks"),
 	},
 	handler: async (ctx, args) => {
-		const userId = await getAuthUserId(ctx);
-		if (!userId) {
-			throw new Error("Not authenticated");
-		}
-		const record = await ctx.db.get(args.completedTaskId);
-		if (!record || record.userId !== userId) {
-			throw new Error("Unauthorized");
-		}
+		const userId = await requireUserId(ctx);
+		const record = await getOwnedDoc(ctx, args.completedTaskId, userId);
 
 		let targetProjectId = record.projectId;
 		if (targetProjectId) {
@@ -200,14 +132,11 @@ export const undoComplete = mutation({
 		}
 
 		if (!targetProjectId) {
-			const firstProject = await ctx.db
-				.query("projects")
-				.withIndex("by_userId", (q) => q.eq("userId", userId))
-				.first();
-			if (!firstProject) {
+			const defaultProject = await getDefaultProject(ctx, userId);
+			if (!defaultProject) {
 				throw new Error("No project available to restore task");
 			}
-			targetProjectId = firstProject._id;
+			targetProjectId = defaultProject._id;
 		}
 
 		const restoredTaskId = await ctx.db.insert("tasks", {
@@ -225,22 +154,11 @@ export const undoComplete = mutation({
 		await ctx.db.delete(record._id);
 
 		if (record.isRitual) {
-			let matchingRitual: Doc<"rituals"> | null = null;
-			if (record.ritualId) {
-				const candidate = await ctx.db.get(record.ritualId);
-				if (candidate && candidate.userId === userId) {
-					matchingRitual = candidate;
-				}
-			} else {
-				const userRituals = await ctx.db
-					.query("rituals")
-					.withIndex("by_userId", (q) => q.eq("userId", userId))
-					.collect();
-				const targetTitle = normalizeTitle(record.title);
-				matchingRitual =
-					userRituals.find((r) => normalizeTitle(r.title) === targetTitle) ??
-					null;
-			}
+			const matchingRitual = await findMatchingRitualForTask(
+				ctx,
+				userId,
+				record,
+			);
 
 			if (
 				matchingRitual &&
@@ -259,14 +177,8 @@ export const undoComplete = mutation({
 export const remove = mutation({
 	args: { id: v.id("tasks") },
 	handler: async (ctx, args) => {
-		const userId = await getAuthUserId(ctx);
-		if (!userId) {
-			throw new Error("Not authenticated");
-		}
-		const task = await ctx.db.get(args.id);
-		if (!task || task.userId !== userId) {
-			throw new Error("Unauthorized");
-		}
+		const userId = await requireUserId(ctx);
+		await getOwnedDoc(ctx, args.id, userId);
 		await ctx.db.delete(args.id);
 	},
 });
