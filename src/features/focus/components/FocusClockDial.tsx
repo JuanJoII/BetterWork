@@ -1,4 +1,4 @@
-import { type FocusClockMode, formatClock } from "./formatFocusTime";
+import { type FocusClockMode, formatClock } from "../formatFocusTime";
 
 interface FocusClockDialProps {
 	clockMode: FocusClockMode;

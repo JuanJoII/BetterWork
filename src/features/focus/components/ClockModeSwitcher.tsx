@@ -1,5 +1,5 @@
 import { Hourglass, Timer } from "lucide-react";
-import type { FocusClockMode } from "./formatFocusTime";
+import type { FocusClockMode } from "../formatFocusTime";
 
 interface ClockModeSwitcherProps {
 	clockMode: FocusClockMode;

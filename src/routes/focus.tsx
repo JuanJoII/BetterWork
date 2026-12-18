@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import AuthGuard from "../components/AuthGuard";
-import FocusRoom from "../components/focus/FocusRoom";
+import FocusRoom from "#/features/focus/components/FocusRoom";
 
 interface FocusSearch {
 	task?: string;

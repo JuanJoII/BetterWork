@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import AuthGuard from "../components/AuthGuard";
-import DailysBoard from "../components/dailys/DailysBoard";
+import DailysBoard from "#/features/dailys/components/DailysBoard";
 
 export const Route = createFileRoute("/dailys")({
 	component: DailysPage,

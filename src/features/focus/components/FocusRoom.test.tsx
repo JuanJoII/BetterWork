@@ -7,7 +7,7 @@ import {
 	waitFor,
 } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { STORAGE_KEYS } from "../../shared/lib/storageKeys";
+import { STORAGE_KEYS } from "#/shared/lib/storageKeys";
 import FocusRoom from "./FocusRoom";
 
 const { mockUseProjects, mockUseTasks, mockUpdateColumn, mockSileo } =

@@ -1,16 +1,16 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import type { Id } from "../../../convex/_generated/dataModel";
-import type { Task } from "../../domain/task";
-import { useProjects } from "#/features/projects/hooks/useProjects";
+import type { Task } from "#/domain/task";
 import { useTasks } from "#/features/board/hooks/useTasks";
-import { useLocalStorageState } from "../../shared/hooks";
-import { notify } from "../../shared/lib/notify";
-import { STORAGE_KEYS } from "../../shared/lib/storageKeys";
+import { useProjects } from "#/features/projects/hooks/useProjects";
+import { useLocalStorageState } from "#/shared/hooks";
 import { playCompletionChime } from "#/shared/lib/audio";
-import { useFocusEntranceAnimation } from "./animations/focusEffects";
+import { notify } from "#/shared/lib/notify";
+import { STORAGE_KEYS } from "#/shared/lib/storageKeys";
+import type { Id } from "../../../../convex/_generated/dataModel";
+import { useFocusEntranceAnimation } from "../animations/focusEffects";
+import { useFocusTimer } from "../hooks/useFocusTimer";
 import FocusTaskPanel, { type FocusStatusFilter } from "./FocusTaskPanel";
 import FocusTimerStage from "./FocusTimerStage";
-import { useFocusTimer } from "./hooks/useFocusTimer";
 
 interface FocusRoomProps {
 	initialTaskId?: string;

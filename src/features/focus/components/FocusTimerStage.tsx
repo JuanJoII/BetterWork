@@ -1,15 +1,15 @@
 import { Target } from "lucide-react";
 import { useRef, useState } from "react";
-import type { Project } from "../../domain/project";
-import type { Task } from "../../domain/task";
+import type { Project } from "#/domain/project";
+import type { Task } from "#/domain/task";
 import { useResolvedTheme } from "#/shared/lib/theme";
 import GradientText from "#/shared/ui/GradientText";
+import { type FocusClockMode, formatFocusedTotal } from "../formatFocusTime";
 import ActiveFocusCard from "./ActiveFocusCard";
 import ClockModeSwitcher from "./ClockModeSwitcher";
 import FocusClockControls from "./FocusClockControls";
 import FocusClockDial from "./FocusClockDial";
 import FocusEmptyDropZone from "./FocusEmptyDropZone";
-import { type FocusClockMode, formatFocusedTotal } from "./formatFocusTime";
 import LiquidGlassBackground from "./LiquidGlassBackground";
 
 export type { FocusClockMode };

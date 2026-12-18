@@ -1,10 +1,10 @@
 import { useMutation, useQuery } from "convex/react";
 import { useMemo } from "react";
-import { api } from "../../../../convex/_generated/api";
-import type { Id } from "../../../../convex/_generated/dataModel";
-import { type Daily, mapConvexDaily } from "../../../domain/daily";
+import { type Daily, mapConvexDaily } from "#/domain/daily";
 import { getTodayDateKey } from "#/shared/lib/date";
 import { notify } from "#/shared/lib/notify";
+import { api } from "../../../../convex/_generated/api";
+import type { Id } from "../../../../convex/_generated/dataModel";
 
 export function useDailys() {
 	const convexDailys = useQuery(api.rituals.list);

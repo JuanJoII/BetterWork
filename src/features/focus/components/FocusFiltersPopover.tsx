@@ -4,9 +4,9 @@ import {
 	GENERAL_BOARD_LABEL,
 	isDefaultGeneralProject,
 	type Project,
-} from "../../domain/project";
-import { useClickOutside, useEscapeKey } from "../../shared/hooks";
+} from "#/domain/project";
 import ProjectIcon from "#/features/projects/components/ProjectIcon";
+import { useClickOutside, useEscapeKey } from "#/shared/hooks";
 
 export type FocusStatusFilter = "active" | "pendiente" | "en-proceso" | "all";
 

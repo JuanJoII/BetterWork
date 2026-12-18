@@ -1,6 +1,6 @@
 import { Check, Trash2 } from "lucide-react";
-import type { Daily } from "../../domain/daily";
-import StickyNote from "../../shared/ui/StickyNote";
+import type { Daily } from "#/domain/daily";
+import StickyNote from "#/shared/ui/StickyNote";
 
 interface DailyCardProps {
 	daily: Daily;

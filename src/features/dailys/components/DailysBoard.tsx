@@ -3,7 +3,7 @@ import { useState } from "react";
 import ModalShell from "#/shared/ui/ModalShell";
 import NoteForm from "#/shared/ui/NoteForm";
 import DailyCard from "./DailyCard";
-import { useDailys } from "./hooks/useDailys";
+import { useDailys } from "../hooks/useDailys";
 
 export default function DailysBoard() {
 	const { dailys, today, createDaily, deleteDaily } = useDailys();

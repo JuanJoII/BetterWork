@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useLocalStorageState } from "../../../shared/hooks";
-import { STORAGE_KEYS } from "../../../shared/lib/storageKeys";
+import { useLocalStorageState } from "#/shared/hooks";
+import { STORAGE_KEYS } from "#/shared/lib/storageKeys";
 import type { FocusClockMode } from "../formatFocusTime";
 
 interface UseFocusTimerOptions {

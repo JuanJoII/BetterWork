@@ -1,6 +1,6 @@
 import { Check, Pause, Play, Plus, RotateCcw, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { DURATION_PRESETS, type FocusClockMode } from "./formatFocusTime";
+import { DURATION_PRESETS, type FocusClockMode } from "../formatFocusTime";
 
 interface FocusClockControlsProps {
 	clockMode: FocusClockMode;

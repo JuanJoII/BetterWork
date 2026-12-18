@@ -1,9 +1,9 @@
 import { GripVertical } from "lucide-react";
-import { getNoteToneKey, getNoteToneStyles } from "../../domain/priority";
-import { getProjectDisplayName, type Project } from "../../domain/project";
-import { COLUMN_LABEL, getColumnConfig, type Task } from "../../domain/task";
-import StickyNote from "../../shared/ui/StickyNote";
+import { getNoteToneKey, getNoteToneStyles } from "#/domain/priority";
+import { getProjectDisplayName, type Project } from "#/domain/project";
+import { COLUMN_LABEL, getColumnConfig, type Task } from "#/domain/task";
 import ProjectIcon from "#/features/projects/components/ProjectIcon";
+import StickyNote from "#/shared/ui/StickyNote";
 
 interface FocusTaskCardProps {
 	task: Task;
