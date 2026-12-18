@@ -1,7 +1,7 @@
 import { Monitor, Moon, Sun } from "lucide";
 import { MorphIcon } from "morphicons/react";
 import { useEffect, useState } from "react";
-import { notifyThemeChange, type ThemeMode } from "../utils/theme";
+import { notifyThemeChange, type ThemeMode } from "#/shared/lib/theme";
 
 function getInitialMode(): ThemeMode {
 	if (typeof window === "undefined") {

@@ -1,7 +1,7 @@
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { NOTE_TONE_STYLES, type NoteToneKey } from "../../utils/noteTheme";
+import { NOTE_TONE_STYLES, type NoteToneKey } from "#/domain/priority";
 
 export interface ModalAnchorRect {
 	top: number;

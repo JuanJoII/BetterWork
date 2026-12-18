@@ -17,7 +17,7 @@ import CompactProjectsRail from "./CompactProjectsRail";
 import CreateProjectPopover from "./CreateProjectPopover";
 import { useSidebarWheel } from "./hooks/useSidebarWheel";
 import MobileProjectsDrawer from "./MobileProjectsDrawer";
-import SearchBar from "./SearchBar";
+import SearchBar from "#/shared/ui/SearchBar";
 
 interface ProjectsSidebarProps {
 	projects: Project[];

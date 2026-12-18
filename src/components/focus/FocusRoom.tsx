@@ -6,7 +6,7 @@ import { useTasks } from "../../hooks/useTasks";
 import { useLocalStorageState } from "../../shared/hooks";
 import { notify } from "../../shared/lib/notify";
 import { STORAGE_KEYS } from "../../shared/lib/storageKeys";
-import { playCompletionChime } from "../../utils/audio";
+import { playCompletionChime } from "#/shared/lib/audio";
 import { useFocusEntranceAnimation } from "./animations/focusEffects";
 import FocusTaskPanel, { type FocusStatusFilter } from "./FocusTaskPanel";
 import FocusTimerStage from "./FocusTimerStage";

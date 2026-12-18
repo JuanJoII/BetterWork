@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { getErrorToastTheme, getSuccessToastTheme } from "../utils/toast";
+import { getErrorToastTheme, getSuccessToastTheme } from "#/shared/lib/toast";
 import ThemeToggle from "./ThemeToggle";
 
 describe("ThemeToggle", () => {

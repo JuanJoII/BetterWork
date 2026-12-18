@@ -1,7 +1,7 @@
 import { CheckCircle } from "lucide-react";
 import type { Project } from "../../domain/project";
 import type { Task } from "../../domain/task";
-import SearchBar from "../kanban/SearchBar";
+import SearchBar from "#/shared/ui/SearchBar";
 import {
 	FocusActiveFilterChips,
 	FocusFiltersPopover,

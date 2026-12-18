@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
 	COMPLETED_TASKS_RETENTION_DAYS,
 	COMPLETED_TASKS_RETENTION_MS,
-} from "../../convex/completedTasks";
+} from "../../../convex/completedTasks";
 import { getTodayDateKey } from "./date";
 
 describe("date and completedTasks retention", () => {

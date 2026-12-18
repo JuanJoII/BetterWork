@@ -26,7 +26,7 @@ vi.mock("@tanstack/react-router", () => ({
 	),
 }));
 
-vi.mock("./ThemeToggle", () => ({
+vi.mock("#/shared/ui/ThemeToggle", () => ({
 	default: () => <button type="button">Theme</button>,
 }));
 

@@ -1,6 +1,6 @@
 import { cleanup, render, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { getTodayDateKey } from "../utils/date";
+import { getTodayDateKey } from "#/shared/lib/date";
 import { useKanbanData } from "./useKanbanData";
 
 const { mockUseQuery, mockUseMutation } = vi.hoisted(() => ({

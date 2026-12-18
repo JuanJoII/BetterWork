@@ -2,8 +2,8 @@ import { useEffect, useState } from "react";
 import { cyclePriority, PRIORITY_LABEL } from "../../domain/priority";
 import type { Project } from "../../domain/project";
 import type { Task } from "../../domain/task";
-import NoteForm from "../../shared/ui/NoteForm";
-import ModalShell, { type ModalAnchorRect } from "../ui/ModalShell";
+import ModalShell, { type ModalAnchorRect } from "#/shared/ui/ModalShell";
+import NoteForm from "#/shared/ui/NoteForm";
 
 interface EditTaskModalProps {
 	task: Task | null;

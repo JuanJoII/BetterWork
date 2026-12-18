@@ -11,7 +11,7 @@ import {
 	Zap,
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import ThemeToggle from "./ThemeToggle";
+import ThemeToggle from "#/shared/ui/ThemeToggle";
 
 export default function Header() {
 	const { isAuthenticated } = useConvexAuth();

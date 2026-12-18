@@ -6,7 +6,7 @@ import {
 	waitFor,
 } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { getTodayDateKey } from "../../utils/date";
+import { getTodayDateKey } from "#/shared/lib/date";
 import DailysBoard from "./DailysBoard";
 
 const { mockUseQuery, mockUseMutation, mockSileo } = vi.hoisted(() => ({

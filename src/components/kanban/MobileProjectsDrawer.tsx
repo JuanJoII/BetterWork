@@ -5,7 +5,7 @@ import { useEscapeKey } from "../../shared/hooks";
 import ArcList, { type ArcListItem } from "./ArcList";
 import CreateProjectPopover from "./CreateProjectPopover";
 import ProjectIcon from "./ProjectIcon";
-import SearchBar from "./SearchBar";
+import SearchBar from "#/shared/ui/SearchBar";
 
 interface MobileProjectsDrawerProps {
 	isOpen: boolean;

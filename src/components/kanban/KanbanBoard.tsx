@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import { COLUMNS, type Task, type TaskColumn } from "../../domain/task";
 import { useKanbanData } from "../../hooks/useKanbanData";
-import type { ModalAnchorRect } from "../ui/ModalShell";
+import type { ModalAnchorRect } from "#/shared/ui/ModalShell";
 import { useColumnRevealAnimation } from "./animations/cardEffects";
 import CreateTaskModal from "./CreateTaskModal";
 import EditTaskModal from "./EditTaskModal";

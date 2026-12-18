@@ -2,8 +2,8 @@ import { useEffect, useState } from "react";
 import { cyclePriority, PRIORITY_LABEL } from "../../domain/priority";
 import { type Project, resolveTargetProjectId } from "../../domain/project";
 import type { Task } from "../../domain/task";
-import NoteForm from "../../shared/ui/NoteForm";
-import ModalShell from "../ui/ModalShell";
+import ModalShell from "#/shared/ui/ModalShell";
+import NoteForm from "#/shared/ui/NoteForm";
 
 interface CreateTaskModalProps {
 	isOpen: boolean;

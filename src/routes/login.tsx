@@ -3,9 +3,9 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useConvexAuth } from "convex/react";
 import { Lock, LogIn, Mail, UserPlus } from "lucide-react";
 import { useEffect, useState } from "react";
-import GradientText from "../components/GradientText";
-import { notify } from "../shared/lib/notify";
-import { useResolvedTheme } from "../utils/theme";
+import GradientText from "#/shared/ui/GradientText";
+import { notify } from "#/shared/lib/notify";
+import { useResolvedTheme } from "#/shared/lib/theme";
 
 export const Route = createFileRoute("/login")({
 	component: LoginPage,

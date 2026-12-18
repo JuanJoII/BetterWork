@@ -1,7 +1,7 @@
 import { Plus, Zap } from "lucide-react";
 import { useState } from "react";
-import NoteForm from "../../shared/ui/NoteForm";
-import ModalShell from "../ui/ModalShell";
+import ModalShell from "#/shared/ui/ModalShell";
+import NoteForm from "#/shared/ui/NoteForm";
 import DailyCard from "./DailyCard";
 import { useDailys } from "./hooks/useDailys";
 

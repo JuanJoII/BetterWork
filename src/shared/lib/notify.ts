@@ -1,5 +1,5 @@
 import { type SileoButton, type SileoOptions, sileo } from "sileo";
-import { getErrorToastTheme, getSuccessToastTheme } from "../../utils/toast";
+import { getErrorToastTheme, getSuccessToastTheme } from "./toast";
 
 type SileoOptionsWithId = SileoOptions & { id?: string };
 

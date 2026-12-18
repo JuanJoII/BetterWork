@@ -50,7 +50,7 @@ vi.mock("@tanstack/react-router", () => ({
 	),
 }));
 
-vi.mock("../../utils/audio", () => ({
+vi.mock("#/shared/lib/audio", () => ({
 	playCompletionChime: vi.fn(),
 }));
 

@@ -8,9 +8,9 @@ import {
 	type TaskColumn,
 	type TaskPriority,
 } from "../../../domain/task";
-import { notify } from "../../../shared/lib/notify";
-import { STORAGE_KEYS, writeStorageKey } from "../../../shared/lib/storageKeys";
-import { getTodayDateKey } from "../../../utils/date";
+import { getTodayDateKey } from "#/shared/lib/date";
+import { notify } from "#/shared/lib/notify";
+import { STORAGE_KEYS, writeStorageKey } from "#/shared/lib/storageKeys";
 import { animateCardExit, restoreCardVisual } from "../animations/cardEffects";
 
 interface UseBoardActionsParams {
