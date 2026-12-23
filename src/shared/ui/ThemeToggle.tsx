@@ -1,6 +1,10 @@
-import { Monitor, Moon, Sun } from "lucide";
 import { MorphIcon } from "morphicons/react";
 import { useEffect, useState } from "react";
+import {
+	MONITOR_ICON_NODE,
+	MOON_ICON_NODE,
+	SUN_ICON_NODE,
+} from "#/shared/lib/morphIconNodes";
 import { notifyThemeChange, type ThemeMode } from "#/shared/lib/theme";
 
 function getInitialMode(): ThemeMode {
@@ -74,7 +78,12 @@ export default function ThemeToggle() {
 				? "Tema: Oscuro. Haz clic para cambiar a Automático."
 				: "Tema: Claro. Haz clic para cambiar a Oscuro.";
 
-	const currentIcon = mode === "auto" ? Monitor : mode === "dark" ? Moon : Sun;
+	const currentIcon =
+		mode === "auto"
+			? MONITOR_ICON_NODE
+			: mode === "dark"
+				? MOON_ICON_NODE
+				: SUN_ICON_NODE;
 
 	const iconTintClass =
 		mode === "light"

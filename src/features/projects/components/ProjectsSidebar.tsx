@@ -1,7 +1,3 @@
-import {
-	PanelLeftClose as PanelLeftCloseNode,
-	PanelLeftOpen as PanelLeftOpenNode,
-} from "lucide";
 import { Plus, Trash2 } from "lucide-react";
 import { MorphIcon } from "morphicons/react";
 import { useMemo, useRef, useState } from "react";
@@ -11,6 +7,10 @@ import {
 	type Project,
 } from "#/domain/project";
 import { useLocalStorageState } from "#/shared/hooks";
+import {
+	PANEL_LEFT_CLOSE_ICON_NODE,
+	PANEL_LEFT_OPEN_ICON_NODE,
+} from "#/shared/lib/morphIconNodes";
 import { STORAGE_KEYS } from "#/shared/lib/storageKeys";
 import SearchBar from "#/shared/ui/SearchBar";
 import { useSidebarWheel } from "../hooks/useSidebarWheel";
@@ -192,7 +192,11 @@ export default function ProjectsSidebar({
 						className="flex h-9 w-9 items-center justify-center rounded-full border border-[var(--line)] bg-[var(--surface-strong)]/80 text-[var(--sea-ink-soft)] transition hover:border-amber-500/55 hover:text-amber-700 dark:hover:border-yellow-400/40 dark:hover:text-yellow-300 cursor-pointer shrink-0"
 					>
 						<MorphIcon
-							icon={isCollapsed ? PanelLeftOpenNode : PanelLeftCloseNode}
+							icon={
+								isCollapsed
+									? PANEL_LEFT_OPEN_ICON_NODE
+									: PANEL_LEFT_CLOSE_ICON_NODE
+							}
 							size={16}
 							strokeWidth={2}
 							spring="snappy"
