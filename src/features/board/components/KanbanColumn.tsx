@@ -1,5 +1,5 @@
 import { CheckCircle, Plus } from "lucide-react";
-import { useRef, useState } from "react";
+import { memo, useMemo, useRef, useState } from "react";
 import type { Project } from "#/domain/project";
 import { getColumnConfig, type Task } from "#/domain/task";
 import ShockwaveWrapper from "./ShockwaveWrapper";
@@ -35,7 +35,7 @@ interface KanbanColumnProps {
 	onCompleteTask: (id: string, e: React.MouseEvent) => void;
 }
 
-export default function KanbanColumn({
+const KanbanColumn = memo(function KanbanColumn({
 	column: col,
 	tasks: colTasks,
 	projects,
@@ -59,6 +59,10 @@ export default function KanbanColumn({
 }: KanbanColumnProps) {
 	const [isDragOver, setIsDragOver] = useState(false);
 	const dragDepthRef = useRef(0);
+	const projectById = useMemo(
+		() => new Map(projects.map((p) => [p.id, p])),
+		[projects],
+	);
 
 	const showDropOverlay = isDragOver && isDraggingFromOtherColumn;
 	const columnConfig = getColumnConfig(col.id);
@@ -161,7 +165,9 @@ export default function KanbanColumn({
 			<div className="flex flex-1 flex-col gap-5">
 				{colTasks.length > 0 ? (
 					colTasks.map((task) => {
-						const projectOfTask = projects.find((p) => p.id === task.projectId);
+						const projectOfTask = task.projectId
+							? projectById.get(task.projectId)
+							: undefined;
 
 						return (
 							<ShockwaveWrapper key={task.id} id={task.id}>
@@ -195,4 +201,6 @@ export default function KanbanColumn({
 			</div>
 		</div>
 	);
-}
+});
+
+export default KanbanColumn;

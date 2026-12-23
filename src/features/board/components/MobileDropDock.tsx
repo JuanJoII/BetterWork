@@ -1,12 +1,18 @@
 import { X } from "lucide-react";
+import type { RefObject } from "react";
 import { createPortal } from "react-dom";
 import { getNoteToneStyles } from "#/domain/priority";
 import { COLUMNS, type Task, type TaskColumn } from "#/domain/task";
-import type { DragPoint } from "../hooks/useMobileTaskDrag";
+import {
+	type DragPoint,
+	formatDragGhostTransform,
+} from "../hooks/useMobileTaskDrag";
 
 interface MobileDropDockProps {
 	selectedTask: Task | null;
-	dragPos: DragPoint | null;
+	isDragging: boolean;
+	initialDragPos: DragPoint | null;
+	dragGhostRef: RefObject<HTMLDivElement | null>;
 	hoverColumn: TaskColumn | null;
 	onMoveToColumn: (targetColumn: TaskColumn) => void;
 	onCancel: () => void;
@@ -14,7 +20,9 @@ interface MobileDropDockProps {
 
 export default function MobileDropDock({
 	selectedTask,
-	dragPos,
+	isDragging,
+	initialDragPos,
+	dragGhostRef,
 	hoverColumn,
 	onMoveToColumn,
 	onCancel,
@@ -68,14 +76,19 @@ export default function MobileDropDock({
 				</div>
 			</section>
 
-			{dragPos && (
+			{isDragging && initialDragPos && (
 				<div
+					ref={dragGhostRef}
 					aria-hidden="true"
 					style={{
 						position: "fixed",
-						left: `${dragPos.x}px`,
-						top: `${dragPos.y}px`,
-						transform: "translate(-50%, -50%) rotate(-2deg) scale(1.04)",
+						left: 0,
+						top: 0,
+						transform: formatDragGhostTransform(
+							initialDragPos.x,
+							initialDragPos.y,
+						),
+						willChange: "transform",
 					}}
 					className={`pointer-events-none z-[65] w-56 rounded-2xl border px-3.5 py-2.5 shadow-2xl opacity-90 ${tone.card}`}
 				>

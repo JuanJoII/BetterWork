@@ -7,32 +7,50 @@ export interface DragPoint {
 	y: number;
 }
 
+interface DropZoneBounds {
+	column: TaskColumn;
+	left: number;
+	right: number;
+	top: number;
+	bottom: number;
+}
+
+export function formatDragGhostTransform(x: number, y: number): string {
+	return `translate3d(${x}px, ${y}px, 0) translate(-50%, -50%) rotate(-2deg) scale(1.04)`;
+}
+
 export function useMobileTaskDrag(
 	tasks: Task[],
-	onMoveTaskToColumn: (taskId: string, targetColumn: TaskColumn) => Promise<void>,
+	onMoveTaskToColumn: (
+		taskId: string,
+		targetColumn: TaskColumn,
+	) => Promise<void>,
 ) {
 	const [activeMobileColumn, setActiveMobileColumn] =
 		useState<TaskColumn>("pendiente");
 	const [selectedMobileTask, setSelectedMobileTask] = useState<Task | null>(
 		null,
 	);
-	const [mobileDragPos, setMobileDragPos] = useState<DragPoint | null>(null);
+	const [isMobileDragging, setIsMobileDragging] = useState(false);
 	const [touchHoverColumn, setTouchHoverColumn] = useState<TaskColumn | null>(
 		null,
 	);
 
 	const carouselRef = useRef<HTMLElement>(null);
+	const dragGhostRef = useRef<HTMLDivElement>(null);
+	const initialDragPosRef = useRef<DragPoint | null>(null);
 	const programmaticScrollTimerRef = useRef<number | null>(null);
+	const scrollRafRef = useRef<number | null>(null);
 	const isProgrammaticScrollRef = useRef(false);
+	const activeMobileColumnRef = useRef<TaskColumn>(activeMobileColumn);
+	activeMobileColumnRef.current = activeMobileColumn;
 	const touchHoverColumnRef = useRef<TaskColumn | null>(null);
 	touchHoverColumnRef.current = touchHoverColumn;
 
-	const isMobileDragging =
-		selectedMobileTask !== null && mobileDragPos !== null;
-
 	const clearSelection = useCallback(() => {
 		setSelectedMobileTask(null);
-		setMobileDragPos(null);
+		setIsMobileDragging(false);
+		initialDragPosRef.current = null;
 		setTouchHoverColumn(null);
 	}, []);
 
@@ -49,11 +67,14 @@ export function useMobileTaskDrag(
 
 	useEscapeKey(selectedMobileTask !== null, clearSelection);
 
-	// Clean up scroll timer on unmount
+	// Clean up timers and rAF callbacks on unmount
 	useEffect(() => {
 		return () => {
 			if (programmaticScrollTimerRef.current !== null) {
 				window.clearTimeout(programmaticScrollTimerRef.current);
+			}
+			if (scrollRafRef.current !== null) {
+				window.cancelAnimationFrame(scrollRafRef.current);
 			}
 		};
 	}, []);
@@ -87,22 +108,28 @@ export function useMobileTaskDrag(
 		[clearSelection, scrollToMobileColumn],
 	);
 
-	const handleCarouselScroll = () => {
-		if (isProgrammaticScrollRef.current) return;
-		const el = carouselRef.current;
-		if (!el || el.clientWidth <= 0) return;
-		// Only sync when in horizontal carousel layout (< md)
-		if (el.scrollWidth <= el.clientWidth + 8) return;
-		const idx = Math.min(
-			COLUMNS.length - 1,
-			Math.max(0, Math.round(el.scrollLeft / el.clientWidth)),
-		);
-		const colId = COLUMNS[idx]?.id;
-		if (colId && colId !== activeMobileColumn) {
-			setActiveMobileColumn(colId);
-			clearSelection();
+	const handleCarouselScroll = useCallback(() => {
+		if (isProgrammaticScrollRef.current || scrollRafRef.current !== null) {
+			return;
 		}
-	};
+		scrollRafRef.current = window.requestAnimationFrame(() => {
+			scrollRafRef.current = null;
+			if (isProgrammaticScrollRef.current) return;
+			const el = carouselRef.current;
+			if (!el || el.clientWidth <= 0) return;
+			// Only sync when in horizontal carousel layout (< md)
+			if (el.scrollWidth <= el.clientWidth + 8) return;
+			const idx = Math.min(
+				COLUMNS.length - 1,
+				Math.max(0, Math.round(el.scrollLeft / el.clientWidth)),
+			);
+			const colId = COLUMNS[idx]?.id;
+			if (colId && colId !== activeMobileColumnRef.current) {
+				setActiveMobileColumn(colId);
+				clearSelection();
+			}
+		});
+	}, [clearSelection]);
 
 	const moveSelectedToColumn = useCallback(
 		(targetColumn: TaskColumn) => {
@@ -130,57 +157,99 @@ export function useMobileTaskDrag(
 
 	const toggleSelectTask = useCallback((task: Task) => {
 		setSelectedMobileTask((prev) => (prev?.id === task.id ? null : task));
-		setMobileDragPos(null);
+		setIsMobileDragging(false);
+		initialDragPosRef.current = null;
 		setTouchHoverColumn(null);
 	}, []);
 
 	const startMobileDrag = useCallback((task: Task, x: number, y: number) => {
+		initialDragPosRef.current = { x, y };
 		setSelectedMobileTask(task);
-		setMobileDragPos({ x, y });
+		setIsMobileDragging(true);
 		setTouchHoverColumn(null);
 	}, []);
 
 	// Track calm drag of the already-focused mobile note into the bottom Drop Dock
+	// Moves the ghost via ref transform inside rAF (0 React re-renders per pixel)
 	useEffect(() => {
 		if (!isMobileDragging || !selectedMobileTask) return;
 
-		const hitTestColumn = (x: number, y: number): TaskColumn | null => {
-			const zones = document.querySelectorAll<HTMLElement>(
+		let cachedZones: DropZoneBounds[] = [];
+		const readDropZones = (): DropZoneBounds[] => {
+			const nodes = document.querySelectorAll<HTMLElement>(
 				"[data-mobile-drop-column]",
 			);
-			for (const zone of zones) {
-				const rect = zone.getBoundingClientRect();
+			const zones: DropZoneBounds[] = [];
+			for (const node of nodes) {
+				const col = node.dataset.mobileDropColumn as TaskColumn | undefined;
+				if (!col) continue;
+				const rect = node.getBoundingClientRect();
+				zones.push({
+					column: col,
+					left: rect.left,
+					right: rect.right,
+					top: rect.top,
+					bottom: rect.bottom,
+				});
+			}
+			return zones;
+		};
+
+		cachedZones = readDropZones();
+
+		const hitTestColumn = (x: number, y: number): TaskColumn | null => {
+			if (cachedZones.length === 0) {
+				cachedZones = readDropZones();
+			}
+			for (const zone of cachedZones) {
 				if (
-					x >= rect.left &&
-					x <= rect.right &&
-					y >= rect.top &&
-					y <= rect.bottom
+					x >= zone.left &&
+					x <= zone.right &&
+					y >= zone.top &&
+					y <= zone.bottom
 				) {
-					return zone.dataset.mobileDropColumn as TaskColumn;
+					return zone.column;
 				}
 			}
 			return null;
 		};
 
-		const updatePointer = (x: number, y: number) => {
-			setMobileDragPos({ x, y });
-			setTouchHoverColumn(hitTestColumn(x, y));
+		let pendingPoint: DragPoint | null = null;
+		let dragRafId: number | null = null;
+
+		const flushPointerUpdate = () => {
+			dragRafId = null;
+			if (!pendingPoint) return;
+			const { x, y } = pendingPoint;
+			pendingPoint = null;
+
+			if (dragGhostRef.current) {
+				dragGhostRef.current.style.transform = formatDragGhostTransform(x, y);
+			}
+
+			const hovered = hitTestColumn(x, y);
+			if (hovered !== touchHoverColumnRef.current) {
+				touchHoverColumnRef.current = hovered;
+				setTouchHoverColumn(hovered);
+			}
 		};
 
 		const handlePointerMove = (e: PointerEvent) => {
-			updatePointer(e.clientX, e.clientY);
+			pendingPoint = { x: e.clientX, y: e.clientY };
+			if (dragRafId === null) {
+				dragRafId = window.requestAnimationFrame(flushPointerUpdate);
+			}
 		};
 
+		// Keep touchmove solely to block native page scrolling without duplicating coordinate updates
 		const handleTouchMove = (e: TouchEvent) => {
 			e.preventDefault();
-			const touch = e.touches[0];
-			if (!touch) return;
-			updatePointer(touch.clientX, touch.clientY);
 		};
 
 		const finishDrag = () => {
 			const targetCol = touchHoverColumnRef.current;
-			setMobileDragPos(null);
+			setIsMobileDragging(false);
+			initialDragPosRef.current = null;
 			setTouchHoverColumn(null);
 
 			if (targetCol && targetCol !== selectedMobileTask.column) {
@@ -189,16 +258,22 @@ export function useMobileTaskDrag(
 		};
 
 		const cancelDrag = () => {
-			setMobileDragPos(null);
+			setIsMobileDragging(false);
+			initialDragPosRef.current = null;
 			setTouchHoverColumn(null);
 		};
 
-		window.addEventListener("pointermove", handlePointerMove);
+		window.addEventListener("pointermove", handlePointerMove, {
+			passive: true,
+		});
 		window.addEventListener("touchmove", handleTouchMove, { passive: false });
 		window.addEventListener("pointerup", finishDrag);
 		window.addEventListener("pointercancel", cancelDrag);
 
 		return () => {
+			if (dragRafId !== null) {
+				window.cancelAnimationFrame(dragRafId);
+			}
 			window.removeEventListener("pointermove", handlePointerMove);
 			window.removeEventListener("touchmove", handleTouchMove);
 			window.removeEventListener("pointerup", finishDrag);
@@ -208,9 +283,10 @@ export function useMobileTaskDrag(
 
 	return {
 		carouselRef,
+		dragGhostRef,
+		initialDragPos: initialDragPosRef.current,
 		activeMobileColumn,
 		selectedMobileTask,
-		mobileDragPos,
 		touchHoverColumn,
 		isMobileDragging,
 		clearSelection,
