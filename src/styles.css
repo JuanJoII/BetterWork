@@ -311,10 +311,33 @@ a {
   will-change: transform;
 }
 
+@keyframes gradient-text-x {
+  0% {
+    background-position: 0% 50%;
+  }
+  100% {
+    background-position: 100% 50%;
+  }
+}
+
+@keyframes gradient-text-y {
+  0% {
+    background-position: 50% 0%;
+  }
+  100% {
+    background-position: 50% 100%;
+  }
+}
+
+.gradient-text-pause-on-hover:hover .gradient-text-animated {
+  animation-play-state: paused;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .liquid-orb-a,
   .liquid-orb-b,
-  .liquid-orb-c {
+  .liquid-orb-c,
+  .gradient-text-animated {
     animation: none;
   }
 }
