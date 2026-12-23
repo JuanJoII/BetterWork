@@ -192,12 +192,14 @@ describe("useBoardActions", () => {
 				projectId: "p1",
 			});
 		});
-		expect(mockSileo.success).toHaveBeenCalledWith(
-			expect.objectContaining({
-				title: "¡Nota Creada!",
-				description: expect.stringContaining("En Proceso"),
-			}),
-		);
+		await waitFor(() => {
+			expect(mockSileo.success).toHaveBeenCalledWith(
+				expect.objectContaining({
+					title: "¡Nota Creada!",
+					description: expect.stringContaining("En Proceso"),
+				}),
+			);
+		});
 	});
 
 	it("asks confirmation before deleting a project and resets selection to all", async () => {
@@ -211,7 +213,9 @@ describe("useBoardActions", () => {
 		);
 
 		fireEvent.click(screen.getByText("delete-project"));
-		expect(mockSileo.error).toHaveBeenCalledTimes(1);
+		await waitFor(() => {
+			expect(mockSileo.error).toHaveBeenCalledTimes(1);
+		});
 		expect(removeProjectMutation).not.toHaveBeenCalled();
 
 		const toastArgs = (mockSileo.error.mock.calls[0] as unknown[])[0] as {

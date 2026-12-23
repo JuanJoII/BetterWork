@@ -99,8 +99,10 @@ describe("DailysBoard", () => {
 			});
 		});
 
-		expect(mockSileo.success).toHaveBeenCalledWith(
-			expect.objectContaining({ title: "¡Daily Añadido!" }),
-		);
+		await waitFor(() => {
+			expect(mockSileo.success).toHaveBeenCalledWith(
+				expect.objectContaining({ title: "¡Daily Añadido!" }),
+			);
+		});
 	});
 });

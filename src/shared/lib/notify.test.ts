@@ -18,43 +18,47 @@ describe("notify", () => {
 		vi.clearAllMocks();
 	});
 
-	it("applies the success toast theme and forwards options to sileo.success", () => {
+	it("applies the success toast theme and forwards options to sileo.success", async () => {
 		notify.success({
 			title: "¡Nota Creada!",
 			description: "Guardada correctamente",
 		});
 
-		expect(mockSileo.success).toHaveBeenCalledWith(
-			expect.objectContaining({
-				title: "¡Nota Creada!",
-				description: "Guardada correctamente",
-				fill: expect.any(String),
-				styles: expect.objectContaining({
-					title: expect.stringContaining("bw-toast-title-success"),
+		await vi.waitFor(() => {
+			expect(mockSileo.success).toHaveBeenCalledWith(
+				expect.objectContaining({
+					title: "¡Nota Creada!",
+					description: "Guardada correctamente",
+					fill: expect.any(String),
+					styles: expect.objectContaining({
+						title: expect.stringContaining("bw-toast-title-success"),
+					}),
 				}),
-			}),
-		);
+			);
+		});
 	});
 
-	it("applies the error toast theme and forwards options to sileo.error", () => {
+	it("applies the error toast theme and forwards options to sileo.error", async () => {
 		notify.error({
 			title: "Error",
 			description: "Algo falló",
 		});
 
-		expect(mockSileo.error).toHaveBeenCalledWith(
-			expect.objectContaining({
-				title: "Error",
-				description: "Algo falló",
-				fill: expect.any(String),
-				styles: expect.objectContaining({
-					title: expect.stringContaining("bw-toast-title-error"),
+		await vi.waitFor(() => {
+			expect(mockSileo.error).toHaveBeenCalledWith(
+				expect.objectContaining({
+					title: "Error",
+					description: "Algo falló",
+					fill: expect.any(String),
+					styles: expect.objectContaining({
+						title: expect.stringContaining("bw-toast-title-error"),
+					}),
 				}),
-			}),
-		);
+			);
+		});
 	});
 
-	it("dismisses confirmation toast before invoking onConfirm", () => {
+	it("dismisses confirmation toast before invoking onConfirm", async () => {
 		const onConfirm = vi.fn();
 
 		notify.confirmDestructive({
@@ -65,7 +69,9 @@ describe("notify", () => {
 			onConfirm,
 		});
 
-		expect(mockSileo.error).toHaveBeenCalledTimes(1);
+		await vi.waitFor(() => {
+			expect(mockSileo.error).toHaveBeenCalledTimes(1);
+		});
 		const passedOpts = (mockSileo.error.mock.calls[0] as unknown[])[0] as {
 			id: string;
 			button: { title: string; onClick: () => void };
@@ -74,7 +80,9 @@ describe("notify", () => {
 		expect(passedOpts.button.title).toBe("Eliminar");
 
 		passedOpts.button.onClick();
-		expect(mockSileo.dismiss).toHaveBeenCalledWith("delete-task-1");
+		await vi.waitFor(() => {
+			expect(mockSileo.dismiss).toHaveBeenCalledWith("delete-task-1");
+		});
 		expect(onConfirm).toHaveBeenCalledTimes(1);
 	});
 });
