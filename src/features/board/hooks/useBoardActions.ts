@@ -1,5 +1,5 @@
 import { useNavigate } from "@tanstack/react-router";
-import { useCallback } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import {
 	COLUMN_LABEL,
 	getAdjacentColumn,
@@ -67,6 +67,17 @@ export function useBoardActions({
 	removeProjectMutation,
 }: UseBoardActionsParams) {
 	const navigate = useNavigate();
+	const pendingTimersRef = useRef<Set<number>>(new Set());
+
+	useEffect(() => {
+		const timers = pendingTimersRef.current;
+		return () => {
+			for (const timerId of timers) {
+				window.clearTimeout(timerId);
+			}
+			timers.clear();
+		};
+	}, []);
 
 	const moveTaskToColumn = useCallback(
 		async (taskId: string, targetColumn: TaskColumn) => {
@@ -202,7 +213,8 @@ export function useBoardActions({
 		});
 
 		// 2. Trigger exit animation, shockwave, and confetti shortly after toast appears
-		window.setTimeout(() => {
+		const timerId = window.setTimeout(() => {
+			pendingTimersRef.current.delete(timerId);
 			if (undoRequested) {
 				restoreCardVisual(clickedCard);
 				return;
@@ -213,6 +225,7 @@ export function useBoardActions({
 				shouldAbort: () => undoRequested,
 			});
 		}, 30);
+		pendingTimersRef.current.add(timerId);
 	};
 
 	const createTask = async (
@@ -318,8 +331,7 @@ export function useBoardActions({
 						console.error("Error deleting project:", e);
 						notify.error({
 							title: "Error al eliminar",
-							description:
-								"No se pudo eliminar el proyecto. Intenta de nuevo.",
+							description: "No se pudo eliminar el proyecto. Intenta de nuevo.",
 						});
 					});
 			},

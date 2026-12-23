@@ -48,7 +48,7 @@ export default function Header() {
 			<header className="sticky top-3 md:top-4 z-50 mx-auto w-[calc(100%-1.5rem)] sm:w-[calc(100%-2rem)] max-w-6xl">
 				<nav
 					aria-label="Navegación principal"
-					className="relative flex items-center justify-between gap-x-3 py-2.5 px-4 sm:px-6 rounded-full border border-(--line) bg-white/85 dark:bg-slate-900/70 backdrop-blur-md shadow-lg shadow-slate-900/5 dark:shadow-xl dark:shadow-black/25"
+					className="relative flex items-center justify-between gap-x-3 py-2.5 px-4 sm:px-6 rounded-full border border-(--line) bg-white/95 dark:bg-slate-900/95 md:bg-white/85 md:dark:bg-slate-900/75 md:backdrop-blur-sm shadow-lg shadow-slate-900/5 dark:shadow-xl dark:shadow-black/25"
 				>
 					<h1 className="m-0 shrink-0 text-base font-black tracking-tight">
 						<Link
@@ -100,7 +100,7 @@ export default function Header() {
 							</button>
 
 							{showGuide && (
-								<div className="absolute right-0 mt-2 w-[min(20rem,calc(100vw-2rem))] z-100 rounded-2xl border border-(--line) bg-(--surface-strong) p-5 shadow-xl backdrop-blur-md animate-in fade-in slide-in-from-top-2 duration-200">
+								<div className="absolute right-0 mt-2 w-[min(20rem,calc(100vw-2rem))] z-100 rounded-2xl border border-(--line) bg-white/98 dark:bg-slate-950/96 p-5 shadow-xl animate-in fade-in slide-in-from-top-2 duration-200">
 									<div className="flex items-center justify-between border-b border-(--line) pb-2 mb-3">
 										<div className="flex items-center gap-1.5 text-(--sea-ink)">
 											<Compass className="h-4 w-4 text-(--lagoon)" />
@@ -161,7 +161,7 @@ export default function Header() {
 			{isAuthenticated && (
 				<nav
 					aria-label="Navegación móvil"
-					className="md:hidden fixed bottom-3 inset-x-3 z-40 mx-auto max-w-sm rounded-2xl border border-(--line) bg-white/90 dark:bg-slate-900/85 p-1.5 backdrop-blur-xl shadow-lg shadow-slate-900/10 dark:shadow-2xl dark:shadow-black/45"
+					className="md:hidden fixed bottom-3 inset-x-3 z-40 mx-auto max-w-sm rounded-2xl border border-(--line) bg-white/96 dark:bg-slate-900/95 p-1.5 shadow-lg shadow-slate-900/10 dark:shadow-2xl dark:shadow-black/45"
 				>
 					<div className="grid grid-cols-3 gap-1">
 						<Link

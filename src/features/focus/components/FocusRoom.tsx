@@ -71,17 +71,34 @@ export default function FocusRoom({ initialTaskId }: FocusRoomProps) {
 		onSessionComplete: handleSessionComplete,
 	});
 
+	const {
+		clockMode,
+		timerDuration,
+		secondsRemaining,
+		elapsedSeconds,
+		timerRunning,
+		completedSessions,
+		totalFocusedSeconds,
+		changeClockMode,
+		changeDuration,
+		toggleRunning,
+		stopRunning,
+		resetClock,
+		resetForTaskSwitch,
+		finishSession,
+	} = timer;
+
 	// Apply explicit ?task=<id> route search param once per param change
 	useEffect(() => {
 		if (
 			initialTaskId &&
 			appliedInitialTaskRef.current !== initialTaskId &&
-			!timer.timerRunning
+			!timerRunning
 		) {
 			appliedInitialTaskRef.current = initialTaskId;
 			setActiveTaskId(initialTaskId);
 		}
-	}, [initialTaskId, setActiveTaskId, timer.timerRunning]);
+	}, [initialTaskId, setActiveTaskId, timerRunning]);
 
 	// Filter tasks for left drawer
 	const filteredTasks = useMemo(() => {
@@ -108,74 +125,108 @@ export default function FocusRoom({ initialTaskId }: FocusRoomProps) {
 		});
 	}, [tasks, projects, searchQuery, selectedProjectId, statusFilter]);
 
-	const loadTaskIntoTimer = async (taskId: string) => {
-		if (!taskId || timer.timerRunning) return;
-		const targetTask = tasks.find((t) => t.id === taskId);
-		if (!targetTask) return;
+	const loadTaskIntoTimer = useCallback(
+		async (taskId: string) => {
+			if (!taskId || timerRunning) return;
+			const targetTask = tasks.find((t) => t.id === taskId);
+			if (!targetTask) return;
 
-		setActiveTaskId(targetTask.id);
-		timer.resetForTaskSwitch();
+			setActiveTaskId(targetTask.id);
+			resetForTaskSwitch();
+			setDraggingTaskId(null);
+
+			if (targetTask.column === "pendiente") {
+				try {
+					await updateColumnMutation({
+						id: targetTask.id as Id<"tasks">,
+						column: "en-proceso",
+					});
+				} catch (e) {
+					console.error("Error moving task to en-proceso:", e);
+				}
+			}
+
+			notify.success({
+				title: "Tarea cargada en Focus",
+				description:
+					clockMode === "stopwatch"
+						? `"${targetTask.title}" está lista en el cronómetro.`
+						: `"${targetTask.title}" está lista en el temporizador.`,
+			});
+
+			if (typeof window !== "undefined" && window.innerWidth < 1024) {
+				window.scrollTo({ top: 0, behavior: "smooth" });
+			}
+		},
+		[
+			timerRunning,
+			tasks,
+			setActiveTaskId,
+			resetForTaskSwitch,
+			updateColumnMutation,
+			clockMode,
+		],
+	);
+
+	const handleSelectTask = useCallback(
+		(id: string) => {
+			void loadTaskIntoTimer(id);
+		},
+		[loadTaskIntoTimer],
+	);
+
+	const handleDragEndTask = useCallback(() => {
 		setDraggingTaskId(null);
+	}, []);
 
-		if (targetTask.column === "pendiente") {
+	const handleDropTask = useCallback(
+		(droppedId: string) => {
+			setDraggingTaskId(null);
+			if (timerRunning) return;
+			const targetId = droppedId || draggingTaskId || "";
+			if (targetId) {
+				void loadTaskIntoTimer(targetId);
+			}
+		},
+		[timerRunning, draggingTaskId, loadTaskIntoTimer],
+	);
+
+	const handleClearActiveTask = useCallback(() => {
+		if (timerRunning) return;
+		resetForTaskSwitch();
+		setActiveTaskId("");
+	}, [timerRunning, resetForTaskSwitch, setActiveTaskId]);
+
+	const handleMarkFinished = useCallback(
+		async (task: Task) => {
+			stopRunning();
 			try {
 				await updateColumnMutation({
-					id: targetTask.id as Id<"tasks">,
-					column: "en-proceso",
+					id: task.id as Id<"tasks">,
+					column: "finalizado",
+				});
+				notify.success({
+					title: "Tarea movida a Finalizado",
+					description: `"${task.title}" se actualizó en tu tablero.`,
 				});
 			} catch (e) {
-				console.error("Error moving task to en-proceso:", e);
+				console.error("Error finishing task:", e);
 			}
-		}
+		},
+		[stopRunning, updateColumnMutation],
+	);
 
-		notify.success({
-			title: "Tarea cargada en Focus",
-			description:
-				timer.clockMode === "stopwatch"
-					? `"${targetTask.title}" está lista en el cronómetro.`
-					: `"${targetTask.title}" está lista en el temporizador.`,
-		});
+	const handleMarkFinishedClick = useCallback(
+		(task: Task) => {
+			void handleMarkFinished(task);
+		},
+		[handleMarkFinished],
+	);
 
-		if (typeof window !== "undefined" && window.innerWidth < 1024) {
-			window.scrollTo({ top: 0, behavior: "smooth" });
-		}
-	};
-
-	const handleDropTask = (droppedId: string) => {
+	const handleToggleRunning = useCallback(() => {
 		setDraggingTaskId(null);
-		if (timer.timerRunning) return;
-		const targetId = droppedId || draggingTaskId || "";
-		if (targetId) {
-			void loadTaskIntoTimer(targetId);
-		}
-	};
-
-	const handleClearActiveTask = () => {
-		if (timer.timerRunning) return;
-		timer.resetForTaskSwitch();
-		setActiveTaskId("");
-	};
-
-	const handleMarkFinished = async (task: Task) => {
-		timer.stopRunning();
-		try {
-			await updateColumnMutation({
-				id: task.id as Id<"tasks">,
-				column: "finalizado",
-			});
-			notify.success({
-				title: "Tarea movida a Finalizado",
-				description: `"${task.title}" se actualizó en tu tablero.`,
-			});
-		} catch (e) {
-			console.error("Error finishing task:", e);
-		}
-	};
-
-	const handleToggleRunning = () => {
-		setDraggingTaskId(null);
-		timer.toggleRunning();
-	};
+		toggleRunning();
+	}, [toggleRunning]);
 
 	return (
 		<main
@@ -188,37 +239,37 @@ export default function FocusRoom({ initialTaskId }: FocusRoomProps) {
 					projects={projects}
 					activeTaskId={activeTaskId}
 					draggingTaskId={draggingTaskId}
-					isLocked={timer.timerRunning}
+					isLocked={timerRunning}
 					searchQuery={searchQuery}
 					onSearchChange={setSearchQuery}
 					selectedProjectId={selectedProjectId}
 					onProjectChange={setSelectedProjectId}
 					statusFilter={statusFilter}
 					onStatusFilterChange={setStatusFilter}
-					onSelectTask={(id) => void loadTaskIntoTimer(id)}
+					onSelectTask={handleSelectTask}
 					onDragStartTask={setDraggingTaskId}
-					onDragEndTask={() => setDraggingTaskId(null)}
+					onDragEndTask={handleDragEndTask}
 				/>
 
 				<FocusTimerStage
 					activeTask={activeTask}
 					activeProject={activeProject}
 					isDraggingTask={draggingTaskId !== null}
-					clockMode={timer.clockMode}
-					timerDuration={timer.timerDuration}
-					secondsRemaining={timer.secondsRemaining}
-					elapsedSeconds={timer.elapsedSeconds}
-					timerRunning={timer.timerRunning}
-					completedSessions={timer.completedSessions}
-					totalFocusedSeconds={timer.totalFocusedSeconds}
+					clockMode={clockMode}
+					timerDuration={timerDuration}
+					secondsRemaining={secondsRemaining}
+					elapsedSeconds={elapsedSeconds}
+					timerRunning={timerRunning}
+					completedSessions={completedSessions}
+					totalFocusedSeconds={totalFocusedSeconds}
 					onDropTask={handleDropTask}
 					onClearActiveTask={handleClearActiveTask}
-					onMarkFinished={(task) => void handleMarkFinished(task)}
-					onChangeClockMode={timer.changeClockMode}
-					onChangeDuration={timer.changeDuration}
+					onMarkFinished={handleMarkFinishedClick}
+					onChangeClockMode={changeClockMode}
+					onChangeDuration={changeDuration}
 					onToggleRunning={handleToggleRunning}
-					onResetTimer={timer.resetClock}
-					onFinishSession={timer.finishSession}
+					onResetTimer={resetClock}
+					onFinishSession={finishSession}
 				/>
 			</div>
 		</main>

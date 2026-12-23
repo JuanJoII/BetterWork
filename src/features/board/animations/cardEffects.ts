@@ -1,10 +1,23 @@
 import { useGSAP } from "@gsap/react";
-import confetti from "canvas-confetti";
 import gsap from "gsap";
 import type { RefObject } from "react";
 import { dispatchShockwave } from "../components/ShockwaveWrapper";
 
 gsap.registerPlugin(useGSAP);
+
+type ConfettiModule = typeof import("canvas-confetti");
+type ConfettiFn = ConfettiModule;
+let confettiPromise: Promise<ConfettiFn> | null = null;
+
+function loadConfetti(): Promise<ConfettiFn> {
+	if (!confettiPromise) {
+		confettiPromise = import("canvas-confetti").then((mod) => {
+			const resolved = mod as ConfettiModule & { default?: ConfettiFn };
+			return resolved.default ?? resolved;
+		});
+	}
+	return confettiPromise;
+}
 
 export function useColumnRevealAnimation(
 	boardRef: RefObject<HTMLDivElement | null>,
@@ -26,17 +39,17 @@ export function useColumnRevealAnimation(
 					{
 						autoAlpha: 0,
 						y: -18,
-						clipPath: "inset(0% 0% 100% 0% round 1.5rem)",
+						scale: 0.985,
 					},
 					{
 						autoAlpha: 1,
 						y: 0,
-						clipPath: "inset(0% 0% 0% 0% round 1.5rem)",
-						duration: 0.55,
-						stagger: 0.08,
+						scale: 1,
+						duration: 0.48,
+						stagger: 0.07,
 						ease: "power3.out",
 						overwrite: "auto",
-						clearProps: "clipPath,transform,opacity,visibility",
+						clearProps: "transform,opacity,visibility",
 					},
 				);
 			});
@@ -90,19 +103,27 @@ export function animateCardExit(
 		dispatchShockwave(centerX, centerY, taskId);
 
 		if (withConfetti && typeof window !== "undefined") {
-			confetti({
-				particleCount: 45,
-				spread: 70,
-				origin: {
-					x: centerX / window.innerWidth,
-					y: centerY / window.innerHeight,
-				},
-				colors: ["#39fc23", "#a78bfa", "#3b82f6", "#f59e0b", "#ec4899"],
-				ticks: 180,
-				gravity: 1.1,
-				scalar: 0.85,
-				disableForReducedMotion: true,
-			});
+			const origin = {
+				x: centerX / window.innerWidth,
+				y: centerY / window.innerHeight,
+			};
+			void loadConfetti()
+				.then((confetti) => {
+					if (shouldAbort?.()) return;
+					confetti({
+						particleCount: 45,
+						spread: 70,
+						origin,
+						colors: ["#39fc23", "#a78bfa", "#3b82f6", "#f59e0b", "#ec4899"],
+						ticks: 180,
+						gravity: 1.1,
+						scalar: 0.85,
+						disableForReducedMotion: true,
+					});
+				})
+				.catch((err) => {
+					console.error("Failed to load canvas-confetti:", err);
+				});
 		}
 	}, 80);
 }

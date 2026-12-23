@@ -1,5 +1,5 @@
 import { Target } from "lucide-react";
-import { useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import type { Project } from "#/domain/project";
 import type { Task } from "#/domain/task";
 import { useResolvedTheme } from "#/shared/lib/theme";
@@ -104,10 +104,15 @@ export default function FocusTimerStage({
 		? `Focus en ${activeTask.title}`
 		: "Focus en ...";
 
-	const gradientColors =
-		resolvedTheme === "light"
-			? ["#b45309", "#7e22ce", "#db2777", "#d97706"]
-			: ["#fde047", "#c084fc", "#ec4899", "#facc15"];
+	const gradientColors = useMemo(
+		() =>
+			resolvedTheme === "light"
+				? ["#b45309", "#7e22ce", "#db2777", "#d97706"]
+				: ["#fde047", "#c084fc", "#ec4899", "#facc15"],
+		[resolvedTheme],
+	);
+
+	const canFinishSession = !isStopwatch || elapsedSeconds > 0;
 
 	return (
 		<section
@@ -117,7 +122,7 @@ export default function FocusTimerStage({
 			onDragOver={handleDragOver}
 			onDragLeave={handleDragLeave}
 			onDrop={handleDrop}
-			className={`relative flex flex-1 min-w-0 w-full flex-col justify-between overflow-hidden rounded-3xl border bg-white/65 dark:bg-slate-950/30 p-4 sm:p-8 lg:min-h-[min(calc(100vh-9.5rem),60rem)] backdrop-blur-2xl backdrop-saturate-150 transition-[border-color,box-shadow] duration-300 ${
+			className={`relative flex flex-1 min-w-0 w-full flex-col justify-between overflow-hidden rounded-3xl border bg-white/90 dark:bg-slate-950/80 p-4 sm:p-8 lg:min-h-[min(calc(100vh-9.5rem),60rem)] transition-[border-color,box-shadow] duration-300 ${
 				showDragOver
 					? "border-amber-500/85 dark:border-yellow-400/90 shadow-[0_0_0_2px_rgba(245,158,11,0.28),0_20px_60px_rgba(245,158,11,0.16)] dark:shadow-[0_0_0_2px_rgba(250,204,21,0.35),0_24px_70px_rgba(250,204,21,0.18)]"
 					: showDraggingHint
@@ -128,7 +133,7 @@ export default function FocusTimerStage({
 			<LiquidGlassBackground />
 
 			{showDragOver && (
-				<div className="pointer-events-none absolute inset-4 z-30 flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-amber-500/75 dark:border-yellow-400/80 bg-white/80 dark:bg-slate-950/70 backdrop-blur-md">
+				<div className="pointer-events-none absolute inset-4 z-30 flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-amber-500/75 dark:border-yellow-400/80 bg-white/92 dark:bg-slate-950/88">
 					<div className="mb-4 flex h-18 w-18 items-center justify-center rounded-full border border-amber-500/45 bg-amber-400/20 text-amber-700 dark:border-yellow-400/50 dark:bg-yellow-400/15 dark:text-yellow-300 shadow-[0_0_24px_rgba(245,158,11,0.2)] dark:shadow-[0_0_32px_rgba(250,204,21,0.3)]">
 						<Target className="h-9 w-9" />
 					</div>
@@ -179,7 +184,7 @@ export default function FocusTimerStage({
 						<FocusClockControls
 							clockMode={clockMode}
 							timerDuration={timerDuration}
-							elapsedSeconds={elapsedSeconds}
+							canFinishSession={canFinishSession}
 							timerRunning={timerRunning}
 							hasProgress={hasProgress}
 							onChangeDuration={onChangeDuration}

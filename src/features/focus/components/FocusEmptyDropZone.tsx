@@ -2,7 +2,7 @@ import { Target } from "lucide-react";
 
 export default function FocusEmptyDropZone() {
 	return (
-		<div className="flex w-full max-w-md flex-col items-center justify-center rounded-3xl border border-dashed border-slate-900/15 bg-white/55 dark:border-white/20 dark:bg-white/[0.03] px-5 py-10 sm:px-8 sm:py-14 text-center backdrop-blur-md shadow-[inset_0_1px_1px_rgba(255,255,255,0.85)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.12)]">
+		<div className="flex w-full max-w-md flex-col items-center justify-center rounded-3xl border border-dashed border-slate-900/15 bg-white/80 dark:border-white/20 dark:bg-slate-950/55 px-5 py-10 sm:px-8 sm:py-14 text-center shadow-[inset_0_1px_1px_rgba(255,255,255,0.85)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.12)]">
 			<div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border border-amber-500/40 bg-amber-400/18 text-amber-700 shadow-[0_0_20px_rgba(245,158,11,0.14)] dark:border-yellow-400/35 dark:bg-yellow-400/12 dark:text-yellow-300 dark:shadow-[0_0_24px_rgba(250,204,21,0.15)]">
 				<Target className="h-7 w-7" />
 			</div>

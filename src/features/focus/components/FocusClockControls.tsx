@@ -1,11 +1,11 @@
 import { Check, Pause, Play, Plus, RotateCcw, X } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { memo, useEffect, useRef, useState } from "react";
 import { DURATION_PRESETS, type FocusClockMode } from "../formatFocusTime";
 
 interface FocusClockControlsProps {
 	clockMode: FocusClockMode;
 	timerDuration: number;
-	elapsedSeconds: number;
+	canFinishSession: boolean;
 	timerRunning: boolean;
 	hasProgress: boolean;
 	onChangeDuration: (minutes: number) => void;
@@ -14,10 +14,10 @@ interface FocusClockControlsProps {
 	onFinishSession: () => void;
 }
 
-export default function FocusClockControls({
+const FocusClockControls = memo(function FocusClockControls({
 	clockMode,
 	timerDuration,
-	elapsedSeconds,
+	canFinishSession,
 	timerRunning,
 	hasProgress,
 	onChangeDuration,
@@ -64,7 +64,7 @@ export default function FocusClockControls({
 	return (
 		<div className="flex w-full flex-col items-center gap-4">
 			{!isStopwatch && (
-				<div className="flex flex-wrap items-center justify-center gap-1 rounded-full border border-slate-900/10 bg-white/80 dark:border-white/12 dark:bg-slate-950/50 p-1 backdrop-blur-md shadow-xs">
+				<div className="flex flex-wrap items-center justify-center gap-1 rounded-full border border-slate-900/10 bg-white/95 dark:border-white/12 dark:bg-slate-950/80 p-1 shadow-xs">
 					{DURATION_PRESETS.map((mins) => (
 						<button
 							key={mins}
@@ -174,7 +174,7 @@ export default function FocusClockControls({
 				<button
 					type="button"
 					onClick={onResetTimer}
-					className="flex h-11 w-11 items-center justify-center rounded-full border border-slate-900/12 bg-white/80 text-[var(--sea-ink-soft)] hover:border-amber-500/60 hover:bg-white hover:text-[var(--sea-ink)] dark:border-white/15 dark:bg-white/5 dark:hover:border-yellow-400/45 dark:hover:bg-white/10 transition-colors cursor-pointer backdrop-blur-md"
+					className="flex h-11 w-11 items-center justify-center rounded-full border border-slate-900/12 bg-white/95 text-[var(--sea-ink-soft)] hover:border-amber-500/60 hover:bg-white hover:text-[var(--sea-ink)] dark:border-white/15 dark:bg-slate-900/80 dark:hover:border-yellow-400/45 dark:hover:bg-slate-800/90 transition-colors cursor-pointer"
 					title={isStopwatch ? "Reiniciar cronómetro" : "Reiniciar"}
 					aria-label={
 						isStopwatch ? "Reiniciar cronómetro" : "Reiniciar temporizador"
@@ -186,8 +186,8 @@ export default function FocusClockControls({
 				<button
 					type="button"
 					onClick={onFinishSession}
-					disabled={isStopwatch && elapsedSeconds === 0}
-					className="flex h-11 w-11 items-center justify-center rounded-full border border-slate-900/12 bg-white/80 text-[var(--sea-ink-soft)] hover:border-emerald-500/60 hover:bg-emerald-500/12 hover:text-emerald-700 dark:border-white/15 dark:bg-white/5 dark:hover:border-emerald-400/50 dark:hover:bg-emerald-500/15 dark:hover:text-emerald-300 transition-colors cursor-pointer backdrop-blur-md disabled:opacity-40 disabled:cursor-not-allowed"
+					disabled={!canFinishSession}
+					className="flex h-11 w-11 items-center justify-center rounded-full border border-slate-900/12 bg-white/95 text-[var(--sea-ink-soft)] hover:border-emerald-500/60 hover:bg-emerald-500/12 hover:text-emerald-700 dark:border-white/15 dark:bg-slate-900/80 dark:hover:border-emerald-400/50 dark:hover:bg-emerald-500/15 dark:hover:text-emerald-300 transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
 					title="Finalizar y registrar sesión"
 					aria-label="Finalizar sesión ahora"
 				>
@@ -196,4 +196,6 @@ export default function FocusClockControls({
 			</div>
 		</div>
 	);
-}
+});
+
+export default FocusClockControls;

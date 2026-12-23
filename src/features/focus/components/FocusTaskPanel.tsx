@@ -1,4 +1,5 @@
 import { CheckCircle } from "lucide-react";
+import { memo, useMemo } from "react";
 import type { Project } from "#/domain/project";
 import type { Task } from "#/domain/task";
 import SearchBar from "#/shared/ui/SearchBar";
@@ -28,7 +29,7 @@ interface FocusTaskPanelProps {
 	onDragEndTask: () => void;
 }
 
-export default function FocusTaskPanel({
+const FocusTaskPanel = memo(function FocusTaskPanel({
 	tasks,
 	projects,
 	activeTaskId,
@@ -44,13 +45,18 @@ export default function FocusTaskPanel({
 	onDragStartTask,
 	onDragEndTask,
 }: FocusTaskPanelProps) {
+	const projectById = useMemo(
+		() => new Map(projects.map((p) => [p.id, p])),
+		[projects],
+	);
+
 	const activeFilterCount =
 		(selectedProjectId !== "all" ? 1 : 0) + (statusFilter !== "active" ? 1 : 0);
 
 	const selectedProject =
 		selectedProjectId === "all"
 			? null
-			: (projects.find((p) => p.id === selectedProjectId) ?? null);
+			: (projectById.get(selectedProjectId) ?? null);
 
 	const clearFilters = () => {
 		onProjectChange("all");
@@ -62,7 +68,7 @@ export default function FocusTaskPanel({
 			id="focus-task-panel"
 			data-focus-panel
 			aria-label="Panel de tareas para Focus"
-			className="flex flex-col rounded-3xl border border-(--line) bg-(--surface-strong)/75 backdrop-blur-sm p-4 sm:p-5 shadow-sm dot-grid w-full max-h-128 lg:max-h-none lg:w-80 xl:w-96 shrink-0 lg:sticky lg:top-28 lg:h-[min(calc(100vh-9.5rem),60rem)] z-20"
+			className="flex flex-col rounded-3xl border border-(--line) bg-(--surface-strong)/92 p-4 sm:p-5 shadow-sm dot-grid w-full max-h-128 lg:max-h-none lg:w-80 xl:w-96 shrink-0 lg:sticky lg:top-28 lg:h-[min(calc(100vh-9.5rem),60rem)] z-20"
 		>
 			<div className="mb-3.5 sm:mb-4 flex items-center justify-between border-b border-(--line) pb-3.5 sm:pb-4">
 				<div>
@@ -128,7 +134,9 @@ export default function FocusTaskPanel({
 						<FocusTaskCard
 							key={task.id}
 							task={task}
-							project={projects.find((p) => p.id === task.projectId)}
+							project={
+								task.projectId ? projectById.get(task.projectId) : undefined
+							}
 							isActive={task.id === activeTaskId}
 							isDragging={task.id === draggingTaskId}
 							isLocked={isLocked}
@@ -160,4 +168,6 @@ export default function FocusTaskPanel({
 			</div>
 		</aside>
 	);
-}
+});
+
+export default FocusTaskPanel;

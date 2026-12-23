@@ -25,7 +25,7 @@ export default function DailysBoard() {
 	return (
 		<main className="page-wrap px-2 sm:px-4 pt-5 sm:pt-8 lg:pt-12 pb-6 md:pb-0 max-w-5xl mx-auto">
 			{/* Explanation Area */}
-			<section className="mb-5 sm:mb-8 rounded-3xl border border-(--line) bg-(--surface-strong)/80 backdrop-blur-md p-5 sm:p-6 shadow-sm relative">
+			<section className="mb-5 sm:mb-8 rounded-3xl border border-(--line) bg-(--surface-strong)/92 p-5 sm:p-6 shadow-sm relative">
 				<div className="flex items-center gap-3 mb-2.5 sm:mb-3">
 					<h1 className="display-title m-0 text-xl sm:text-2xl font-black text-(--sea-ink) font-serif">
 						¿Qué es un Daily?
@@ -41,7 +41,7 @@ export default function DailysBoard() {
 			</section>
 
 			{/* Dedicated Dailys Board Column */}
-			<div className="flex flex-col rounded-3xl border border-(--line) bg-(--surface-strong)/80 backdrop-blur-sm p-4 sm:p-6 shadow-sm dot-grid min-h-105 sm:min-h-125 w-full">
+			<div className="flex flex-col rounded-3xl border border-(--line) bg-(--surface-strong)/92 p-4 sm:p-6 shadow-sm dot-grid min-h-105 sm:min-h-125 w-full">
 				<div className="mb-4 flex items-center justify-between border-b border-(--line) pb-4">
 					<div>
 						<h2 className="display-title m-0 text-lg font-black tracking-tight text-(--sea-ink) flex items-center gap-2">

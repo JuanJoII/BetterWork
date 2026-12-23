@@ -18,14 +18,14 @@ function PrivacyPolicyPage() {
 			<div className="mb-6">
 				<Link
 					to="/"
-					className="inline-flex items-center gap-2 rounded-full border border-(--line) bg-(--surface-strong)/80 px-4 py-1.5 text-xs font-extrabold text-(--sea-ink-soft) backdrop-blur-md transition hover:border-purple-400/50 hover:text-(--sea-ink) no-underline"
+					className="inline-flex items-center gap-2 rounded-full border border-(--line) bg-(--surface-strong)/92 px-4 py-1.5 text-xs font-extrabold text-(--sea-ink-soft) transition hover:border-purple-400/50 hover:text-(--sea-ink) no-underline"
 				>
 					<ArrowLeft className="h-3.5 w-3.5" />
 					<span>Volver a BetterWork</span>
 				</Link>
 			</div>
 
-			<article className="rounded-3xl border border-(--line) bg-(--surface-strong)/85 p-6 sm:p-10 shadow-sm backdrop-blur-md">
+			<article className="rounded-3xl border border-(--line) bg-(--surface-strong)/94 p-6 sm:p-10 shadow-sm">
 				<header className="border-b border-(--line) pb-6 mb-8">
 					<div className="mb-3 inline-flex items-center gap-2 rounded-full border border-purple-500/30 bg-purple-500/10 px-3 py-1 text-[11px] font-black uppercase tracking-wider text-purple-800 dark:border-purple-400/30 dark:bg-purple-500/15 dark:text-purple-300">
 						<ShieldCheck className="h-3.5 w-3.5" />

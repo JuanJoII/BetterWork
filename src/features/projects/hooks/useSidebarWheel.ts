@@ -6,6 +6,7 @@ interface UseSidebarWheelOptions {
 	items: ArcListItem[];
 	activeIndex: number;
 	isDisabled: boolean;
+	enabled?: boolean;
 	onSelectProject: (id: string) => void;
 }
 
@@ -17,6 +18,7 @@ export function useSidebarWheel({
 	items,
 	activeIndex,
 	isDisabled,
+	enabled = true,
 	onSelectProject,
 }: UseSidebarWheelOptions) {
 	const wheelAccRef = useRef(0);
@@ -30,6 +32,7 @@ export function useSidebarWheel({
 	latestRef.current = { items, activeIndex, isDisabled, onSelectProject };
 
 	useEffect(() => {
+		if (!enabled) return;
 		const el = sidebarRef.current;
 		if (!el) return;
 
@@ -72,5 +75,5 @@ export function useSidebarWheel({
 		return () => {
 			el.removeEventListener("wheel", handleSidebarWheel);
 		};
-	}, [sidebarRef]);
+	}, [sidebarRef, enabled]);
 }

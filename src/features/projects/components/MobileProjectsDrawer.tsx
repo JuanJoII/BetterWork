@@ -2,10 +2,10 @@ import { PanelLeftOpen, Plus, Trash2, X } from "lucide-react";
 import type { RefObject } from "react";
 import { createPortal } from "react-dom";
 import { useEscapeKey } from "#/shared/hooks";
+import SearchBar from "#/shared/ui/SearchBar";
 import ArcList, { type ArcListItem } from "./ArcList";
 import CreateProjectPopover from "./CreateProjectPopover";
 import ProjectIcon from "./ProjectIcon";
-import SearchBar from "#/shared/ui/SearchBar";
 
 interface MobileProjectsDrawerProps {
 	isOpen: boolean;
@@ -65,7 +65,7 @@ export default function MobileProjectsDrawer({
 					type="button"
 					onClick={onOpen}
 					aria-label="Abrir panel de proyectos"
-					className="flex min-h-[38px] items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--surface-strong)]/85 px-3 sm:px-3.5 py-1.5 text-xs font-extrabold text-[var(--sea-ink)] backdrop-blur-md transition hover:border-amber-500/50 dark:hover:border-yellow-400/40 cursor-pointer shrink-0"
+					className="flex min-h-[38px] items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--surface-strong)]/95 px-3 sm:px-3.5 py-1.5 text-xs font-extrabold text-[var(--sea-ink)] transition hover:border-amber-500/50 dark:hover:border-yellow-400/40 cursor-pointer shrink-0"
 				>
 					<PanelLeftOpen className="h-4 w-4 text-amber-600 dark:text-yellow-400 shrink-0" />
 					{activeProjectIcon && (
@@ -101,7 +101,7 @@ export default function MobileProjectsDrawer({
 						/>
 						<aside
 							aria-label="Barra lateral de proyectos móvil"
-							className="relative z-10 flex h-full w-72 max-w-[86vw] flex-col gap-4 border-r border-[var(--line)] bg-white/95 dark:bg-slate-950/95 p-4 pb-6 shadow-2xl backdrop-blur-xl"
+							className="relative z-10 flex h-full w-72 max-w-[86vw] flex-col gap-4 border-r border-[var(--line)] bg-white/98 dark:bg-slate-950/98 p-4 pb-6 shadow-2xl"
 						>
 							<div className="flex flex-col gap-3">
 								<div className="flex items-center justify-between gap-2 pb-1">
@@ -169,7 +169,7 @@ export default function MobileProjectsDrawer({
 								curve={0.85}
 								spacing={58}
 								visible={6}
-								blur={5}
+								blur={0}
 								backgroundColor="#000000"
 								subtitles={false}
 								autoplay={false}

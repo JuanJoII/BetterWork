@@ -1,4 +1,5 @@
-import { type SileoButton, type SileoOptions, sileo } from "sileo";
+import type { SileoButton, SileoOptions } from "sileo";
+import { getLoadedSileo, loadSileoModule } from "./sileoLoader";
 import { getErrorToastTheme, getSuccessToastTheme } from "./toast";
 
 type SileoOptionsWithId = SileoOptions & { id?: string };
@@ -24,23 +25,42 @@ function toSileoOptions(options: SileoOptionsWithId): SileoOptions {
 	return options as SileoOptions;
 }
 
+function withSileo(
+	action: (sileo: typeof import("sileo")["sileo"]) => void,
+): void {
+	const cached = getLoadedSileo();
+	if (cached) {
+		action(cached);
+		return;
+	}
+	void loadSileoModule()
+		.then(({ sileo }) => {
+			action(sileo);
+		})
+		.catch((err) => {
+			console.error("Failed to load sileo:", err);
+		});
+}
+
 export const notify = {
-	success(options: NotifyOptions): string {
-		return sileo.success(
-			toSileoOptions({
-				...options,
-				...getSuccessToastTheme(),
-			}),
-		);
+	success(options: NotifyOptions): void {
+		const payload = toSileoOptions({
+			...options,
+			...getSuccessToastTheme(),
+		});
+		withSileo((sileo) => {
+			sileo.success(payload);
+		});
 	},
 
-	error(options: NotifyOptions): string {
-		return sileo.error(
-			toSileoOptions({
-				...options,
-				...getErrorToastTheme(),
-			}),
-		);
+	error(options: NotifyOptions): void {
+		const payload = toSileoOptions({
+			...options,
+			...getErrorToastTheme(),
+		});
+		withSileo((sileo) => {
+			sileo.error(payload);
+		});
 	},
 
 	confirmDestructive({
@@ -50,26 +70,29 @@ export const notify = {
 		confirmLabel,
 		duration = 5000,
 		onConfirm,
-	}: ConfirmDestructiveOptions): string {
-		return sileo.error(
-			toSileoOptions({
-				id,
-				title,
-				description,
-				duration,
-				...getErrorToastTheme(),
-				button: {
-					title: confirmLabel,
-					onClick: () => {
-						sileo.dismiss(id);
-						onConfirm();
-					},
+	}: ConfirmDestructiveOptions): void {
+		const payload = toSileoOptions({
+			id,
+			title,
+			description,
+			duration,
+			...getErrorToastTheme(),
+			button: {
+				title: confirmLabel,
+				onClick: () => {
+					notify.dismiss(id);
+					onConfirm();
 				},
-			}),
-		);
+			},
+		});
+		withSileo((sileo) => {
+			sileo.error(payload);
+		});
 	},
 
 	dismiss(id: string): void {
-		sileo.dismiss(id);
+		withSileo((sileo) => {
+			sileo.dismiss(id);
+		});
 	},
 };

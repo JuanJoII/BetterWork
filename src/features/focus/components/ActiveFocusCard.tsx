@@ -1,4 +1,5 @@
 import { CheckCircle, X } from "lucide-react";
+import { memo } from "react";
 import { getNoteToneKey, getNoteToneStyles } from "#/domain/priority";
 import { getProjectDisplayName, type Project } from "#/domain/project";
 import type { Task } from "#/domain/task";
@@ -13,7 +14,7 @@ interface ActiveFocusCardProps {
 	onMarkFinished: (task: Task) => void;
 }
 
-export default function ActiveFocusCard({
+const ActiveFocusCard = memo(function ActiveFocusCard({
 	task,
 	project,
 	timerRunning,
@@ -29,7 +30,7 @@ export default function ActiveFocusCard({
 			tone={toneKey}
 			tapeSize="md"
 			data-active-focus-card
-			className="mb-6 w-full max-w-md p-5 text-left backdrop-blur-md transition-colors"
+			className="mb-6 w-full max-w-md p-5 text-left transition-colors"
 		>
 			<div className="mb-2 flex items-center justify-between gap-2 text-[10px] font-black uppercase tracking-wider">
 				{isDaily ? (
@@ -111,4 +112,6 @@ export default function ActiveFocusCard({
 			</div>
 		</StickyNote>
 	);
-}
+});
+
+export default ActiveFocusCard;

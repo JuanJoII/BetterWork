@@ -15,7 +15,7 @@ export default function MobileColumnTabs({
 		<div
 			role="tablist"
 			aria-label="Columnas del tablero"
-			className="md:hidden sticky top-[4.5rem] z-30 mb-3 grid grid-cols-3 gap-1 rounded-2xl border border-[var(--line)] bg-white/88 dark:bg-slate-900/82 p-1.5 backdrop-blur-xl shadow-sm"
+			className="md:hidden sticky top-[4.5rem] z-30 mb-3 grid grid-cols-3 gap-1 rounded-2xl border border-[var(--line)] bg-white/95 dark:bg-slate-900/95 p-1.5 shadow-sm"
 		>
 			{COLUMNS.map((col) => {
 				const count = tasksByColumn[col.id].length;

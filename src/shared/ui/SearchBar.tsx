@@ -81,7 +81,7 @@ export default function SearchBar({
 				className={`relative h-9 w-9 shrink-0 ${className}`.trim()}
 			>
 				<div
-					className={`absolute left-0 top-0 z-50 flex h-9 items-center overflow-hidden rounded-full border backdrop-blur-md transition-[width,box-shadow,border-color,background-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+					className={`absolute left-0 top-0 z-50 flex h-9 items-center overflow-hidden rounded-full border transition-[width,box-shadow,border-color,background-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
 						isExpanded
 							? "w-64 max-w-[calc(100vw-5rem)] border-amber-500/75 bg-white/95 pr-2 shadow-[0_0_0_3px_rgba(245,158,11,0.16),0_10px_28px_rgba(15,23,42,0.12)] dark:border-yellow-400/75 dark:bg-slate-950/92 dark:shadow-[0_0_0_3px_rgba(250,204,21,0.16),0_10px_28px_rgba(250,204,21,0.22)]"
 							: hasQuery
@@ -143,7 +143,7 @@ export default function SearchBar({
 
 	return (
 		<div
-			className={`group flex h-9 w-full items-center gap-2 rounded-full border border-amber-500/30 bg-white/85 px-3.5 backdrop-blur-md transition-[border-color,box-shadow,background-color] duration-200 hover:border-amber-500/55 focus-within:border-amber-500/80 focus-within:bg-white focus-within:shadow-[0_0_0_3px_rgba(245,158,11,0.16),0_8px_20px_rgba(15,23,42,0.08)] dark:border-yellow-500/20 dark:bg-slate-900/75 dark:hover:border-yellow-400/35 dark:focus-within:border-yellow-400/75 dark:focus-within:bg-slate-950/90 dark:focus-within:shadow-[0_0_0_3px_rgba(250,204,21,0.16),0_8px_24px_rgba(250,204,21,0.2)] ${className}`.trim()}
+			className={`group flex h-9 w-full items-center gap-2 rounded-full border border-amber-500/30 bg-white/95 px-3.5 transition-[border-color,box-shadow,background-color] duration-200 hover:border-amber-500/55 focus-within:border-amber-500/80 focus-within:bg-white focus-within:shadow-[0_0_0_3px_rgba(245,158,11,0.16),0_8px_20px_rgba(15,23,42,0.08)] dark:border-yellow-500/20 dark:bg-slate-900/90 dark:hover:border-yellow-400/35 dark:focus-within:border-yellow-400/75 dark:focus-within:bg-slate-950/95 dark:focus-within:shadow-[0_0_0_3px_rgba(250,204,21,0.16),0_8px_24px_rgba(250,204,21,0.2)] ${className}`.trim()}
 		>
 			<Search
 				className={`h-3.5 w-3.5 shrink-0 transition-colors duration-200 ${

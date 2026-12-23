@@ -204,7 +204,9 @@ export default function KanbanBoard() {
 
 			<MobileDropDock
 				selectedTask={mobileDrag.selectedMobileTask}
-				dragPos={mobileDrag.mobileDragPos}
+				isDragging={mobileDrag.isMobileDragging}
+				initialDragPos={mobileDrag.initialDragPos}
+				dragGhostRef={mobileDrag.dragGhostRef}
 				hoverColumn={mobileDrag.touchHoverColumn}
 				onMoveToColumn={mobileDrag.moveSelectedToColumn}
 				onCancel={mobileDrag.clearSelection}
