@@ -106,7 +106,7 @@ export default function KanbanColumn({
 			onDragOver={handleColumnDragOver}
 			onDragLeave={handleDragLeave}
 			onDrop={handleColumnDrop}
-			className={`relative overflow-hidden flex flex-col rounded-3xl border bg-[var(--surface-strong)]/75 backdrop-blur-sm p-4 sm:p-5 shadow-sm dot-grid min-h-[420px] md:min-h-[520px] lg:min-h-[min(calc(100vh-9.5rem),60rem)] w-full shrink-0 snap-center md:w-auto md:shrink transition-[border-color,box-shadow] duration-200 ${
+			className={`relative overflow-hidden flex flex-col rounded-3xl border bg-[var(--surface-strong)]/92 p-4 sm:p-5 shadow-sm dot-grid min-h-[420px] md:min-h-[520px] lg:min-h-[min(calc(100vh-9.5rem),60rem)] w-full shrink-0 snap-center md:w-auto md:shrink transition-[border-color,box-shadow] duration-200 ${
 				showDropOverlay
 					? overlayTheme.containerRing
 					: isDraggingFromOtherColumn
@@ -117,7 +117,7 @@ export default function KanbanColumn({
 			{/* Interactive Drop Overlay when dragging a task from another column */}
 			{showDropOverlay && (
 				<div
-					className={`pointer-events-none absolute inset-3 z-30 flex flex-col items-center justify-center rounded-2xl border-2 border-dashed ${overlayTheme.overlayBorder} bg-white/80 dark:bg-slate-950/70 px-4 text-center backdrop-blur-md`}
+					className={`pointer-events-none absolute inset-3 z-30 flex flex-col items-center justify-center rounded-2xl border-2 border-dashed ${overlayTheme.overlayBorder} bg-white/92 dark:bg-slate-950/88 px-4 text-center`}
 				>
 					<div
 						className={`mb-4 flex h-18 w-18 items-center justify-center rounded-full border ${overlayTheme.badge}`}

@@ -29,7 +29,7 @@ export default function ActiveFocusCard({
 			tone={toneKey}
 			tapeSize="md"
 			data-active-focus-card
-			className="mb-6 w-full max-w-md p-5 text-left backdrop-blur-md transition-colors"
+			className="mb-6 w-full max-w-md p-5 text-left transition-colors"
 		>
 			<div className="mb-2 flex items-center justify-between gap-2 text-[10px] font-black uppercase tracking-wider">
 				{isDaily ? (

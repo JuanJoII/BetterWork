@@ -55,7 +55,7 @@ function CreateProjectPopoverBody({
 		<div
 			role="dialog"
 			aria-label="¿Qué vas a crear?"
-			className={`absolute z-50 ${PLACEMENT_CLASSES[placement]} rounded-2xl border border-amber-400/45 bg-white/95 p-4 shadow-[0_18px_40px_rgba(15,23,42,0.14),0_0_24px_rgba(245,158,11,0.1)] dark:border-yellow-400/35 dark:bg-slate-950/95 dark:shadow-[0_18px_40px_rgba(0,0,0,0.6),0_0_24px_rgba(250,204,21,0.12)] backdrop-blur-md rise-in`}
+			className={`absolute z-50 ${PLACEMENT_CLASSES[placement]} rounded-2xl border border-amber-400/45 bg-white/98 p-4 shadow-[0_18px_40px_rgba(15,23,42,0.14),0_0_24px_rgba(245,158,11,0.1)] dark:border-yellow-400/35 dark:bg-slate-950/98 dark:shadow-[0_18px_40px_rgba(0,0,0,0.6),0_0_24px_rgba(250,204,21,0.12)] rise-in`}
 		>
 			<div className="mb-3 flex items-center justify-between gap-2">
 				<h3 className="display-title m-0 text-sm font-black text-amber-700 dark:text-yellow-300">

@@ -37,7 +37,7 @@ export default function StickyNote({
 			<div
 				aria-hidden="true"
 				data-sticky-tape
-				className={`absolute left-1/2 -translate-x-1/2 border-x shadow-sm backdrop-blur-[2px] ${TAPE_SIZE_CLASSES[tapeSize]} ${styles.tape}`}
+				className={`absolute left-1/2 -translate-x-1/2 border-x shadow-sm ${TAPE_SIZE_CLASSES[tapeSize]} ${styles.tape}`}
 			/>
 			{children}
 		</div>

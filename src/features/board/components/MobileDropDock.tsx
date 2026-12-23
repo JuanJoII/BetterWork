@@ -29,7 +29,7 @@ export default function MobileDropDock({
 		<>
 			<section
 				aria-label="Mover nota enfocada a otra columna"
-				className="md:hidden fixed bottom-3 inset-x-3 z-[55] mx-auto max-w-md rounded-3xl border border-amber-500/50 bg-white/95 dark:border-yellow-400/45 dark:bg-slate-950/95 p-3.5 shadow-2xl backdrop-blur-xl animate-in fade-in slide-in-from-bottom-3 duration-150"
+				className="md:hidden fixed bottom-3 inset-x-3 z-[55] mx-auto max-w-md rounded-3xl border border-amber-500/50 bg-white/96 dark:border-yellow-400/45 dark:bg-slate-950/96 p-3.5 shadow-2xl animate-in fade-in slide-in-from-bottom-3 duration-150"
 			>
 				<div className="mb-2.5 flex items-center justify-between gap-2 px-1">
 					<p className="m-0 min-w-0 flex-1 text-[11px] font-black uppercase tracking-wider text-amber-700 dark:text-yellow-300 truncate">
@@ -77,7 +77,7 @@ export default function MobileDropDock({
 						top: `${dragPos.y}px`,
 						transform: "translate(-50%, -50%) rotate(-2deg) scale(1.04)",
 					}}
-					className={`pointer-events-none z-[65] w-56 rounded-2xl border px-3.5 py-2.5 shadow-2xl backdrop-blur-md ${tone.card}`}
+					className={`pointer-events-none z-[65] w-56 rounded-2xl border px-3.5 py-2.5 shadow-2xl opacity-90 ${tone.card}`}
 				>
 					<p className={`m-0 text-xs font-black truncate ${tone.title}`}>
 						{selectedTask.title}
