@@ -1,5 +1,5 @@
 import { Target } from "lucide-react";
-import { useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import type { Project } from "#/domain/project";
 import type { Task } from "#/domain/task";
 import { useResolvedTheme } from "#/shared/lib/theme";
@@ -104,10 +104,15 @@ export default function FocusTimerStage({
 		? `Focus en ${activeTask.title}`
 		: "Focus en ...";
 
-	const gradientColors =
-		resolvedTheme === "light"
-			? ["#b45309", "#7e22ce", "#db2777", "#d97706"]
-			: ["#fde047", "#c084fc", "#ec4899", "#facc15"];
+	const gradientColors = useMemo(
+		() =>
+			resolvedTheme === "light"
+				? ["#b45309", "#7e22ce", "#db2777", "#d97706"]
+				: ["#fde047", "#c084fc", "#ec4899", "#facc15"],
+		[resolvedTheme],
+	);
+
+	const canFinishSession = !isStopwatch || elapsedSeconds > 0;
 
 	return (
 		<section
@@ -179,7 +184,7 @@ export default function FocusTimerStage({
 						<FocusClockControls
 							clockMode={clockMode}
 							timerDuration={timerDuration}
-							elapsedSeconds={elapsedSeconds}
+							canFinishSession={canFinishSession}
 							timerRunning={timerRunning}
 							hasProgress={hasProgress}
 							onChangeDuration={onChangeDuration}

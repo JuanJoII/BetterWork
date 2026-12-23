@@ -1,4 +1,5 @@
 import { Hourglass, Timer } from "lucide-react";
+import { memo } from "react";
 import type { FocusClockMode } from "../formatFocusTime";
 
 interface ClockModeSwitcherProps {
@@ -7,7 +8,7 @@ interface ClockModeSwitcherProps {
 	onChangeMode: (mode: FocusClockMode) => void;
 }
 
-export default function ClockModeSwitcher({
+const ClockModeSwitcher = memo(function ClockModeSwitcher({
 	clockMode,
 	disabled,
 	onChangeMode,
@@ -62,4 +63,6 @@ export default function ClockModeSwitcher({
 			</button>
 		</div>
 	);
-}
+});
+
+export default ClockModeSwitcher;

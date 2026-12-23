@@ -1,4 +1,5 @@
 import { CheckCircle } from "lucide-react";
+import { memo, useMemo } from "react";
 import type { Project } from "#/domain/project";
 import type { Task } from "#/domain/task";
 import SearchBar from "#/shared/ui/SearchBar";
@@ -28,7 +29,7 @@ interface FocusTaskPanelProps {
 	onDragEndTask: () => void;
 }
 
-export default function FocusTaskPanel({
+const FocusTaskPanel = memo(function FocusTaskPanel({
 	tasks,
 	projects,
 	activeTaskId,
@@ -44,13 +45,18 @@ export default function FocusTaskPanel({
 	onDragStartTask,
 	onDragEndTask,
 }: FocusTaskPanelProps) {
+	const projectById = useMemo(
+		() => new Map(projects.map((p) => [p.id, p])),
+		[projects],
+	);
+
 	const activeFilterCount =
 		(selectedProjectId !== "all" ? 1 : 0) + (statusFilter !== "active" ? 1 : 0);
 
 	const selectedProject =
 		selectedProjectId === "all"
 			? null
-			: (projects.find((p) => p.id === selectedProjectId) ?? null);
+			: (projectById.get(selectedProjectId) ?? null);
 
 	const clearFilters = () => {
 		onProjectChange("all");
@@ -128,7 +134,9 @@ export default function FocusTaskPanel({
 						<FocusTaskCard
 							key={task.id}
 							task={task}
-							project={projects.find((p) => p.id === task.projectId)}
+							project={
+								task.projectId ? projectById.get(task.projectId) : undefined
+							}
 							isActive={task.id === activeTaskId}
 							isDragging={task.id === draggingTaskId}
 							isLocked={isLocked}
@@ -160,4 +168,6 @@ export default function FocusTaskPanel({
 			</div>
 		</aside>
 	);
-}
+});
+
+export default FocusTaskPanel;

@@ -1,4 +1,6 @@
-export default function LiquidGlassBackground() {
+import { memo } from "react";
+
+const LiquidGlassBackground = memo(function LiquidGlassBackground() {
 	return (
 		<div
 			aria-hidden="true"
@@ -16,4 +18,6 @@ export default function LiquidGlassBackground() {
 			<div className="absolute right-1/4 top-1/2 -translate-y-1/2 h-80 w-80 rounded-full bg-[radial-gradient(circle,rgba(236,72,153,0.14),transparent_70%)] dark:bg-[radial-gradient(circle,rgba(255,0,182,0.12),transparent_70%)]" />
 		</div>
 	);
-}
+});
+
+export default LiquidGlassBackground;

@@ -35,6 +35,10 @@ export function useFocusTimer({
 	const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
 	const onCompleteRef = useRef(onSessionComplete);
 	onCompleteRef.current = onSessionComplete;
+	const secondsRemainingRef = useRef(secondsRemaining);
+	secondsRemainingRef.current = secondsRemaining;
+	const elapsedSecondsRef = useRef(elapsedSeconds);
+	elapsedSecondsRef.current = elapsedSeconds;
 
 	const completeActiveSession = useCallback(
 		(focusedSecondsForSession: number) => {
@@ -136,21 +140,18 @@ export function useFocusTimer({
 
 	const finishSession = useCallback(() => {
 		if (clockMode === "stopwatch") {
-			if (elapsedSeconds <= 0) return;
-			completeActiveSession(elapsedSeconds);
+			if (elapsedSecondsRef.current <= 0) return;
+			completeActiveSession(elapsedSecondsRef.current);
 			return;
 		}
-		const elapsedInTimer = Math.max(0, timerDuration * 60 - secondsRemaining);
+		const elapsedInTimer = Math.max(
+			0,
+			timerDuration * 60 - secondsRemainingRef.current,
+		);
 		completeActiveSession(
 			elapsedInTimer > 0 ? elapsedInTimer : timerDuration * 60,
 		);
-	}, [
-		clockMode,
-		elapsedSeconds,
-		timerDuration,
-		secondsRemaining,
-		completeActiveSession,
-	]);
+	}, [clockMode, timerDuration, completeActiveSession]);
 
 	return {
 		clockMode,

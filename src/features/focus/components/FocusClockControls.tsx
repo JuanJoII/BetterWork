@@ -1,11 +1,11 @@
 import { Check, Pause, Play, Plus, RotateCcw, X } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { memo, useEffect, useRef, useState } from "react";
 import { DURATION_PRESETS, type FocusClockMode } from "../formatFocusTime";
 
 interface FocusClockControlsProps {
 	clockMode: FocusClockMode;
 	timerDuration: number;
-	elapsedSeconds: number;
+	canFinishSession: boolean;
 	timerRunning: boolean;
 	hasProgress: boolean;
 	onChangeDuration: (minutes: number) => void;
@@ -14,10 +14,10 @@ interface FocusClockControlsProps {
 	onFinishSession: () => void;
 }
 
-export default function FocusClockControls({
+const FocusClockControls = memo(function FocusClockControls({
 	clockMode,
 	timerDuration,
-	elapsedSeconds,
+	canFinishSession,
 	timerRunning,
 	hasProgress,
 	onChangeDuration,
@@ -186,7 +186,7 @@ export default function FocusClockControls({
 				<button
 					type="button"
 					onClick={onFinishSession}
-					disabled={isStopwatch && elapsedSeconds === 0}
+					disabled={!canFinishSession}
 					className="flex h-11 w-11 items-center justify-center rounded-full border border-slate-900/12 bg-white/95 text-[var(--sea-ink-soft)] hover:border-emerald-500/60 hover:bg-emerald-500/12 hover:text-emerald-700 dark:border-white/15 dark:bg-slate-900/80 dark:hover:border-emerald-400/50 dark:hover:bg-emerald-500/15 dark:hover:text-emerald-300 transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
 					title="Finalizar y registrar sesión"
 					aria-label="Finalizar sesión ahora"
@@ -196,4 +196,6 @@ export default function FocusClockControls({
 			</div>
 		</div>
 	);
-}
+});
+
+export default FocusClockControls;
