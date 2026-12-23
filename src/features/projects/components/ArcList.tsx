@@ -37,7 +37,7 @@ export default function ArcList({
 	curve = 0.95,
 	spacing = 64,
 	visible = 4,
-	blur = 7,
+	blur = 0,
 	subtitles = false,
 	autoplay = false,
 	interval = 5.5,
@@ -50,6 +50,7 @@ export default function ArcList({
 	const lastStepTimeRef = useRef(0);
 	const touchLastYRef = useRef<number | null>(null);
 	const didTouchSwipeRef = useRef(false);
+	const touchSwipeResetTimerRef = useRef<number | null>(null);
 
 	const safeActiveIndex =
 		items.length === 0
@@ -152,8 +153,12 @@ export default function ArcList({
 		const handleTouchEnd = () => {
 			touchLastYRef.current = null;
 			if (didTouchSwipeRef.current) {
-				window.setTimeout(() => {
+				if (touchSwipeResetTimerRef.current !== null) {
+					window.clearTimeout(touchSwipeResetTimerRef.current);
+				}
+				touchSwipeResetTimerRef.current = window.setTimeout(() => {
 					didTouchSwipeRef.current = false;
+					touchSwipeResetTimerRef.current = null;
 				}, 80);
 			}
 		};
@@ -164,6 +169,10 @@ export default function ArcList({
 		el.addEventListener("touchend", handleTouchEnd, { passive: true });
 		el.addEventListener("touchcancel", handleTouchEnd, { passive: true });
 		return () => {
+			if (touchSwipeResetTimerRef.current !== null) {
+				window.clearTimeout(touchSwipeResetTimerRef.current);
+				touchSwipeResetTimerRef.current = null;
+			}
 			el.removeEventListener("wheel", handleNativeWheel);
 			el.removeEventListener("touchstart", handleTouchStart);
 			el.removeEventListener("touchmove", handleTouchMove);
@@ -218,7 +227,7 @@ export default function ArcList({
 					const translateX = Math.max(0, maxArcPull - arcRetreat);
 					const scale = isActive ? 1 : Math.max(0.78, 1 - absOffset * 0.08);
 					const computedBlur =
-						isActive || isHovered
+						blur <= 0 || isActive || isHovered
 							? 0
 							: Math.min(blur, (absOffset / halfVisible) * blur * 0.65);
 					const opacity = isOutOfRange
@@ -238,16 +247,15 @@ export default function ArcList({
 								transform: `translate3d(${translateX}px, calc(-50% + ${translateY}px), 0) scale(${scale})`,
 								transformOrigin: "left center",
 								opacity,
-								filter:
-									computedBlur > 0
-										? `blur(${computedBlur.toFixed(1)}px)`
-										: "none",
+								...(computedBlur > 0
+									? { filter: `blur(${computedBlur.toFixed(1)}px)` }
+									: {}),
 								pointerEvents: isOutOfRange ? "none" : "auto",
 								zIndex: isActive
 									? 20
 									: Math.max(1, 15 - Math.round(absOffset * 3)),
 								transition:
-									"transform 380ms cubic-bezier(0.22, 1, 0.36, 1), opacity 280ms ease, filter 240ms ease",
+									"transform 380ms cubic-bezier(0.22, 1, 0.36, 1), opacity 280ms ease",
 							}}
 						>
 							<button

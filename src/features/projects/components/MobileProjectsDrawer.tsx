@@ -2,10 +2,10 @@ import { PanelLeftOpen, Plus, Trash2, X } from "lucide-react";
 import type { RefObject } from "react";
 import { createPortal } from "react-dom";
 import { useEscapeKey } from "#/shared/hooks";
+import SearchBar from "#/shared/ui/SearchBar";
 import ArcList, { type ArcListItem } from "./ArcList";
 import CreateProjectPopover from "./CreateProjectPopover";
 import ProjectIcon from "./ProjectIcon";
-import SearchBar from "#/shared/ui/SearchBar";
 
 interface MobileProjectsDrawerProps {
 	isOpen: boolean;
@@ -169,7 +169,7 @@ export default function MobileProjectsDrawer({
 								curve={0.85}
 								spacing={58}
 								visible={6}
-								blur={5}
+								blur={0}
 								backgroundColor="#000000"
 								subtitles={false}
 								autoplay={false}

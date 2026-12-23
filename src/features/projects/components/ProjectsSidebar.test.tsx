@@ -167,11 +167,11 @@ describe("ProjectsSidebar", () => {
 		fireEvent.click(searchBtn);
 		expect(searchBtn.getAttribute("aria-expanded")).toBe("true");
 
-		const inputs = screen.getAllByPlaceholderText("Buscar notas...");
-		fireEvent.change(inputs[1], { target: { value: "convex" } });
+		const input = screen.getByPlaceholderText("Buscar notas...");
+		fireEvent.change(input, { target: { value: "convex" } });
 		expect(setSearchQuery).toHaveBeenCalledWith("convex");
 
-		fireEvent.keyDown(inputs[1], { key: "Enter" });
+		fireEvent.keyDown(input, { key: "Enter" });
 		expect(searchBtn.getAttribute("aria-expanded")).toBe("false");
 	});
 
@@ -185,9 +185,9 @@ describe("ProjectsSidebar", () => {
 		expect(morphSvgBefore).toBeTruthy();
 
 		fireEvent.click(toggleBtn);
-		expect(
-			window.localStorage.getItem(STORAGE_KEYS.SIDEBAR_COLLAPSED),
-		).toBe("true");
+		expect(window.localStorage.getItem(STORAGE_KEYS.SIDEBAR_COLLAPSED)).toBe(
+			"true",
+		);
 		// Same SVG stays mounted so morphicons animates PanelLeftClose -> PanelLeftOpen
 		expect(
 			screen
@@ -207,7 +207,7 @@ describe("ProjectsSidebar", () => {
 			screen.getByRole("button", { name: "Expandir barra lateral" }),
 		).toBeTruthy();
 
-		const compactInput = screen.getAllByPlaceholderText("Buscar notas...")[1];
+		const compactInput = screen.getByPlaceholderText("Buscar notas...");
 		fireEvent.change(compactInput, { target: { value: "urgente" } });
 		expect(setSearchQuery).toHaveBeenCalledWith("urgente");
 
@@ -223,48 +223,67 @@ describe("ProjectsSidebar", () => {
 		fireEvent.click(
 			screen.getByRole("button", { name: "Expandir barra lateral" }),
 		);
-		expect(
-			window.localStorage.getItem(STORAGE_KEYS.SIDEBAR_COLLAPSED),
-		).toBe("false");
+		expect(window.localStorage.getItem(STORAGE_KEYS.SIDEBAR_COLLAPSED)).toBe(
+			"false",
+		);
 	});
 
 	it("opens and closes the streamlined mobile projects drawer without redundant search and supports touch-swiping ArcList", () => {
-		renderSidebar();
+		const originalMatchMedia = window.matchMedia;
+		window.matchMedia = vi.fn().mockImplementation((query: string) => ({
+			matches: query === "(max-width: 1023px)",
+			media: query,
+			onchange: null,
+			addEventListener: vi.fn(),
+			removeEventListener: vi.fn(),
+			addListener: vi.fn(),
+			removeListener: vi.fn(),
+			dispatchEvent: vi.fn(),
+		}));
 
-		fireEvent.click(
-			screen.getByRole("button", { name: "Abrir panel de proyectos" }),
-		);
-		const drawer = screen.getByLabelText("Barra lateral de proyectos móvil");
-		expect(drawer).toBeTruthy();
+		try {
+			renderSidebar();
 
-		// No redundant SearchBar inside the mobile drawer
-		expect(
-			drawer.querySelector('input[placeholder="Buscar notas..."]'),
-		).toBeNull();
+			// Desktop sidebar should not be mounted on mobile viewports
+			expect(screen.queryByLabelText("Barra lateral de proyectos")).toBeNull();
 
-		// Vertical touch swipe cycles projects inside ArcList without closing the drawer
-		const mobileArcNav = drawer.querySelector(
-			'nav[aria-label="Selector de proyectos"]',
-		);
-		expect(mobileArcNav).toBeTruthy();
-		if (mobileArcNav) {
-			fireEvent.touchStart(mobileArcNav, {
-				touches: [{ clientY: 300 }],
-			});
-			fireEvent.touchMove(mobileArcNav, {
-				touches: [{ clientY: 240 }],
-			});
-			fireEvent.touchEnd(mobileArcNav);
-			expect(setCurrentProjectId).toHaveBeenCalledWith("p2");
+			fireEvent.click(
+				screen.getByRole("button", { name: "Abrir panel de proyectos" }),
+			);
+			const drawer = screen.getByLabelText("Barra lateral de proyectos móvil");
+			expect(drawer).toBeTruthy();
+
+			// No redundant SearchBar inside the mobile drawer
 			expect(
-				screen.getByLabelText("Barra lateral de proyectos móvil"),
-			).toBeTruthy();
-		}
+				drawer.querySelector('input[placeholder="Buscar notas..."]'),
+			).toBeNull();
 
-		fireEvent.click(screen.getByRole("button", { name: "Cerrar panel" }));
-		expect(
-			screen.queryByLabelText("Barra lateral de proyectos móvil"),
-		).toBeNull();
+			// Vertical touch swipe cycles projects inside ArcList without closing the drawer
+			const mobileArcNav = drawer.querySelector(
+				'nav[aria-label="Selector de proyectos"]',
+			);
+			expect(mobileArcNav).toBeTruthy();
+			if (mobileArcNav) {
+				fireEvent.touchStart(mobileArcNav, {
+					touches: [{ clientY: 300 }],
+				});
+				fireEvent.touchMove(mobileArcNav, {
+					touches: [{ clientY: 240 }],
+				});
+				fireEvent.touchEnd(mobileArcNav);
+				expect(setCurrentProjectId).toHaveBeenCalledWith("p2");
+				expect(
+					screen.getByLabelText("Barra lateral de proyectos móvil"),
+				).toBeTruthy();
+			}
+
+			fireEvent.click(screen.getByRole("button", { name: "Cerrar panel" }));
+			expect(
+				screen.queryByLabelText("Barra lateral de proyectos móvil"),
+			).toBeNull();
+		} finally {
+			window.matchMedia = originalMatchMedia;
+		}
 	});
 
 	it("mounts directly in collapsed state from localStorage without triggering an initial width slide", () => {
