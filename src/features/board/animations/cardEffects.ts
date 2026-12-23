@@ -39,17 +39,17 @@ export function useColumnRevealAnimation(
 					{
 						autoAlpha: 0,
 						y: -18,
-						clipPath: "inset(0% 0% 100% 0% round 1.5rem)",
+						scale: 0.985,
 					},
 					{
 						autoAlpha: 1,
 						y: 0,
-						clipPath: "inset(0% 0% 0% 0% round 1.5rem)",
-						duration: 0.55,
-						stagger: 0.08,
+						scale: 1,
+						duration: 0.48,
+						stagger: 0.07,
 						ease: "power3.out",
 						overwrite: "auto",
-						clearProps: "clipPath,transform,opacity,visibility",
+						clearProps: "transform,opacity,visibility",
 					},
 				);
 			});

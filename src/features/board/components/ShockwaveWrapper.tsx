@@ -1,73 +1,93 @@
-import { useEffect, useRef } from "react";
 import gsap from "gsap";
+import { useEffect, useRef } from "react";
 
 interface ShockwaveWrapperProps {
 	id: string;
 	children: React.ReactNode;
 }
 
+const MAX_SHOCKWAVE_DISTANCE = 900;
+const registeredCards = new Map<string, HTMLDivElement>();
+
 export const dispatchShockwave = (x: number, y: number, originId: string) => {
-	if (typeof window !== "undefined") {
-		window.dispatchEvent(
-			new CustomEvent("kanban-shockwave", {
-				detail: { x, y, originId },
-			}),
-		);
+	if (typeof window === "undefined") return;
+	if (
+		typeof window.matchMedia === "function" &&
+		window.matchMedia("(prefers-reduced-motion: reduce)").matches
+	) {
+		return;
+	}
+
+	// Phase 1: Batch all DOM geometry reads together to prevent layout thrashing
+	const pushes: Array<{
+		element: HTMLDivElement;
+		forceX: number;
+		forceY: number;
+	}> = [];
+
+	for (const [cardId, element] of registeredCards) {
+		if (cardId === originId || !element.isConnected) continue;
+
+		const rect = element.getBoundingClientRect();
+		const dx = rect.left + rect.width / 2 - x;
+		const dy = rect.top + rect.height / 2 - y;
+		const distance = Math.hypot(dx, dy);
+
+		if (distance > 0 && distance < MAX_SHOCKWAVE_DISTANCE) {
+			const force = (1 - distance / MAX_SHOCKWAVE_DISTANCE) * 40;
+			const angle = Math.atan2(dy, dx);
+			pushes.push({
+				element,
+				forceX: Math.cos(angle) * force,
+				forceY: Math.sin(angle) * force,
+			});
+		}
+	}
+
+	// Phase 2: Batch all GSAP writes and promote will-change only for the duration of the wave
+	for (const { element, forceX, forceY } of pushes) {
+		gsap.killTweensOf(element);
+		gsap.set(element, { willChange: "transform" });
+
+		gsap
+			.timeline({
+				onComplete: () => {
+					gsap.set(element, { clearProps: "willChange,transform" });
+				},
+			})
+			.to(element, {
+				x: forceX,
+				y: forceY,
+				duration: 0.08,
+				ease: "power2.out",
+			})
+			.to(element, {
+				x: 0,
+				y: 0,
+				duration: 0.45,
+				ease: "elastic.out(0.85, 0.55)",
+			});
 	}
 };
 
-export default function ShockwaveWrapper({ id, children }: ShockwaveWrapperProps) {
+export default function ShockwaveWrapper({
+	id,
+	children,
+}: ShockwaveWrapperProps) {
 	const elementRef = useRef<HTMLDivElement>(null);
 
 	useEffect(() => {
-		const handleShockwave = (e: Event) => {
-			const { x, y, originId } = (e as CustomEvent).detail;
-			if (id === originId || !elementRef.current) return;
+		const element = elementRef.current;
+		if (!element) return;
 
-			const cardHtml = elementRef.current;
-			const cardRect = cardHtml.getBoundingClientRect();
-			const cardCenterX = cardRect.left + cardRect.width / 2;
-			const cardCenterY = cardRect.top + cardRect.height / 2;
-
-			const dx = cardCenterX - x;
-			const dy = cardCenterY - y;
-			const distance = Math.sqrt(dx * dx + dy * dy);
-
-			const maxDistance = 900;
-			if (distance < maxDistance && distance > 0) {
-				const force = (1 - distance / maxDistance) * 40;
-				const angle = Math.atan2(dy, dx);
-				const forceX = Math.cos(angle) * force;
-				const forceY = Math.sin(angle) * force;
-
-				// Kill any running animations to avoid overlapping conflicts
-				gsap.killTweensOf(cardHtml);
-
-				// Subtle outward explosion push, followed by a smooth elastic settle
-				const tl = gsap.timeline();
-				tl.to(cardHtml, {
-					x: forceX,
-					y: forceY,
-					duration: 0.08,
-					ease: "power2.out",
-				}).to(cardHtml, {
-					x: 0,
-					y: 0,
-					duration: 0.45,
-					ease: "elastic.out(0.85, 0.55)",
-				});
-			}
-		};
-
-		window.addEventListener("kanban-shockwave", handleShockwave);
+		registeredCards.set(id, element);
 		return () => {
-			window.removeEventListener("kanban-shockwave", handleShockwave);
+			if (registeredCards.get(id) === element) {
+				registeredCards.delete(id);
+			}
+			gsap.killTweensOf(element);
 		};
 	}, [id]);
 
-	return (
-		<div ref={elementRef} className="will-change-transform">
-			{children}
-		</div>
-	);
+	return <div ref={elementRef}>{children}</div>;
 }
