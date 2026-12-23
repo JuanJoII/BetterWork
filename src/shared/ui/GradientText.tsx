@@ -15,11 +15,8 @@ export default function GradientText({
 	children,
 	className = "",
 	colors = ["#5227FF", "#FF9FFC", "#B497CF"],
-	animationSpeed = 8,
 	showBorder = false,
 	direction = "horizontal",
-	pauseOnHover = false,
-	yoyo = true,
 }: GradientTextProps) {
 	const gradientAngle =
 		direction === "horizontal"
@@ -27,31 +24,18 @@ export default function GradientText({
 			: direction === "vertical"
 				? "to bottom"
 				: "to bottom right";
-	const gradientColors = [...colors, colors[0]].join(", ");
-	const isVertical = direction === "vertical";
 
 	const gradientStyle: CSSProperties = {
-		backgroundImage: `linear-gradient(${gradientAngle}, ${gradientColors})`,
-		backgroundSize: isVertical
-			? "100% 300%"
-			: direction === "horizontal"
-				? "300% 100%"
-				: "300% 300%",
-		backgroundRepeat: "repeat",
-		animationName: isVertical ? "gradient-text-y" : "gradient-text-x",
-		animationDuration: `${animationSpeed}s`,
-		animationTimingFunction: "linear",
-		animationIterationCount: "infinite",
-		animationDirection: yoyo ? "alternate" : "normal",
+		backgroundImage: `linear-gradient(${gradientAngle}, ${colors.join(", ")})`,
 	};
 
 	return (
 		<div
-			className={`gradient-text-root relative mx-auto flex max-w-fit flex-row items-center justify-center rounded-[1.25rem] font-medium transition-shadow duration-500 overflow-hidden cursor-pointer ${showBorder ? "py-1 px-2" : ""} ${pauseOnHover ? "gradient-text-pause-on-hover" : ""} ${className}`}
+			className={`relative mx-auto flex max-w-fit flex-row items-center justify-center rounded-[1.25rem] font-medium transition-shadow duration-300 overflow-hidden cursor-pointer ${showBorder ? "py-1 px-2" : ""} ${className}`}
 		>
 			{showBorder && (
 				<div
-					className="gradient-text-animated absolute inset-0 z-0 pointer-events-none rounded-[1.25rem]"
+					className="absolute inset-0 z-0 pointer-events-none rounded-[1.25rem]"
 					style={gradientStyle}
 				>
 					<div
@@ -67,7 +51,7 @@ export default function GradientText({
 				</div>
 			)}
 			<div
-				className="gradient-text-animated inline-block relative z-2 text-transparent bg-clip-text"
+				className="inline-block relative z-2 text-transparent bg-clip-text"
 				style={{ ...gradientStyle, WebkitBackgroundClip: "text" }}
 			>
 				{children}
