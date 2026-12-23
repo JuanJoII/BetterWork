@@ -8,6 +8,8 @@
         "@auth/core": "0.41.3",
         "@convex-dev/auth": "0.0.98",
         "@convex-dev/react-query": "0.1.0",
+        "@fontsource-variable/onest": "^5.3.2",
+        "@fontsource/arvo": "^5.3.1",
         "@gsap/react": "^2.1.2",
         "@tailwindcss/vite": "^4.3.5",
         "@tanstack/react-devtools": "^0.10.15",
@@ -167,6 +169,10 @@
     "@esbuild/win32-ia32": ["@esbuild/win32-ia32@0.27.0", "", { "os": "win32", "cpu": "ia32" }, "sha512-30z1aKL9h22kQhilnYkORFYt+3wp7yZsHWus+wSKAJR8JtdfI76LJ4SBdMsCopTR3z/ORqVu5L1vtnHZWVj4cQ=="],
 
     "@esbuild/win32-x64": ["@esbuild/win32-x64@0.27.0", "", { "os": "win32", "cpu": "x64" }, "sha512-aIitBcjQeyOhMTImhLZmtxfdOcuNRpwlPNmlFKPcHQYPhEssw75Cl1TSXJXpMkzaua9FUetx/4OQKq7eJul5Cg=="],
+
+    "@fontsource-variable/onest": ["@fontsource-variable/onest@5.3.2", "", {}, "sha512-rxvxSvCVTwzIX8tg6GCrvhlumgTmLF1ehIVlUXrw+uiX4neFgS5g8eT3zalksoXjlUzY3igg9Rr72h3hKbwc4w=="],
+
+    "@fontsource/arvo": ["@fontsource/arvo@5.3.1", "", {}, "sha512-OKG6g9colfeh7OcUthJiR+dh5UNfsjsgK2KpsxO5W112ktH8lgsYZnthplx21PpZ+/T+GP9/JzOyvbvCblIoRQ=="],
 
     "@gsap/react": ["@gsap/react@2.1.2", "", { "peerDependencies": { "gsap": "^3.12.5", "react": ">=17" } }, "sha512-JqliybO1837UcgH2hVOM4VO+38APk3ECNrsuSM4MuXp+rbf+/2IG2K1YJiqfTcXQHH7XlA0m3ykniFYstfq0Iw=="],
 

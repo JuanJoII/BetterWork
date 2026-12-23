@@ -1,10 +1,12 @@
-@import url("https://fonts.googleapis.com/css2?family=Arvo:ital,wght@0,400;0,700;1,400;1,700&family=Onest:wght@300;400;500;600;700;800;900&display=swap");
+@import "@fontsource-variable/onest";
+@import "@fontsource/arvo/400.css";
+@import "@fontsource/arvo/700.css";
 @import "tailwindcss";
 @plugin "@tailwindcss/typography";
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --font-sans: "Onest", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Onest Variable", ui-sans-serif, system-ui, sans-serif;
   --font-serif: "Arvo", Georgia, serif;
 }
 
